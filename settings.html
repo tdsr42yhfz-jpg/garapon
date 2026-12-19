@@ -1,0 +1,1211 @@
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>管理者ログイン | ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
+</head><body>
+<main id="game" class="stage"></main>
+<div class="tools">
+<button id="sound" aria-label="効果音"></button>
+<button id="full" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button>
+<button id="gear" aria-label="設定" aria-haspopup="dialog" aria-controls="pin"><svg viewBox="0 0 24 24"><path d="M10 2H14L15 5L17 6L20 5.5L22 9L20 11V13L22 15L20 18.5L17 18L15 19L14 22H10L9 19L7 18L4 18.5L2 15L4 13V11L2 9L4 5.5L7 6L9 5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+</div>
+<div id="result" role="status" hidden></div>
+<div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+<form id="unlock">
+<svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+<h2 id="loginTitle">管理者ログイン</h2>
+<input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
+<p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
+<div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
+<footer><button type="button" id="pinCancel">キャンセル</button><button class="primary" type="submit" disabled>ログイン</button></footer>
+</form></div>
+<dialog id="admin">
+<header><button id="cancel">キャンセル</button><b>設定</b><button id="save">保存</button></header>
+<div class="split"><nav></nav><section><div id="bar"><button id="back">‹ 設定</button><h2></h2><button id="preview">プレビュー</button></div><div id="panel"></div></section></div>
+</dialog>
+<dialog id="demo"><div class="stage"></div><button id="endPreview">プレビューを閉じる</button></dialog>
+<script>function classic(){
+ const metal=['#542500','#ad6318','#ffdc70','#fff7bb','#d29326','#8f4e0c','#ffe285','#a25a0d']
+ const wood=['#481702','#87380d','#c57129','#f1ac5c','#aa5017','#612204']
+ function grad(id,colors,x=1,y=1,rad=false){
+  let tag=rad?'radialGradient':'linearGradient'
+  return '<'+tag+' id="'+id+'" '+(rad?'cx="32%" cy="22%" r="80%"':'x2="'+x+'" y2="'+y+'"')+'>'+colors.map((s,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+s+'"/>').join('')+'</'+tag+'>'
+ }
+ const fill=c=>c.startsWith('#')||c==='none'?c:'url(#'+c+')'
+ const shape=(s,f,b='#411800',w=1)=>'<'+s+' fill="'+fill(f)+'" stroke="'+fill(b)+'" stroke-width="'+w+'"/>'
+ const path=(d,...args)=>shape('path d="'+d+'"',...args)
+ const rect=(x,y,w,h,r,...args)=>shape('rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"',...args)
+ const disc=(x,y,r,...args)=>shape('circle cx="'+x+'" cy="'+y+'" r="'+r+'"',...args)
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+ const bolt=(x,y)=>disc(x,y,5,'stud','#592900')+path('M'+(x-2)+' '+(y+2)+'l4 -4','none','#693609',1.3)
+ const oct=(r)=>'M'+repeat(8,i=>{let a=(i+.5)*Math.PI/4;return [r*Math.cos(a),r*Math.sin(a)].join(',')+' '})+'Z'
+ const stand='M289 416L310 201Q340 155 370 201L400 416Z'
+ return `<svg viewBox="0 0 650 490" xmlns="http://www.w3.org/2000/svg" class="machine" aria-label="木製ガラポン抽選機">
+ <defs>${grad('gold',metal)}${grad('brass',metal,1,0)}${grad('edge',metal,0,1)}${grad('wood',wood,1,0)}${grad('base',wood,0,1)}
+ ${grad('stud',['#ffffee','#fff093','#d38a20','#703300','#f7b839'],0,0,true)}
+ ${grad('knob',['#fff2c1','#ff7151','#e3240e','#a20e05','#510501','#220000','#922211'],0,0,true)}
+ ${grad('shade',['#fff4b244','#ff9b1500','#7f270037','#5c1b00b0'],0,0,true)}
+ <radialGradient id="shadow"><stop stop-color="#000" stop-opacity=".9"/><stop offset="1" stop-opacity="0"/></radialGradient>
+ <pattern id="grain" width="400" height="400" patternUnits="userSpaceOnUse"><image href="oak.jpg" width="400" height="400"/></pattern>
+ <pattern id="sideGrain" width="400" height="400" patternUnits="userSpaceOnUse"><image href="oak.jpg" width="400" height="400"/><rect width="400" height="400" fill="#4c1600" opacity=".55"/></pattern>
+ <clipPath id="face"><path d="${oct(175)}"/></clipPath>
+ <clipPath id="support"><path d="${stand}"/></clipPath>
+ </defs>
+ <ellipse cx="320" cy="444" rx="320" ry="46" fill="url(#shadow)"/>
+ ${rect(90,416,467,44,10,'base')}${rect(91,432,465,11,4,'edge')}
+ ${path('M94 418L147 372H499L555 419Z','grain')}${path('M94 418L147 372H499L555 419Z','#5b190080')}
+ ${rect(82,415,483,17,6,'base')}${rect(84,416,479,4,2,'#f7bb64','none')}
+ ${rect(200,189,65,205,6,'wood')}${rect(186,375,97,18,5,'edge')}
+ <g class="side"></g>
+ <g transform="translate(340 205) scale(.91 1)">
+ <g class="rotor">
+ ${path(oct(196),'base','#542300',3)}${path(oct(190),'gold','#ffd380',2)}
+ ${path(oct(181),'wood')}${path(oct(175),'grain','#642400',3)}
+ <g clip-path="url(#face)">${repeat(7,i=>rect(-175+i*50,-180,50,360,0,['#ffbe4722','#76240022','#e9700022'][i%3],'#843608',1)+path('M'+(-174+i*50)+' -175v350','none','#ffe9a0',1))}</g>
+ ${path(oct(175),'shade','none')}
+ ${disc(0,0,145,'none','#883909',3)}${disc(0,0,142,'none','#ffe598',1)}
+ ${disc(0,0,135,'none','#a4591a',1)}
+ ${repeat(8,i=>'<g transform="rotate('+45*i+')">'+path('M-33 -162L0 -176 33 -162 30 -149 0 -160 -30 -149Z','gold')+bolt(0,-167)+bolt(0,-151)+'</g>')}
+ ${disc(0,0,70,'none','#9d5219',3)}${disc(0,0,65,'none','#ffcf70',2)}
+ </g></g>
+ ${path('M265 412L296 206H365L375 412Z','#4b1c07')}
+ ${path(stand,'grain','#572407',4)}
+ <g clip-path="url(#support)">${rect(288,173,115,250,0,'shade','none')}</g>
+ ${path('M299 393L316 225M380 393L364 225','none','#ffd27a',3)}
+ ${rect(283,388,115,23,5,'brass')}${rect(268,404,145,17,4,'base')}${rect(263,417,156,8,3,'edge')}
+ ${bolt(299,398)}${bolt(382,398)}
+ ${disc(340,208,52,'gold','#5b2b0b',3)}${disc(340,205,44,'wood')}${disc(340,205,40,'gold')}
+ <g class="arm">
+ ${path('M335 188L488 111Q521 109 504 142L352 232Z','#492000')}
+ ${path('M327 183L487 103Q513 100 507 132L350 227Z','edge','#532702',2)}
+ ${path('M343 185L492 107','none','#fff6b0',4)}
+ ${path('M370 190L483 130','none','#99500a',3)}
+ ${disc(495,119,24,'gold')}${disc(505,122,19,'brass')}${rect(501,107,33,31,7,'edge')}
+ ${disc(543,125,36,'knob','#480b03',2)}
+ <ellipse cx="531" cy="107" rx="10" ry="5" transform="rotate(-32 531 107)" fill="#fff" opacity=".72"/>
+ <circle cx="543" cy="125" r="58" fill="transparent" class="handle"/>
+ </g>
+ ${disc(340,205,32,'gold')}${disc(340,205,24,'stud')}${disc(340,205,13,'gold')}
+ <g class="arrow" fill="#ffe295"><path d="M574 172Q601 226 568 284" stroke="#ffe295" stroke-width="5" stroke-dasharray="10 10" fill="none"/><path d="M553 300L560 261 590 280Z"/></g>
+ <g>${path('M122 274L166 248 219 285 169 315Z','gold')}
+ ${path('M122 274L169 315 155 343 107 305Z','edge')}
+ ${path('M169 315L219 285 206 312 155 343Z','brass')}
+ <ellipse cx="131" cy="324" rx="30" ry="8" fill="#361400" transform="rotate(38 131 324)"/></g>
+ ${rect(40,397,206,36,12,'brass')}
+ ${rect(37,391,212,22,9,'base')}
+ ${path('M40 392L74 360H220L247 392Q250 402 237 402H48Q35 402 40 392','gold')}
+ ${path('M52 393L80 366H214L235 393Z','#690510')}
+ ${path('M55 393L87 375H208L232 393Z','#ce1c21','none')}
+ <g class="marble"></g>
+ ${rect(38,396,210,9,4,'edge')}${rect(37,418,212,9,4,'base')}
+ </svg>`
+}
+function woodTurn(svg,deg){
+ const side=svg.querySelector('.side')
+ if(!side.childNodes.length) side.innerHTML='<path stroke="#612700" stroke-width="1"/>'.repeat(8*5)
+ const points=Array.from({length:8},(_,i)=>{
+  const a=(i+.5)*Math.PI/4+deg*Math.PI/180
+  return [340+178*Math.cos(a),205+196*Math.sin(a)]
+ })
+ points.forEach(([x,y],i)=>{
+  const [u,v]=points[(i+1)%8], offsets=[0,.16,.24,.83,.96,1]
+  const light=Math.max(0,(u-x)/150)
+  for(let j=0;j<5;j++){
+   const p=side.childNodes[5*i+j],a=offsets[j],b=offsets[j+1]
+   p.style.display=(v-y)*80-(u-x)*13<0?'':'none'
+   if(p.style.display==='none')continue
+   p.setAttribute("fill","url(#"+svg.dataset.prefix+(j%2?"gold":light>.46?"grain":"sideGrain")+")")
+   p.setAttribute('d','M'+[x-80*a,y-13*a]+'L'+[u-80*a,v-13*a]+' '+[u-80*b,v-13*b]+' '+[x-80*b,y-13*b]+'Z')
+  }
+ })
+}
+const models={wood:'木製クラシック',gold:'ゴールド高級',festival:'紅白お祭り',clear:'透明クリア',retro:'球体レトロ',future:'近未来デジタル'}
+let serial=0
+const loop=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+function machine(c){
+ const key='svg'+(++serial)+'_'
+ const svg=c.model==='wood'?classic():modern(c)
+ return svg.replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key).replace('<svg ','<svg data-prefix="'+key+'" data-model="'+c.model+'" ')
+}
+function modern(c){
+ const type=c.model,g=type==='gold',f=type==='festival',cy=type==='future',r=type==='retro',glass=type==='clear'
+ const accent=cy||glass?c.metal:f?'#e21e27':r?'#146755':'#77330c'
+ const metal=g||r||f?['#6d2901','#ffc141','#fff9bb','#b46308','#ffdb6e','#753900']:['#24344c','#94b5cd','#f7ffff','#63748c','#d0f6ff','#152539']
+ const url=k=>'url(#'+k+')'
+ const paint=k=>k[0]==='#'||k==='none'?k:url(k)
+ const group=(trans,body)=>'<g transform="'+trans+'">'+body+'</g>'
+ const spokes=(n,body)=>loop(n,i=>group('rotate('+360*i/n+')',body))
+ const path=(d,fill,stroke='none',width=1)=>'<path d="'+d+'" fill="'+paint(fill)+'" stroke="'+paint(stroke)+'" stroke-width="'+width+'"/>'
+ const oval=(x,y,w,h,fill,stroke='none',width=1)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+paint(fill)+'" stroke="'+paint(stroke)+'" stroke-width="'+width+'"/>'
+ const circle=(x,y,w,...args)=>oval(x,y,w,w,...args)
+ const ring=(w,stroke,width)=>circle(0,0,w,'none',stroke,width)
+ const bar=(x,y,w,h,rad,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+paint(fill)+'"/>'
+ const poly=(n,size)=>'M'+loop(n,i=>[size*Math.cos((i+.5)*2*Math.PI/n),size*Math.sin((i+.5)*2*Math.PI/n)].join(',')+' ')+'Z'
+ function grad(id,colors,kind='linearGradient',params='x2="0" y2="1"'){
+  return '<'+kind+' id="'+id+'" '+params+'>'+colors.map((color,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+color+'"/>').join('')+'</'+kind+'>'
+ }
+ const radial=(id,colors)=>grad(id,colors,'radialGradient','cx=".33" cy=".24" r=".78"')
+ const defs=grad('edge',metal)+grad('tube',metal,'linearGradient','x2="1" y2="0"')+grad('satin',['#fff9cc','#ab5311','#fffbb6','#ffc93a','#fffde3','#a15b10'],'linearGradient','x2="1" y2=".5"')+
+ grad('lacquer',['#540306','#ec2a22','#ff9280','#cf1616','#6e0006'])+grad('dark',['#0d1723','#39475a','#090e14','#455563','#0a0b11'])+
+ radial('hub',metal.slice().reverse())+radial('orb',['#ffffff','#edffff65','#9ccde81a','#09213677','#bcf7ff9a'])+
+ radial('knob',['#fff',accent,accent,'#121117','#8e9195'])+loop(5,i=>radial('ball'+i,['#fff',colors[i],colors[i],'#27212a']))+
+ '<radialGradient id="floor"><stop stop-opacity=".8"/><stop offset="1" stop-opacity="0"/></radialGradient>'
+ const base=g?bar(102,398,460,62,13,'dark')+bar(87,417,490,21,8,'edge')+bar(121,447,420,8,3,'satin'):
+ f?bar(86,394,476,65,8,'lacquer')+loop(12,i=>bar(97+i*39,400,17,49,1,'#fff7ee'))+bar(74,384,503,20,5,'edge')+bar(78,448,493,13,3,'edge'):
+ r?oval(330,434,213,31,'edge')+oval(330,421,207,27,'dark','edge',5)+path('M246 423Q310 410 315 350H365Q365 405 434 423Z','tube'):
+ glass?bar(83,409,480,43,20,'edge')+bar(90,419,465,7,3,accent)+bar(138,389,385,25,12,'tube'):
+ path('M69 429L158 384H506L593 429 554 456H103Z','dark','edge',5)+path('M87 429H550L570 418','none',accent,6)+bar(293,440,86,5,2,accent)
+ const stand=r?path('M135 204A205 205 0 0 0 545 204','none','tube',21)+bar(108,182,460,41,16,'edge'):
+ cy?path('M175 402L109 232 144 185M475 402L551 232 531 185','none','edge',34)+path('M175 402L109 232 144 185M475 402L551 232 531 185','none',accent,7):
+ path('M212 410L301 193H380L463 410Z',f?'lacquer':'tube','edge',7)
+ const inside=!f&&!g?'<g class="inside">'+loop(27,i=>circle(0,0,16,'ball'+(i*3%5)))+'</g>':''
+ let surface
+ if(g)surface=path(poly(12,193),'satin','#7d4103',5)+path(poly(12,176),'dark','edge',7)+spokes(12,path('M0 -165L37 -135 0 -56 -37 -135Z','satin','#a06617',2)+circle(0,-171,6,'hub'))+ring(125,'edge',8)+ring(85,'edge',4)+circle(0,0,63,'satin','edge',9)
+ if(f)surface=path(poly(8,200),'lacquer','edge',8)+circle(0,0,171,'#fff9df','edge',6)+spokes(12,path('M0 0L-22 -165Q0 -169 22 -165Z','#da111e')+circle(0,-160,5,'hub'))+ring(138,'edge',5)+circle(0,0,70,'lacquer','edge',5)+spokes(5,oval(0,-39,16,23,'#fff1d3'))
+ if(glass)surface=ring(180,'edge',13)+ring(166,accent,4)+spokes(8,path('M0 -165L-13 -119 7 -124 10 -165Z','#ebffff7a','#dfffff',2)+circle(0,-178,7,'hub'))+spokes(4,path('M0 -164V-30','none','#ffffff66',6))
+ if(r)surface=ring(181,'tube',10)+loop(8,i=>oval(0,0,(i+1)*22,180,'none','tube',4))+loop(9,i=>{const y=(i-4)*36,x=Math.sqrt(180**2-y*y);return path('M-'+x+' '+y+'q'+x+' 39 '+2*x+' 0','none','edge',4)})+spokes(12,circle(0,-181,5,'hub'))
+ if(cy)surface=path(poly(6,205),'#07183245','edge',14)+ring(164,'dark',21)+ring(165,accent,4)+spokes(6,path('M-87 -153L-44 -153 -24 -136H36L52 -153H85','none',accent,5)+path('M-10 -150L0 -91 10 -150Z','edge'))+spokes(36,bar(-2,-163,4,10,1,'#faffff'))+ring(78,accent,3)
+ const body=group('translate(340 205) scale('+(r?1:.94)+' 1)',(!r?circle(0,0,179,'orb'):circle(0,0,178,'#17363277'))+inside+'<g class="rotor">'+surface+'</g>'+(!r?path('M-134 -52Q-95 -177 36 -146Q-78 -140 -134 -52','#ffffff56'):''))
+ const support=g?path('M268 414L319 199H361L411 414Z','tube','#804505',4)+bar(256,394,169,20,6,'edge'):f?path('M287 389L320 205H360L393 389Z','lacquer','edge',6):glass?path('M305 406L328 204H352L375 406Z','#b0faff66','tube',8):''
+ const armShape=r?'M340 205H453V124H531':f?'M340 205Q436 228 464 130H531':cy?'M340 205L424 205 474 126H535':g?'M340 205Q415 94 537 126':'M340 205L535 125'
+ const arm='<g class="arm">'+path(armShape,'none','#172026',32)+path(armShape,'none',f?'lacquer':'edge',27)+path(armShape,'none',cy?accent:'#ffffff77',4)+(r?bar(512,68,42,113,18,'tube'):cy?group('translate(536 125)',path(poly(6,37),'dark',accent,6)):glass?circle(535,125,34,'orb',accent,5):g?circle(535,125,37,'hub','edge',6):bar(486,98,88,55,24,'lacquer')+bar(521,98,15,55,0,'edge'))+'<circle class="handle" cx="535" cy="125" r="55" fill="transparent"/></g>'
+ const exitX=g?126:f?143:r?119:cy?135:148,exitY=f?316:r?310:cy?318:322
+ const spout=g?'M208 268Q121 264 126 323':f?'M204 271L143 316':r?'M187 275L171 310H119':cy?'M205 261V292L135 318':'M208 270Q151 272 148 322'
+ const outlet=path(spout,'none',f?'lacquer':cy?'dark':glass?'#a0edff99':'tube',47)+path(spout,'none',cy?accent:'#ffffff80',6)+oval(exitX,exitY,25,9,'#160e0a','edge',5)
+ const tray=cy?path('M59 381H256L226 429H88Z','dark',accent,5):r?path('M46 385Q130 508 237 385Z','tube','edge',5):bar(44,377,202,52,f?6:g?15:25,f?'lacquer':'edge')
+ const rim=oval(145,382,96,19,cy?accent:f?'#fff5e8':r?'#241000':glass?'#1c5868':'#7b0b1a','edge',6)
+ return '<svg class="machine" data-x="'+exitX+'" data-y="'+exitY+'" viewBox="0 0 650 490" aria-label="'+models[type]+'"><defs>'+defs+'</defs>'+oval(324,447,319,43,'floor')+base+stand+body+support+circle(340,205,43,'tube')+arm+circle(340,205,32,'hub','edge',5)+circle(340,205,14,'knob')+outlet+tray+rim+'<g class="marble"></g>'+path('M52 387Q150 418 238 386','none',cy?accent:'edge',7)+'<g class="arrow" fill="#ffe295"><path d="M574 172Q601 226 568 284" stroke="#ffe295" stroke-width="5" stroke-dasharray="10 10" fill="none"/><path d="M553 300L560 261 590 280Z"/></g></svg>'
+}
+// Gravity, pair collisions and friction against the turning inner wall.
+function tumble(svg,deg){
+ const group=svg.querySelector('.inside')
+ if(!group)return
+ if(!svg.bodies){
+  svg.bodies=Array.from(group.children,(el,i)=>({el,x:(i%7-3)*32,y:Math.floor(i/7)*-33,vx:0,vy:0}))
+  svg.last=deg
+ }
+ const steps=svg.time?Math.max(1,Math.min(6,Math.round((performance.now()-svg.time)/8))):100
+ svg.time=performance.now()
+ const spin=(deg-svg.last)/steps*Math.PI/180
+ svg.last=deg
+ const bodies=svg.bodies
+ for(let j=0;j<steps;j++){
+  for(const a of bodies){
+   a.vy+=.21;a.x+=a.vx;a.y+=a.vy
+   const d=Math.hypot(a.x,a.y),nx=a.x/d,ny=a.y/d
+   if(d>141){
+    const v=Math.max(0,a.vx*nx+a.vy*ny)
+    const drag=(spin*68+a.vx*ny-a.vy*nx)*.28
+    a.x=141*nx;a.y=141*ny
+    a.vx-=v*1.53*nx+drag*ny;a.vy+=drag*nx-v*1.53*ny
+   }
+  }
+  for(let i=1;i<bodies.length;i++)for(let k=0;k<i;k++){
+   const a=bodies[i],b=bodies[k],dx=a.x-b.x,dy=a.y-b.y
+   if(dx*dx+dy*dy>=1024)continue
+   const d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d,push=(32-d)/2
+   const v=Math.min(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny)*.78
+   a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push
+   a.vx-=nx*v;a.vy-=ny*v;b.vx+=nx*v;b.vy+=ny*v
+  }
+ }
+ for(const a of bodies)a.el.setAttribute('transform','translate('+a.x+' '+a.y+')')
+}
+function rotate(root,deg){
+ const svg=root.querySelector('.machine')
+ svg.querySelector('.rotor').setAttribute('transform','rotate('+deg+')')
+ svg.querySelector('.arm').setAttribute('transform','rotate('+deg+' 340 205)')
+ if(svg.dataset.model==='wood')woodTurn(svg,deg)
+ else tumble(svg,deg)
+}
+</script><script>'use strict'
+const $=s=>document.querySelector(s),game=$('#game'),result=$('#result')
+const owns=(obj,name)=>Object.prototype.hasOwnProperty.call(obj,name)
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const colors=['#ffc31a','#c8d0db','#ff2718','#2282ff','#ffffff']
+const defaults={
+ title:'ガラポン抽選会',subtitle:'ハズレなし！ 練習球プレゼント',size:100,showTitle:true,showCover:true,
+ bg:'#004434',fg:'#fffdf2',btn:'#f4c154',label:'抽選スタート',
+ cover:{x:72,y:50,z:100},background:{x:50,y:50,z:100},
+ prizes:colors.map((color,i)=>({color,name:i+1+'等',balls:[50,30,20,10,5][i],rate:[2,8,15,25,50][i],limit:0})),
+ sound:true,volume:65,duration:3,delay:5,pin:'1234',test:false
+}
+const key='golf-lottery-v1:'+location.pathname.replace(/(?:index|settings)\.html$/,'')
+const copy=window.structuredClone||(value=>JSON.parse(JSON.stringify(value))), uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')
+const general={pin:'1234',mode:'system',text:100,awake:false,animate:true,transition:true,guide:true,confirmations:true,lock:5,icon:true,test:false}
+const designKeys=['showTitle','size','showCover','cover','background','bg','fg','btn','theme','titleColor','weight','radius','height','shape','list','defaultCover','model','scale','dx','dy','metal','handle']
+Object.assign(defaults,{
+ start:'',end:'',host:'',store:true,notice:'',theme:'#ffe19b',titleColor:'#fffdf2',weight:'800',radius:0,height:45,shape:'pill',list:true,defaultCover:true,
+ model:'wood',scale:100,dx:0,dy:0,metal:'#19d8ff',handle:true,drag:true,tap:true,speed:100,direction:'cw',
+ method:'chance',max:0,paused:false,ended:false,drop:100,layout:'full',resultSize:100,confetti:true,glow:true,special:true,resultBg:'#00261d',message:'おめでとうございます！',back:'tap',spinSound:true,winSound:true,clickSound:true
+})
+delete defaults.pin
+delete defaults.test
+const newPrize=(name='新等級',color='#43c896')=>({id:uid(),name,color,balls:1,rate:0,limit:0,stock:1,item:'',enabled:true,miss:false})
+function upgrade(old={}){
+ const c={...copy(defaults),titleColor:old.fg||defaults.fg,...old}
+ delete c.pin;delete c.test
+ c.prizes=c.prizes.map((p,i)=>({...newPrize(),...p,id:'old'+i,stock:p.limit||Math.max(1,Math.round(p.rate))}))
+ c.prizes.push({...newPrize('ハズレ','#555555'),balls:0,miss:true,enabled:false})
+ return c
+}
+const fresh=(c=upgrade())=>({id:uid(),c,counts:{},total:0,seq:0})
+const active=s=>s.events.find(e=>e.id===s.active)
+const merged=s=>({...active(s).c,...Object.fromEntries(Object.keys(general).map(k=>[k,s.general[k]]))})
+let db,state,config,pictures={},busy=true,muted=false
+const sql=(store,method,...args)=>new Promise((resolve,reject)=>{
+ const q=store[method](...args)
+ q.onsuccess=()=>resolve(q.result)
+ q.onerror=()=>reject(q.error)
+})
+function openDB(name,version){
+ return new Promise((resolve,reject)=>{
+  const q=indexedDB.open(name,version)
+  q.onupgradeneeded=()=>{
+   for(const k of version===1?['images']:['meta','media','rows'])q.result.createObjectStore(k)
+  }
+  q.onblocked=()=>reject(Error('ほかの画面を閉じてください。'))
+  q.onerror=()=>reject(q.error);q.onsuccess=()=>resolve(q.result)
+ })
+}
+function readStore(k,id){return sql(db.transaction(k).objectStore(k),'get',id)}
+const rangeFor=id=>IDBKeyRange.bound([id,0],[id,Number.MAX_SAFE_INTEGER])
+function getRows(id){return sql(db.transaction('rows').objectStore('rows'),'getAll',rangeFor(id))}
+// All draws and admin saves compete for one serialized read/write transaction.
+function write(fn){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(['meta','rows','media'],'readwrite')
+  const meta=tx.objectStore('meta'),q=meta.get('state')
+  let next,reason
+  q.onsuccess=()=>{
+   try{
+    next=fn(q.result,tx.objectStore('rows'),tx.objectStore('media'))
+    if(!next)return
+    next.rev=(q.result?.rev||0)+1
+    meta.put(next,'state')
+   }catch(e){reason=e;tx.abort()}
+  }
+  tx.onabort=()=>reject(reason||Error('保存できません。空き容量を確認してください。'))
+  tx.oncomplete=()=>{
+   if(next){
+    state=next;config=merged(state)
+    try{localStorage.setItem(key+'v2',JSON.stringify({general:state.general,active:state.active,events:state.events.map(({id,c})=>({id,c}))}))}catch{}
+   }
+   resolve(next)
+  }
+ })
+}
+async function initStorage(){
+ db=await openDB(key+'business',2)
+ db.onversionchange=()=>db.close()
+ state=await readStore('meta','state')
+ if(!state){
+  const old=JSON.parse(localStorage.getItem(key+'settings')||'{}'),history=JSON.parse(localStorage.getItem(key+'history')||'[]')
+  const legacy=await openDB(key,1)
+  const data=await sql(legacy.transaction('images').objectStore('images'),'get','current')
+  legacy.close()
+  await write((existing,rows,media)=>{
+   if(existing)return
+   const ev=fresh(upgrade(old))
+   for(const [time,i,name,balls] of history){
+    const id='old'+i
+    ev.counts[id]=(ev.counts[id]||0)+1;ev.total++
+    rows.put({time,id,name,balls,item:''},[ev.id,++ev.seq])
+   }
+   media.put(data||{},ev.id)
+   return {active:ev.id,events:[ev],general:{...general,pin:old.pin||'1234',test:!!old.test}}
+  })
+  state=await readStore('meta','state')
+ }
+ config=merged(state);pictures=await readStore('media',state.active)||{}
+ muted=!config.sound
+}
+function distribution(ev){
+ const c=ev.c,fixed=c.method==='fixed',done=c.max>0&&ev.total>=c.max
+ const list=c.prizes.map(p=>{
+  const used=ev.counts[p.id]||0,left=Math.max(0,(fixed?p.stock:p.limit||Infinity)-used)
+  const weight=done||!p.enabled||!left?0:fixed?left:Math.round(100*p.rate)
+  return {...p,left,weight}
+ })
+ const total=list.reduce((a,p)=>a+p.weight,0)
+ for(const p of list)p.chance=total?p.weight/total:0
+ return {list,total,mean:list.reduce((a,p)=>a+p.chance*p.balls,0)}
+}
+function choose(ev){
+ const {list,total}=distribution(ev)
+ let n=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*total
+ return list.find(p=>(n-=p.weight)<0)
+}
+function today(t=Date.now()){
+ const d=new Date(t)
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+}
+function stopped(ev){
+ const c=ev.c
+ return c.ended||c.end&&today()>c.end?'イベント終了':c.paused?'一時停止中':c.start&&today()<c.start?'開催前':!distribution(ev).total?'抽選終了':''
+}
+function checkRevision(s){
+ if(s.rev!==state.rev||s.pending)throw Error('別の画面で更新されています。再読み込みしてください。')
+}
+async function commitDraw(){
+ await write((s,rows)=>{
+  checkRevision(s)
+  const ev=active(s),stop=stopped(ev)
+  if(stop)throw Error(stop)
+  const p=choose(ev),time=Date.now()
+  ev.counts[p.id]=(ev.counts[p.id]||0)+1;ev.total++
+  rows.add({time,id:p.id,name:p.name,balls:p.balls,item:p.item},[ev.id,++ev.seq])
+  s.pending={p,token:uid(),until:time+(s.general.animate?ev.c.duration*1000+105000/ev.c.drop:0)+ev.c.delay*1000}
+  return s
+ })
+ return state.pending.p
+}
+async function acknowledge(){
+ await write(s=>{
+  if(!s.pending||s.pending.token!==state.pending.token)throw Error('結果が更新されました。再読み込みしてください。')
+  delete s.pending;return s
+ })
+}
+</script><script>const sounds={spin:'ドラムの回転',fall:'玉の落下',tray:'受け皿の着地',win:'当選チャイム',jackpot:'鐘とファンファーレ',click:'ボタン操作'}
+const sources=Object.fromEntries(Object.keys(sounds).map(k=>[k,k+'.mp3']))
+let audio,epoch=0
+const clips=new Map(),playing=new Set()
+function audioReady(){
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)()
+  if(audio.state!=='running')audio.resume().catch(()=>{})
+  const silent=audio.createBufferSource()
+  silent.buffer=audio.createBuffer(1,1,audio.sampleRate);silent.connect(audio.destination);silent.start()
+ }catch{}
+}
+function stopSound(){
+ epoch++
+ for(const node of playing)try{node.stop()}catch{}
+ playing.clear()
+}
+function decode(src){
+ if(!clips.has(src))clips.set(src,fetch(src).then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b)).catch(e=>{clips.delete(src);throw e}))
+ return clips.get(src)
+}
+function prepareAudio(){
+ audioReady()
+ if(audio&&!muted)for(const k of Object.keys(sounds))decode(pictures['snd'+k]||sources[k]).catch(()=>{})
+}
+async function play(k,length=0,c=config,data=pictures,preview=false){
+ if(!preview&&(muted||!(k==='click'?c.clickSound:k==='win'||k==='jackpot'?c.winSound:c.spinSound)))return
+ const ticket=epoch
+ try{
+  const clip=await decode(data['snd'+k]||sources[k])
+  if(epoch!==ticket)return
+  const node=audio.createBufferSource(),amp=audio.createGain()
+  node.buffer=clip;node.loop=k==='spin'
+  const v=c.volume/100*(k==='click'?.24:k==='spin'?.57:.8)
+  amp.gain.value=v
+  if(node.loop)node.playbackRate.value=Math.sqrt(c.speed/100)
+  node.connect(amp).connect(audio.destination)
+  playing.add(node);node.onended=()=>playing.delete(node)
+  node.start()
+  if(length){
+   const t=audio.currentTime+length
+   amp.gain.setValueAtTime(v,t-.08);amp.gain.linearRampToValueAtTime(0,t)
+   node.stop(t)
+  }
+ }catch{if(preview)alert('この音声を再生できません。MP3またはWAVをお試しください。')}
+}
+</script><script>function photo(type,src,c){
+ const {x,y,z}=c[type]
+ return src?'<div class="photo '+type+'"><img alt="" src="'+src+'" style="left:'+x+'%;top:'+y+'%;transform:translate(-'+x+'%,-'+y+'%) scale('+z/100+');transform-origin:'+x+'% '+y+'%"></div>':''
+}
+function fit(root){
+ root.querySelectorAll('.photo img').forEach(img=>{
+  const frame=img.parentElement
+  const scale=Math.max(frame.clientWidth/img.naturalWidth,frame.clientHeight/img.naturalHeight)
+  if(isFinite(scale)){img.style.width=img.naturalWidth*scale+'px';img.style.height=img.naturalHeight*scale+'px'}
+ })
+ const button=root.querySelector('.start span')
+ if(button){
+  button.style.fontSize=''
+  const max=root.querySelector('.start').clientWidth*.76
+  if(button.scrollWidth>max)button.style.fontSize=(max/button.scrollWidth)+'em'
+ }
+ const title=root.querySelector('h1')
+ if(title){
+  title.style.fontSize='calc(var(--unit)*'+root.dataset.size+')'
+  const size=parseFloat(getComputedStyle(title).fontSize)
+  if(title.offsetHeight>size*1.5)title.style.fontSize=Math.min(size,root.clientWidth*1.7/title.textContent.length,root.clientHeight*.069)+'px'
+ }
+}
+const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
+function render(root,c,imgs){
+ const prizes=c.prizes.filter(p=>p.enabled)
+ root.style.cssText='--fg:'+c.fg+';--bg:'+c.bg+';--btn:'+c.btn+';--accent:'+c.theme+';--title:'+c.titleColor+';--bold:'+c.weight+';--cover:'+c.height+'%;--corner:'+c.radius+'px;--buttonRadius:'+({pill:'100px',round:'18px',square:'3px'})[c.shape]+';--text:'+c.text/100
+ root.classList.toggle('custom',!!imgs.background)
+ root.classList.toggle('banner',c.showCover&&!c.showTitle)
+ root.classList.toggle('widePrizes',prizes.some(p=>p.name.length>3||p.balls>99))
+ root.classList.toggle('reverse',c.direction==='ccw')
+ root.dataset.size=c.size*.092*c.text/100
+ const logo=c.store&&imgs.logo?'<img class="logo" alt="" src="'+imgs.logo+'">':''
+ const host=c.store?escapeText(c.host):''
+ const showCover=c.showCover&&(imgs.cover||c.defaultCover)
+ const org=logo||host?'<div class="org">'+logo+host+'</div>':c.showTitle?brand:''
+ root.innerHTML=photo('background',imgs.background,c)+(showCover?photo('cover',imgs.cover||'course.jpg',c):'')+
+ '<div class="veil"></div><div class="sparkles"></div><div class="heading">'+org+(c.showTitle?'<h1>'+escapeText(c.title)+'</h1>':'')+
+ '<div class="subtitle">'+escapeText(c.subtitle)+'</div></div><div class="device" style="transform:translate('+c.dx+'%,'+c.dy+'%) scale('+c.scale/100+')">'+machine(c)+'</div>'+
+ (c.list?'<div class="prizes '+(prizes.length>5?'many':'')+'">'+prizes.map(p=>
+ '<div class="prize">'+(imgs[p.id]?'<img class="prizeImg" src="'+imgs[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<div><small>'+escapeText(p.name)+'</small>'+(p.miss?'―':p.item?escapeText(p.item):'<strong>'+p.balls+'</strong>球')+'</div></div>').join('')+'</div>':'')+
+ '<button class="start"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.8M20 5v6h-6"/></svg><span></span></button>'+
+ '<div class="hint">'+(c.notice?'<button class="notice">注意事項</button>':'')+(c.guide?(c.drag&&c.handle?'<svg viewBox="0 0 24 24"><path d="M9 13V5a1.6 1.6 0 0 1 3.2 0v6-2q2-2 3 1 2-2 3 1 3-1 3 2l-1 6-2 3H10l-7-8q-.5-3 3-1l3 2ZM5 8a6 6 0 1 1 11-2"/></svg>ハンドルを回して'+(c.tap?'も抽選できます':'ください'):'ボタンをタップして抽選'):'')+'</div>'+(c.test?'<div class="test">テスト中</div>':'')
+ if(c.notice)root.querySelector('.notice').onclick=()=>{if(!busy)alert(c.notice)}
+ const handle=root.querySelector('.handle')
+ if(!c.handle)root.querySelector('.arm').style.display='none'
+ if(!c.handle||!c.drag)root.querySelector('.arrow').style.display='none'
+ const spark=root.querySelector('.sparkles')
+ for(let i=1;i<=90;i++){
+  const s=document.createElement(i%12?'i':'b')
+  if(i%12===0)s.textContent='✦'
+  s.style.cssText='left:'+((i*43.77)%100)+'%;top:'+(26+i*37.9%54)+'%;opacity:'+(i%8+1)/12+';width:'+i%4+'px;height:'+i%4+'px;font-size:'+(i%23+10)+'px'
+  spark.append(s)
+ }
+ rotate(root,0)
+ root.querySelectorAll('img').forEach(img=>img.onload=()=>fit(root))
+ fit(root)
+ const btn=root.querySelector('.start')
+ const stop=root===game?stopped(active(state)):''
+ btn.disabled=!!stop||!c.tap
+ btn.querySelector('span').textContent=stop||(c.tap?c.label:'ハンドルを回してください')
+ const rgb=c.btn.slice(1).match(/../g).map(n=>parseInt(n,16))
+ if(rgb[0]*.3+rgb[1]*.6+rgb[2]*.1<130)btn.style.color='white'
+ fit(root);if(root!==game)return
+ btn.onclick=()=>draw(0)
+ if(!c.drag||!c.handle)return
+ let initial
+ function angle(e){
+  const r=game.querySelector('.arm').ownerSVGElement.getScreenCTM().inverse()
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(r)
+  return Math.atan2(p.y-205,p.x-340)*180/Math.PI
+ }
+ handle.onpointerdown=e=>{
+  if(busy||stop||!e.isPrimary)return
+  prepareAudio()
+  initial=angle(e);handle.setPointerCapture(e.pointerId)
+ }
+ handle.onpointermove=e=>{
+  if(!handle.hasPointerCapture(e.pointerId)||busy||initial==null)return
+  const delta=(angle(e)-initial+540)%360-180
+  if(c.animate)rotate(root,delta)
+  if(Math.abs(delta)>22){initial=null;draw(delta)}
+ }
+ handle.onlostpointercapture=()=>{if(!busy)rotate(root,0);initial=null}
+}
+let audition=false
+async function draw(from=0,forced=null){
+ if(busy||!$('#pin').hidden||$('#admin').open)return
+ busy=true;stopGearPress()
+ prepareAudio();play('click')
+ let p
+ try{
+  p=forced||(config.test?choose(active(state)):await commitDraw())
+  if(!p)throw Error('抽選終了')
+ }catch(e){busy=false;alert(e.message);location.reload();return}
+ if(!config.animate){celebrate(p);return}
+ const d=config.duration,fall=100/config.drop
+ game.querySelector('.arrow').style.visibility='hidden'
+ game.querySelector('.start').disabled=true
+ game.querySelector('.start span').textContent='抽選中…'
+ const marble=game.querySelector('.marble'),svg=game.querySelector('.machine')
+ marble.innerHTML='<defs><radialGradient id="mar" cx=".32" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="'+p.color+'"/><stop offset=".8" stop-color="'+p.color+'"/><stop offset="1" stop-color="#623814"/></radialGradient></defs><circle r="15" fill="url(#mar)"/>'
+ marble.style.visibility='hidden'
+ const x=Number(svg.dataset.x||131),y=Number(svg.dataset.y||324)
+ play('spin',d)
+ let falling=false,landed=false
+ const start=performance.now(),end=(config.direction==='ccw'?-1:1)*360*Math.max(1,Math.round(d*config.speed/100))
+ function frame(now){
+  const t=Math.max(0,(now-start)/1000),s=Math.min(1,t/d)
+  rotate(game,from+(end-from)*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)))
+  if(t>=d){
+   if(!falling){play('fall');falling=true}
+   marble.style.visibility='visible'
+   const k=Math.min(1,(t-d)/(.8*fall))
+   if(k>=.37&&!landed){play('tray');landed=true}
+   const height=k<.37?y+(379-y)*(k/.37)**2:379-19*Math.abs(Math.sin((k-.37)*13))*(1-k)/.63
+   marble.setAttribute('transform','translate('+(x-51*k+(187-x+51)*k*k)+' '+height+')')
+  }
+  if(t<d+1.05*fall)requestAnimationFrame(frame)
+  else celebrate(p)
+ }
+ requestAnimationFrame(frame)
+}
+function celebrate(p,resumed=false){
+ const c=config,top=c.special&&!p.miss&&p.id===c.prizes.find(x=>x.enabled&&!x.miss)?.id
+ if(!resumed&&!p.miss)play(top?'jackpot':'win')
+ result.hidden=false;result.className=c.layout+(c.glow?"":" noGlow")
+ result.style.cssText='--result:'+c.resultBg+';--glow:'+(c.glow?(top?'#ffbd11':p.color+'bb'):c.resultBg)+';--rank:'+Math.min(19*c.resultSize/100,83/p.name.length)+';--num:'+Math.min(23*c.resultSize/100,63/String(p.balls).length)+';'
+ const confetti=c.confetti&&!p.miss&&c.animate?loop(top?105:32,i=>'<i style="left:'+Math.random()*100+'%;background:'+(top?colors[i%5]:i%2?p.color:'#ffde85')+';animation-duration:'+(1.6+Math.random()*3)+'s;animation-delay:-'+Math.random()*4+'s"></i>'):''
+ result.innerHTML=confetti+'<article>'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+(pictures[p.id]?'<img src="'+pictures[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<h2>'+escapeText(p.name)+'</h2>'+escapeText(p.item)+(p.miss?'':'<div><strong>'+p.balls+'</strong> 球 獲得！</div>')+'<p></p></article>'
+ const article=result.querySelector('article')
+ function fitResult(){
+  article.style.transform=''
+  const factor=Math.min(1,(innerHeight-75)/article.offsetHeight)
+  article.style.transform='scale('+factor+')'
+ }
+ const deadline=resumed?state.pending.until:Date.now()+c.delay*1000
+ let done=false
+ async function finish(){
+  if(done||Date.now()<deadline)return
+  done=true
+  if(!c.test)try{await acknowledge()}catch(e){alert(e.message);location.reload();return}
+  result.hidden=true;result.innerHTML='';result.onclick=null
+  stopSound();busy=false
+  if(audition){
+   audition=false;config=merged(state);pictures=savedMedia;muted=!config.sound
+   admin.showModal();touchAdmin()
+  }
+  render(game,config,pictures)
+  if(directLogin)showPin()
+ }
+ function count(){
+  if(done)return
+  const left=Math.ceil((deadline-Date.now())/1000)
+  if(left<=0&&c.back==='auto'){finish();return}
+  $('#result p').textContent=left>0?left+(c.back==='auto'?' 秒後に戻ります':' 秒後にタップできます'):'画面をタップして戻る'
+  if(!article.dataset.fitted||left<=0){fitResult();article.dataset.fitted='1'}
+  if(left>0)setTimeout(count,180)
+ }
+ result.onclick=c.back==='tap'?finish:null
+ count()
+}
+function soundIcon(){
+ $('#sound').innerHTML='<svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z'+(muted?' M16 9l6 6m-6 0 6-6':' M16 8q4 4 0 8M19 5q7 7 0 14')+'"/></svg>'
+ $('#sound').ariaLabel=muted?'音をオン':'音をオフ'
+}
+$('#sound').onclick=()=>{if(!busy){muted=!muted;soundIcon();audioReady();play('click')}}
+$('#full').onclick=async()=>{
+ try{
+  if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  else {const el=document.documentElement;await (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}
+ }catch{alert('Safariの共有メニューから「ホーム画面に追加」を選択し、ホーム画面から開いてください。')}
+}
+addEventListener('resize',()=>{fit(game);if($('#demo').open)fit($('#demo .stage'));if($('#live'))live()})
+let wake
+async function preventSleep(){
+ try{
+  if(!config?.awake){await wake?.release();wake=null}
+  else if(document.visibilityState==='visible'&&(!wake||wake.released))wake=await navigator.wakeLock?.request('screen')
+ }catch{}
+}
+function apply(){
+ document.documentElement.dataset.mode=config.mode
+ document.documentElement.style.setProperty('--ui',config.text/100)
+ document.body.classList.toggle('noMotion',!config.animate)
+ document.body.classList.toggle('noSwitch',!config.transition)
+ $('#gear').style.opacity=config.icon?1:0
+ render(game,config,pictures);soundIcon();preventSleep()
+}
+document.addEventListener('visibilitychange',preventSleep)
+setInterval(()=>{
+ if(!busy&&!admin.open&&config&&$('#game .start')){
+  const stop=stopped(active(state))
+  if((stop||(!config.tap?'ハンドルを回してください':config.label))!==$('#game .start span').textContent)render(game,config,pictures)
+ }
+},15000)
+async function boot(){
+ try{
+  await initStorage()
+  apply()
+  if(state.pending){
+   hidePin()
+   celebrate(state.pending.p,true)
+  }else{
+   busy=false
+   if(directLogin)showPin()
+  }
+ }catch(e){
+  console.error(e)
+  hidePin()
+  game.innerHTML='<div class="startup">データを開けませんでした。ブラウザの保存設定と空き容量をご確認ください。<br><button onclick="location.reload()">再読み込み</button></div>'
+ }
+}
+</script><script>function download(data,type,name){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([data],{type}));link.download=name
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+}
+async function backup(kind){
+ if(!valid())return
+ const settings=kind==='backup'
+ const doc={version:2,kind,active:draft.active,events:[]}
+ if(settings){
+  doc.general={...draft.general};delete doc.general.pin
+ }
+ for(const e of draft.events){
+  const id=e.id
+  if(settings)doc.events.push({id,c:e.c,images:assets[id]||await readStore('media',id)||{}})
+  else doc.events.push({id,title:e.c.title,counts:e.counts,total:e.total,rows:await historyOf(id)})
+ }
+ download(JSON.stringify(doc),'application/json','ガラポン'+(settings?'設定':'履歴')+today()+'.json')
+}
+async function restore(data){
+ const invalid=()=>{throw Error('バックアップの内容を確認してください。履歴は同じイベントの設定を復元した後に読み込めます。')}
+ if(data.version===1)data={version:2,kind:'backup',active:ev.id,general:draft.general,events:[{id:ev.id,c:upgrade(data.settings),images:data.images}]}
+ if(data.version!==2||!Array.isArray(data.events)||!data.events.length||!['backup','history'].includes(data.kind))invalid()
+ const next=copy(draft),updates={},records={}
+ for(const item of data.events){
+  const id=item.id
+  if(!safeId(id))invalid()
+  let e=next.events.find(x=>x.id===id)
+  if(data.kind==='backup'){
+   if(!e){e=fresh();e.id=id;next.events.push(e)}
+   e.c=item.c
+   if(checkConfig(e.c)||!item.images||Array.isArray(item.images))invalid()
+   for(const [k,v] of Object.entries(item.images)){
+    if(typeof v!=='string')invalid()
+    if(k.startsWith('snd')&&owns(sounds,k.slice(3))){
+     if(!/^data:(audio\/[\w.+-]+|application\/octet-stream);base64,[A-Za-z0-9+/=]+$/.test(v))invalid()
+    }else{
+     if(!['logo','background','cover'].includes(k)&&!safeId(k))invalid()
+     if(!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v))invalid()
+    }
+   }
+   updates[id]=item.images
+  }else{
+   if(!e||!Array.isArray(item.rows)||!item.counts||Array.isArray(item.counts)||typeof item.counts!=='object')invalid()
+   let sum=0
+   for(const [k,v] of Object.entries(item.counts)){
+    if(!safeId(k)||!Number.isSafeInteger(v)||v<0)invalid()
+    sum+=v
+   }
+   if(sum!==item.total||!item.rows.every(r=>safeId(r.id)&&Number.isSafeInteger(r.time)&&r.time>=0&&r.time<8640000000000000&&typeof r.name==='string'&&typeof r.item==='string'&&Number.isInteger(r.balls)&&r.balls>=0&&r.balls<=9999))invalid()
+   e.counts=item.counts;e.total=sum;records[id]=item.rows
+  }
+ }
+ if(data.kind==='backup'){
+  next.active=data.active;next.general={...data.general,pin:draft.general.pin}
+ }
+ if(validate(next))invalid()
+ if(!confirm((data.kind==='backup'?'設定と素材':'履歴と当選本数')+'を復元しますか？ 同じイベントのデータを上書きします。'))return
+ draft=next;Object.assign(assets,updates);Object.assign(restored,records)
+ ev=active(draft);edit=assets[ev.id];dirty=true
+ alert('復元内容を確認し、保存してください。')
+}
+const historyOf=id=>restored[id]||(resets[id]?[]:getRows(id))
+const dateTime=t=>today(t)+' '+new Date(t).toTimeString().slice(0,8)
+const sumBalls=rows=>rows.reduce((s,r)=>s+r.balls,0)
+let filtered=[],offset=0
+function statsPage(){
+ return '<div id="totals"></div>'+block('集計対象','<label class="row"><span>開始日</span><input type="date" id="since"></label><label class="row"><span>終了日</span><input type="date" id="until"></label><label class="row"><span>検索</span><input type="search" id="search" placeholder="等級・景品名・日時"></label><label class="row"><span>集計単位</span><select id="interval"><option value="10">日別</option><option value="7">月別</option></select></label>')+'<div id="report">履歴を読み込み中…</div>'
+}
+async function loadStats(){
+ const report=$('#report')
+ const rows=await historyOf(ev.id)
+ if(!report.isConnected)return
+ logRows=rows.slice().reverse()
+ const now=today(),day=logRows.filter(r=>today(r.time)===now)
+ $('#totals').innerHTML='<div class="metrics">'+[['累計抽選',rows.length,'回'],['本日の抽選',day.length,'回'],['累計配布',sumBalls(rows),'球'],['本日の配布',sumBalls(day),'球']].map(([t,n,u])=>'<div>'+t+'<b>'+n.toLocaleString()+' '+u+'</b></div>').join('')+'</div>'
+ panel.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',reportStats))
+ reportStats()
+}
+function reportStats(){
+ const start=$('#since').value,end=$('#until').value,q=$('#search').value.trim().toLowerCase(),len=+$('#interval').value
+ filtered=logRows.filter(r=>{
+  const date=today(r.time)
+  return (!start||date>=start)&&(!end||date<=end)&&(!q||[r.name,r.item,dateTime(r.time)].join(' ').toLowerCase().includes(q))
+ })
+ const map=new Map(),periods=new Map()
+ for(const p of distribution(ev).list)map.set(p.id,{p,n:0})
+ for(const r of filtered){
+  if(!map.has(r.id))map.set(r.id,{p:{...r,color:'#888',left:'—'},n:0})
+  map.get(r.id).n++
+  const date=today(r.time).slice(0,len)
+  if(!periods.has(date))periods.set(date,{n:0,balls:0})
+  const v=periods.get(date);v.n++;v.balls+=r.balls
+ }
+ $('#report').innerHTML=block('対象期間　'+filtered.length+' 回 ・ '+sumBalls(filtered)+' 球',[...map.values()].map(({p,n})=>{
+  const percentage=n*100/(filtered.length||1)
+  return '<div class="stat"><div>'+E(p.name)+'　'+n+'回（'+percentage.toFixed(2)+'%）<span>残 '+(p.left===Infinity?'∞':p.left)+'</span></div><progress max="100" value="'+percentage+'" style="accent-color:'+p.color+'"></progress></div>'
+ }).join(''),'当選率は対象期間の実績です。残数は現在の本数です。')+
+ block(len===10?'日別集計':'月別集計','<div class="periods">'+([...periods].map(([date,v])=>'<div class="row"><span>'+date+'</span>'+v.n+' 回　'+v.balls+' 球</div>').join('')||note('該当データなし'))+'</div>')+
+ block('抽選履歴',action('csv','CSV出力')+'<div id="records"></div>'+action('more','さらに表示'))
+ offset=0;moreRows()
+}
+function moreRows(){
+ $('#records').insertAdjacentHTML('beforeend',filtered.slice(offset,offset+60).map(r=>'<div class="row"><span>'+E(r.name)+' '+E(r.item)+'<br><small>'+dateTime(r.time)+'</small></span>'+r.balls+' 球</div>').join(''))
+ offset+=60
+ $('[data-action=more]').hidden=offset>=filtered.length
+}
+function csv(){
+ const quote=s=>'"'+(/^[\s=+@-]/.test(s)?"'":"")+s.replaceAll('"','""')+'"'
+ download('\ufeff日時,等級,景品,球数\r\n'+filtered.map(r=>[dateTime(r.time),quote(r.name),quote(r.item),r.balls].join(',')).join('\r\n'),'text/csv;charset=utf-8','抽選履歴'+today()+'.csv')
+}
+</script><script>'use strict'
+const admin=$('#admin'),panel=$('#panel'),gear=$('#gear'),pinDialog=$('#pin')
+let draft,ev,assets,edit,tab=0,timer,dirty=false,loading=false,lockAt,lockTimer,savedMedia,logRows=[],reviewFrame
+const E=escapeText
+const tabs=[
+ ['一般設定','#788798','M4 7h16M4 17h16M9 4v6M15 14v6'],
+ ['イベント設定','#ef5251','M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M9 14h6'],
+ ['デザイン設定','#9272dc','M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M15 8h1'],
+ ['ガラポン設定','#d89322','M8 3h8l5 5v8l-5 5H8l-5-5V8zM12 12l6-4M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0'],
+ ['景品・当選確率設定','#ee6456','M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 8 6-3 12 8C18-3 22 8 12 8'],
+ ['抽選演出設定','#427dea','M12 2l2.8 7L22 12l-7.2 3L12 22l-3-7-7-3 7-3z'],
+ ['サウンド設定','#e64d86','M4 9h4l5-5v16l-5-5H4zM16 9q4 3 0 6M19 6q6 6 0 12'],
+ ['抽選履歴・統計','#20a379','M4 19V9h3v10zm7 0V4h3v15zm7 0v-7h3v7z'],
+ ['管理者設定','#5569bd','M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3'],
+ ['データ管理','#2996c2','M4 6q8-7 16 0v12q-8 7-16 0zM4 6q8 7 16 0M4 12q8 7 16 0'],
+ ['アプリ情報','#768692','M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v6M12 7v.5']
+]
+const action=(id,label,cls='')=>'<button type="button" data-action="'+id+'" class="'+cls+'">'+E(label)+'</button>'
+const note=t=>'<p class="note">'+E(t)+'</p>'
+const block=(label,content,hint='')=>'<h3>'+E(label)+'</h3><div class="group">'+content+'</div>'+(hint?note(hint):'')
+function source(path){
+ let target=ev.c
+ const parts=path.split('.')
+ if(parts[0]==='general'){target=draft.general;parts.shift()}
+ const k=parts.pop()
+ for(const n of parts)target=target[n]
+ return [target,k]
+}
+function field(path,label,type='text',opts=''){
+ const [obj,k]=source(path),val=obj[k],attr=' aria-label="'+label+'" data-field="'+path+'"'
+ let html
+ if(typeof type==='object'){
+  html='<select'+attr+'>'+Object.entries(type).map(([v,t])=>'<option value="'+E(v)+'" '+(val==v?'selected':'')+'>'+E(t)+'</option>').join('')+'</select>'
+ }else if(type==='textarea')html='<textarea rows="3" maxlength="600"'+attr+'>'+E(val)+'</textarea>'
+ else if(type==='checkbox')html='<input type="checkbox" role="switch" '+attr+(val?' checked':'')+'>'
+ else html=(type==='range'?'<output>'+val+'</output>':'')+'<input type="'+type+'" '+attr+' value="'+E(val)+'" '+opts+'>'
+ return '<label class="row '+(type==='textarea'?'stack':'')+'"><span>'+label+'</span>'+html+'</label>'
+}
+const toggle=(k,l)=>field(k,l,'checkbox'),txt=(k,l,n=32)=>field(k,l,'text','maxlength="'+n+'"')
+const slider=(k,l,min,max)=>field(k,l,'range','min="'+min+'" max="'+max+'"')
+const num=(k,l,max,min=0,step=1)=>field(k,l,'number','min="'+min+'" max="'+max+'" step="'+step+'" inputmode="'+(step===1?'numeric':'decimal')+'"')
+const backChoice=()=>field('back','ホームに戻る方法',{tap:'タップで戻る',auto:'自動で戻る'})
+function upload(k,label,accept='image/*'){
+ return '<label class="upload">'+E(label)+'<input type="file" accept="'+accept+'" data-upload="'+k+'"></label>'
+}
+function mediaRow(k,label){
+ return '<div class="row">'+(edit[k]?'<img src="'+edit[k]+'" alt="">':'')+'<span>'+label+'</span>'+upload(k,edit[k]?'変更':'選択')+(edit[k]?action('clear:'+k,'削除','red'):'')+'</div>'
+}
+function generalPage(){
+ return block('画面',action('full','全画面表示を切り替える')+(navigator.wakeLock?toggle('general.awake','スリープを防止')+note(wake&&!wake.released?'スリープ防止中':'保存後、画面表示中に端末へスリープ防止を要求します。'):note('この環境ではスリープ防止に対応していません。'))+
+ field('general.mode','設定画面の外観',{system:'システム',light:'ライト',dark:'ダーク'})+slider('general.text','文字サイズ（%）',80,125))+
+ block('操作',toggle('general.animate','アニメーション')+toggle('general.transition','画面切り替えアニメーション')+backChoice()+toggle('general.guide','操作ガイド')+toggle('general.confirmations','確認メッセージ'),'削除・初期化および未保存の警告は常に表示します。')
+}
+function eventsPage(){
+ return block('登録イベント','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製'),'保存すると選択中のイベントに切り替わります。履歴と当選本数はイベントごとに管理します。')+
+ block('基本情報',txt('title','イベント名')+txt('subtitle','サブタイトル',48)+txt('host','主催者・店舗名')+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12))+
+ block('開催期間',field('start','開始日','date')+field('end','終了日','date'),'端末の日付を使用します。空欄にすると日付を制限しません。')+
+ block('ご案内',field('notice','注意事項','textarea'),'入力すると抽選画面に「注意事項」ボタンが表示されます。')
+}
+function imagePage(k,label){
+ const cover=k==='cover'
+ return block(label,(cover?toggle('showCover','カバーを表示'):'')+mediaRow(k,'画像')+
+ (cover&&!edit.cover?action('defaultCover',ev.c.defaultCover?'初期画像を外す':'初期画像を使う'):'')+
+ slider(k+'.z','倍率（%）',100,500)+slider(k+'.x','左右の位置',0,100)+slider(k+'.y','上下の位置',0,100)+
+ (cover?slider('height','表示高さ（%）',15,80)+slider('radius','角丸',0,60):''),'元の縦横比を保ち、枠の外側を切り取ります。')
+}
+function designPage(){
+ return '<div id="live"><div class="stage"></div><small>プレビュー</small></div>'+
+ block('タイトル',toggle('showTitle','題名を表示')+slider('size','文字サイズ（%）',40,180)+field('titleColor','文字色','color')+field('weight','太さ',{'400':'標準','600':'中太','800':'太字'}))+
+ imagePage('cover','カバー画像')+imagePage('background','背景画像')+
+ block('配色とボタン',field('bg','背景色','color')+field('fg','文字色','color')+field('theme','テーマカラー','color')+field('btn','ボタンの色','color')+field('shape','ボタンの形',{pill:'カプセル',round:'角丸',square:'四角'})+toggle('list','景品一覧を表示'))+action('resetDesign','初期デザインに戻す','red')
+}
+function live(){
+ cancelAnimationFrame(reviewFrame)
+ reviewFrame=requestAnimationFrame(()=>{
+  const frame=$('#live')
+  if(!frame)return
+  const node=frame.querySelector('.stage')
+  const zoom=Math.min(frame.clientWidth/innerWidth,frame.clientHeight/innerHeight)
+  render(node,merged(draft),edit)
+  Object.assign(node.style,{width:innerWidth+'px',height:innerHeight+'px',transform:'scale('+zoom+')',left:(frame.clientWidth-innerWidth*zoom)/2+'px'})
+  fit(node)
+ })
+}
+function machinesPage(){
+ return '<div id="machines">'+Object.entries(models).map(([model,label])=>'<button data-action="model:'+model+'" class="model '+(model===ev.c.model?'selected':'')+'">'+machine({...ev.c,model})+'<b>'+label+'</b></button>').join('')+'</div>'+
+ block('配置',slider('scale','本体サイズ（%）',65,115)+slider('dx','左右の位置',-10,10)+slider('dy','上下の位置',-12,12)+(['clear','future'].includes(ev.c.model)?field('metal','本体カラー','color'):'')+toggle('handle','ハンドルを表示'))+
+ block('回転',slider('speed','回転速度（%）',50,200)+field('direction','方向',{cw:'時計回り',ccw:'反時計回り'})+num('duration','回転時間（秒）',15,1,.1))+
+ block('抽選方法',toggle('tap','ボタンをタップ')+toggle('drag','ハンドルを回す'),'いずれかの操作を有効にしてください。')
+}
+function prizePage(){
+ const c=ev.c,fixed=c.method==='fixed'
+ return block('抽選方式',field('method','方式',{chance:'確率方式',fixed:'本数固定方式'})+num('max','抽選回数の上限',9999999),'抽選回数の上限は 0 で無制限です。'+(fixed?'各等級の残数に比例して抽選します。':'等級の上限は 0 で無制限です。'))+
+ '<div id="prob"></div>'+c.prizes.map((p,i)=>{
+ const k='prizes.'+i+'.'
+ return '<details class="prizeEdit" data-pid="'+p.id+'"><summary><i style="background:'+p.color+'"></i><b>'+E(p.name)+'</b><span>'+(!p.enabled?'無効':fixed?p.stock+' 本':p.rate+'%')+'</span></summary>'+
+ toggle(k+'enabled',p.miss?'ハズレを有効にする':'有効')+txt(k+'name','等級名',8)+(p.miss?'':num(k+'balls','獲得球数',9999,0)+txt(k+'item','景品名',24)+mediaRow(p.id,'景品画像'))+field(k+'color','玉の色','color')+
+ (fixed?num(k+'stock','固定本数',9999999):num(k+'rate','当選確率（%）',100,0,.01)+num(k+'limit','当選上限本数',9999999))+
+ '<div class="row">'+(i?action('up:'+i,'↑ 上へ'):'')+(i<c.prizes.length-1?action('down:'+i,'↓ 下へ'):'')+(p.miss?'':action('delete:'+i,'削除','red'))+'</div></details>'
+ }).join('')+action('newPrize','＋ 等級を追加')+note('有効な景品の先頭が1等専用演出の対象です。並べ替えても本数は維持されます。')
+}
+const totalRate=c=>c.prizes.reduce((sum,p)=>sum+(p.enabled?Math.round(p.rate*100):0),0)
+const validRate=n=>Number.isFinite(n)&&n>=0&&n<=100&&Math.abs(n*100-Math.round(n*100))<1e-7
+function probability(){
+ const c=ev.c,{list,mean,total}=distribution(ev),fixed=c.method==='fixed',sum=totalRate(c)
+ const warn=!fixed&&(sum!==10000||c.prizes.some(p=>!validRate(p.rate)))
+ $('#prob').innerHTML='<div class="summary '+(warn?'red':'')+'">'+(fixed?'残り '+total+' 本':'確率合計 '+(sum/100).toFixed(2)+'%')+'　期待値 '+mean.toFixed(2)+' 球 / 回</div>'+
+ (warn?'<p class="red">小数第2位までで合計を100%にしてください。</p>':'')+'<div class="rates">'+list.filter(p=>p.enabled).map(p=>'<div><b>'+E(p.name)+'</b> 残 '+(p.left===Infinity?'∞':p.left)+' 本 · '+(p.chance*100).toFixed(2)+'%</div>').join('')+'</div>'
+ $('#save').disabled=warn
+}
+function effectsPage(){
+ return block('動き',num('duration','回転時間（秒）',15,1,.1)+slider('drop','玉の落下速度（%）',50,200)+toggle('confetti','紙吹雪')+toggle('glow','光の演出')+toggle('special','1等専用の特別演出'))+
+ block('結果表示',field('layout','表示方法',{full:'全面表示',card:'カード表示'})+slider('resultSize','当選文字サイズ（%）',65,145)+field('resultBg','背景色','color')+txt('message','当選メッセージ',32)+num('delay','待機時間（秒）',120)+backChoice())
+}
+function soundPage(){
+ return block('サウンド',toggle('sound','すべてのサウンド')+slider('volume','音量',0,100)+toggle('spinSound','抽選音')+toggle('winSound','当選音')+toggle('clickSound','ボタン操作音'))+
+ block('試聴・音源変更',Object.entries(sounds).map(([k,name])=>'<div class="row"><span>'+name+(edit['snd'+k]?'<br><small>変更済み</small>':'')+'</span>'+action('play:'+k,'▶ 試聴')+upload('snd'+k,'変更','audio/*')+(edit['snd'+k]?action('clear:snd'+k,'戻す'):'')+'</div>').join('')+action('silence','■ 停止'),'試聴はオン／オフに関係なく設定音量で再生します。端末で再生可能な短い音源をお使いください。')
+}
+function securityPage(){
+ return block('管理者',field('general.pin','PIN（数字4〜12桁）','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+num('general.lock','自動ロック（分）',120,1)+toggle('general.icon','設定アイコンを表示'),'非表示でも右上の同じ位置を3秒長押しすると開けます。ロック時は下書きを保持し、再認証を求めます。')+
+ block('運営',toggle('paused','抽選を一時停止')+toggle('ended','イベント終了')+toggle('general.test','テストモード'),'テストモードは全イベント共通です。本番の履歴や残数は変わりません。')+
+ block('演出テスト',ev.c.prizes.map((p,i)=>action('test:'+i,p.name+' を試す')).join(''),'編集中の演出を確認した後、設定画面に戻ります。')
+}
+function dataPage(){
+ return block('バックアップ',action('backup','設定と素材を保存')+action('history','履歴と当選本数を保存')+upload('restore','バックアップから復元','.json,application/json'),'全イベントが対象です。設定にはPINを含めません。別端末へは設定、履歴の順で復元してください。')+
+ block('選択中のイベント',action('resetHistory','抽選履歴のみ消去','red')+action('resetCount','当選本数のみリセット','red')+action('resetDesign','デザインのみ初期化','red'),'履歴の消去では抽選上限や残数は変わりません。当選本数のリセットは抽選上限のカウントも戻します。')+
+ block('すべてのイベント',action('resetAll','すべての設定を初期化','red'),'PINも1234に戻ります。記録済みの履歴と当選本数は残ります。')
+}
+function infoPage(){
+ return '<div class="product"><img src="icon-192.png"><b>ゴルフ ガラポン抽選会</b>バージョン 2.0.2</div>'+
+ block('オフライン','<div id="offline">確認中…</div>')+
+ block('使い方',note('ボタンをタップするか、ハンドルを回して抽選します。右上の歯車をタップしてPINを入力します。非表示時は右上を3秒長押ししてください。設定を保存する前にプレビューで確認できます。'))+
+ block('よくある質問',note('全画面にならない場合は？　Safariの共有メニューからホーム画面に追加し、アイコンから開きます。')+note('端末を変える場合は？　データ管理で設定と履歴の両方を保存してください。データは端末・公開先ごとに保存されます。')+note('再読み込みすると？　本番結果は確定済みの内容が表示されます。'))+
+ block('更新履歴',note('2.0.2　PIN専用ページと数字キーを追加。')+note('2.0.1　歯車のタップと長押しの両方でPIN入力画面を開けます。')+note('2.0.0　イベント切替、6種類の抽選機、固定本数、音源変更、統計、結果の復帰を追加。')+note('1.0.0　木製ガラポン、景品設定、オフライン機能を提供。'))+
+ block('素材・ライセンス',note('初期のコース写真はAI生成画像です。抽選機・アイコン・木目・効果音は本アプリ用のオリジナル制作物です。組み込み素材はアプリの一部として利用できます。追加素材には権利者の利用条件が適用されます。'))
+}
+function checkConfig(c){
+ const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
+ const str=(s,n)=>typeof s==='string'&&s.length<=n
+ const color=s=>typeof s==='string'&&/^#[\da-f]{6}$/i.test(s)
+ if(!Object.entries(defaults).every(([k,v])=>typeof c[k]===typeof v))return '設定が不足しています。'
+ if(!str(c.title,32)||!c.title.trim()||!str(c.subtitle,48)||!str(c.label,12)||!c.label.trim()||!str(c.host,32)||!str(c.message,32)||!str(c.notice,600))return 'イベント名・抽選ボタンなどの文字を確認してください。'
+ if([c.start,c.end].some(s=>s&&!/^\d{4}-\d\d-\d\d$/.test(s))||c.start&&c.end&&c.start>c.end)return '開催期間を確認してください。'
+ if(![c.theme,c.titleColor,c.bg,c.btn,c.fg,c.metal,c.resultBg].every(color)||![c.cover,c.background].every(a=>a&&int(a.z,100,500)&&int(a.x,0,100)&&int(a.y,0,100)))return '画像・色の設定を確認してください。'
+ for(const [k,a,b] of [['volume',0,100],['size',40,180],['radius',0,60],['height',15,80],['scale',65,115],['dx',-10,10],['dy',-12,12],['speed',50,200],['max',0,9999999],['drop',50,200],['resultSize',65,145],['delay',0,120]])if(!int(c[k],a,b))return '数値の範囲を確認してください。'
+ if(!owns(models,c.model)||!['800','600','400'].includes(c.weight)||!['pill','round','square'].includes(c.shape)||!['cw','ccw'].includes(c.direction)||!['full','card'].includes(c.layout)||!['tap','auto'].includes(c.back)||!['chance','fixed'].includes(c.method))return '選択項目を確認してください。'
+ if(!c.tap&&!(c.handle&&c.drag))return '抽選ボタン、またはハンドルの表示と操作を有効にしてください。'
+ if(!Number.isFinite(c.duration)||c.duration<1||c.duration>15)return '回転時間は1〜15秒です。'
+ if(!Array.isArray(c.prizes)||new Set(c.prizes.map(p=>p.id)).size!==c.prizes.length||c.prizes.filter(p=>p.miss).length!==1||!c.prizes.some(p=>!p.miss&&p.enabled))return 'ハズレ以外の景品を有効にしてください。'
+ for(const p of c.prizes){
+  if(!safeId(p.id)||!str(p.name,8)||!p.name.trim()||!str(p.item,24)||!color(p.color)||typeof p.enabled!=='boolean'||typeof p.miss!=='boolean'||(p.miss&&p.balls!==0)||!int(p.balls,0,9999)||!int(p.limit,0,9999999)||!int(p.stock,0,9999999)||!validRate(p.rate))return '景品の名前・本数・確率（小数第2位まで）を確認してください。'
+ }
+ if(c.method==='chance'&&totalRate(c)!==10000)return '有効な景品の確率合計を100%にしてください。'
+ if(c.method==='fixed'&&!c.prizes.some(p=>p.enabled&&p.stock>0&&!p.miss))return '景品の固定本数を指定してください。'
+}
+function safeId(id){return typeof id==='string'&&/^(?:old\d+|[a-z0-9]{10,30})$/.test(id)&&!owns(Object.prototype,id)}
+function validate(s=draft){
+ const g=s.general
+ if(!g||Object.keys(g).some(k=>!owns(general,k))||!/^\d{4,12}$/.test(g.pin)||typeof g.pin!=='string'||!Number.isInteger(g.lock)||g.lock<1||g.lock>120||!Number.isInteger(g.text)||g.text<80||g.text>125||!['dark','light','system'].includes(g.mode)||!Object.keys(general).every(k=>typeof g[k]===typeof general[k]))return 'PIN・自動ロック時間・一般設定を確認してください。'
+ if(!Array.isArray(s.events)||!active(s)||new Set(s.events.map(e=>e.id)).size!==s.events.length)return 'イベントが不正です。'
+ for(const e of s.events){
+  if(!safeId(e.id))return 'イベントが不正です。'
+  const error=checkConfig(e.c)
+  if(error)return (e.c.title||'イベント')+'：'+error
+ }
+}
+function valid(){
+ const error=validate()
+ if(error)alert(error)
+ return !error
+}
+function touchAdmin(){
+ if(!admin.open||!config)return
+ lockAt=Date.now()+config.lock*60000
+ clearTimeout(lockTimer);lockTimer=setTimeout(checkLock,config.lock*60000+30)
+}
+let locked=false
+function checkLock(){
+ if(admin.open&&Date.now()>=lockAt){
+  $('#demo').close();admin.close();locked=true;stopSound();showPin()
+ }
+}
+document.addEventListener('visibilitychange',checkLock)
+for(const kind of ['pointerdown','keydown','input','scroll'])admin.addEventListener(kind,touchAdmin,true)
+// The PIN page does not rely on native dialog support or a software keyboard.
+let directLogin=location.pathname.endsWith('/settings.html')
+const pinInput=$('#unlock input'),pinNote=$('#unlock p')
+const pinHint='数字キーでPINコードを入力してください'
+function hidePin(){
+ pinInput.value=''
+ pinDialog.hidden=true
+ game.inert=false;$('.tools').inert=false
+ gear.focus({preventScroll:true})
+}
+function cancelPin(){
+ if(locked&&dirty&&!confirm('未保存の変更を破棄しますか？'))return
+ locked=false;hidePin()
+}
+$('#pinCancel').onclick=cancelPin
+function showPin(){
+ if(admin.open||!result.hidden||!config)return
+ directLogin=false
+ pinInput.value=''
+ pinNote.textContent=pinHint
+ $('#unlock .primary').disabled=false
+ pinDialog.hidden=false
+ game.inert=true;$('.tools').inert=true
+ pinInput.focus({preventScroll:true})
+}
+$('#digits').onclick=e=>{
+ const digit=e.target.closest('[data-digit]')?.dataset.digit
+ if(digit==null||busy)return
+ if(digit==='clear')pinInput.value=''
+ else if(digit==='back')pinInput.value=pinInput.value.slice(0,-1)
+ else if(pinInput.value.length<12)pinInput.value+=digit
+ pinNote.textContent=pinHint
+}
+pinInput.oninput=()=>{pinInput.value=pinInput.value.replace(/[^0-9]/g,'');pinNote.textContent=pinHint}
+pinInput.oninvalid=e=>{e.preventDefault();pinNote.textContent='4〜12桁の数字を入力してください'}
+document.addEventListener('keydown',e=>{
+ if(pinDialog.hidden)return
+ if(e.key==='Escape'){e.preventDefault();cancelPin()}
+ if(e.key==='Tab'){
+  const first=pinInput,last=$('#unlock .primary')
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ }
+})
+// Older browsers can treat a closed dialog as a normal full-screen element.
+for(const sheet of [admin,$('#demo')]){
+ if(typeof sheet.showModal==='function')continue
+ if(!('open' in sheet))Object.defineProperty(sheet,'open',{get(){return this.hasAttribute('open')}})
+ sheet.classList.add('compat')
+ sheet.showModal=()=>{sheet.setAttribute('open','');sheet.querySelector('button')?.focus()}
+ sheet.close=()=>{
+  if(!sheet.open)return
+  sheet.removeAttribute('open');sheet.dispatchEvent(new Event('close'))
+ }
+}
+$('#endPreview').onclick=()=>$('#demo').close()
+function stopGearPress(){
+ clearTimeout(timer)
+ gear.classList.remove('holding')
+}
+gear.oncontextmenu=e=>e.preventDefault()
+gear.onpointerdown=e=>{
+ if(busy||!e.isPrimary||e.button!==0)return
+ stopGearPress()
+ if(gear.hasPointerCapture&&!gear.hasPointerCapture(e.pointerId)){
+  try{gear.setPointerCapture(e.pointerId)}catch{}
+ }
+ gear.classList.add('holding')
+ timer=setTimeout(()=>{
+  stopGearPress()
+  if(!busy)showPin()
+ },3000)
+}
+gear.onpointerup=gear.onpointercancel=gear.onlostpointercapture=stopGearPress
+window.addEventListener('blur',stopGearPress)
+gear.onclick=()=>{
+ stopGearPress()
+ if(config?.icon&&!busy)showPin()
+}
+$('#unlock').onsubmit=async e=>{
+ e.preventDefault()
+ if(busy||!config||pinDialog.hidden)return
+ if(pinInput.value!==config.pin){pinNote.textContent='PINコードが違います';pinInput.value='';pinInput.focus();return}
+ hidePin()
+ if(locked){locked=false;admin.showModal();touchAdmin();return}
+ if(busy)return
+ busy=true
+ try{
+  draft=copy(state);ev=active(draft);assets={[ev.id]:{...pictures}};edit=assets[ev.id]
+  dirty=false;resets={};restored={};admin.classList.remove('detail')
+  admin.showModal();showTab(0,false);touchAdmin()
+ }finally{busy=false}
+}
+function discard(){
+ if(loading||dirty&&!confirm('未保存の変更を破棄しますか？'))return
+ stopSound();admin.close();dirty=false;document.documentElement.dataset.mode=config.mode
+ document.documentElement.style.setProperty('--ui',config.text/100)
+}
+$('#cancel').onclick=discard
+admin.oncancel=e=>{e.preventDefault();discard()}
+$('#back').onclick=()=>admin.classList.remove('detail')
+function showTab(i,detail=true){
+ tab=i;stopSound()
+ if(detail)admin.classList.add('detail')
+ $('#bar h2').textContent=tabs[i][0]
+ $('nav').innerHTML='<div class="navTitle">設定</div>'+tabs.map(([name,col,d],j)=>'<button data-tab="'+j+'" class="'+(j===i?'active':'')+'"><svg style="background:'+col+'" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'+name+'<span>›</span></button>').join('')
+ $('#save').disabled=false
+ panel.innerHTML=[generalPage,eventsPage,designPage,machinesPage,prizePage,effectsPage,soundPage,statsPage,securityPage,dataPage,infoPage][i]()
+ panel.scrollTop=0
+ if(config.transition&&config.animate&&detail&&panel.animate)panel.animate([{opacity:.35,transform:'translateX(6px)'},{opacity:1,transform:'none'}],{duration:145})
+ if(i===2)live()
+ if(i===3)panel.querySelectorAll('.model').forEach(b=>rotate(b,0))
+ if(i===4)probability()
+ if(i===7)loadStats()
+ if(i===10)offlineStatus()
+}
+function refresh(openId){
+ const y=panel.scrollTop,opened=[...panel.querySelectorAll('details[open]')].map(n=>n.dataset.pid)
+ showTab(tab)
+ panel.querySelectorAll('details').forEach(n=>n.open=n.dataset.pid===openId||opened.includes(n.dataset.pid))
+ panel.scrollTop=y
+}
+$('nav').onclick=e=>{
+ const b=e.target.closest('button')
+ if(b&&!loading)showTab(+b.dataset.tab)
+}
+function setBusy(value){
+ loading=value
+ admin.classList.toggle('saving',value)
+ $('#save').disabled=value
+ if(!value&&tab===4)probability()
+}
+async function task(fn){
+ if(loading)return
+ setBusy(true)
+ try{await fn()}catch(e){alert(e.message||'処理できませんでした。')}finally{setBusy(false)}
+}
+panel.oninput=e=>{
+ const el=e.target,k=el.dataset.field
+ if(!k)return
+ const [obj,prop]=source(k)
+ obj[prop]=el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?el.valueAsNumber:el.value
+ if(el.type==='range')el.previousElementSibling.textContent=el.value
+ dirty=true
+ if(k==='general.mode')document.documentElement.dataset.mode=el.value
+ if(k==='general.text')document.documentElement.style.setProperty('--ui',el.value/100)
+ if(tab===2)live()
+ if(tab===4)probability()
+}
+async function switchEvent(id){
+ if(!assets[id])assets[id]=await readStore('media',id)||{}
+ draft.active=id;ev=active(draft);edit=assets[id];dirty=true;showTab(1)
+}
+panel.onchange=e=>{
+ const el=e.target,k=el.dataset.upload,file=el.files?.[0]
+ if(el.id==='eventChoice')return task(()=>switchEvent(el.value))
+ if(tab===4&&el.dataset.field){
+  if(el.dataset.field==='method')refresh()
+  else{
+   const line=el.closest('details')
+   if(line){
+    const p=ev.c.prizes.find(p=>p.id===line.dataset.pid)
+    line.querySelector('summary b').textContent=p.name
+    line.querySelector('summary i').style.background=p.color
+    line.querySelector('summary span').textContent=!p.enabled?'無効':ev.c.method==='fixed'?p.stock+' 本':p.rate+'%'
+   }
+  }
+ }
+ if(tab===3&&el.dataset.field==='metal')refresh()
+ if(!k||!file)return
+ task(async()=>{
+  if(k==='restore')return restore(JSON.parse(await file.text()))
+  if(k.startsWith('snd')){
+   audioReady()
+   const data=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file)
+   })
+   await decode(data);edit[k]=data
+  }else{
+   const url=URL.createObjectURL(file),img=new Image()
+   try{
+    img.src=url;await img.decode()
+    const canvas=document.createElement('canvas'),scale=Math.min(1,2560/Math.max(img.naturalWidth,img.naturalHeight))
+    canvas.width=Math.max(1,img.naturalWidth*scale);canvas.height=Math.max(1,img.naturalHeight*scale)
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+    const bg=['cover','background'].includes(k)
+    edit[k]=canvas.toDataURL(bg?'image/jpeg':'image/png',.9)
+    if(bg)ev.c[k]={x:50,y:50,z:100}
+    if(k==='cover')ev.c.showCover=true
+   }finally{URL.revokeObjectURL(url)}
+  }
+  dirty=true;refresh()
+ })
+ el.value=''
+}
+$('#preview').onclick=()=>{
+ if(!valid())return
+ $('#demo').showModal();render($('#demo .stage'),merged(draft),edit)
+}
+$('#demo').addEventListener('close',()=>{if(!locked)touchAdmin()})
+function resetStyle(){
+ for(const k of designKeys)ev.c[k]=copy(defaults[k])
+ delete edit.cover;delete edit.background
+}
+panel.onclick=e=>{
+ if(e.target.closest('#live'))return $('#preview').click()
+ const button=e.target.closest('[data-action]')
+ if(!button||loading)return
+ const [cmd,arg]=button.dataset.action.split(':'),i=Number(arg),c=ev.c,ps=c.prizes
+ if(cmd==='full')return $('#full').click()
+ if(cmd==='silence')return stopSound()
+ if(cmd==='play'){audioReady();stopSound();return play(arg,arg==='spin'?3:0,c,edit,true)}
+ if(cmd==='test'){
+  if(loading||busy)return
+  const error=checkConfig(c)
+  if(error)return alert(error)
+  savedMedia=pictures;pictures=edit;config={...merged(draft),test:true};muted=!config.sound
+  audition=true;admin.close();render(game,config,pictures);draw(0,ps[i]);return
+ }
+ if(cmd==='backup'||cmd==='history')return task(()=>backup(cmd))
+ if(cmd==='csv')return csv()
+ if(cmd==='more')return moreRows()
+ if(cmd==='add'||cmd==='duplicate'){
+  const e=fresh(cmd==='add'?upgrade():copy(c))
+  e.c.title=cmd==='add'?'新しいイベント':(c.title.slice(0,27)+'（複製）')
+  draft.events.push(e);assets[e.id]=cmd==='add'?{}:{...edit}
+  return task(()=>switchEvent(e.id))
+ }
+ if(cmd==='clear'){
+  if(!confirm('この素材を削除しますか？'))return
+  delete edit[arg];if(arg==='cover')c.defaultCover=false
+ }
+ if(cmd==='model')c.model=arg
+ if(cmd==='defaultCover'){if(c.defaultCover&&!confirm('初期画像を外しますか？'))return;c.defaultCover=!c.defaultCover}
+ if(cmd==='newPrize'){
+  const p=newPrize();ps.push(p);dirty=true;refresh(p.id);panel.scrollTop=panel.scrollHeight;return
+ }
+ if(cmd==='up'||cmd==='down')ps.splice(i+(cmd==='up'?-1:1),0,ps.splice(i,1)[0])
+ if(cmd==='delete'){
+  if(!confirm(ps[i].name+' を削除しますか？ 過去の履歴は残ります。'))return
+  delete edit[ps[i].id];ps.splice(i,1)
+ }
+ if(cmd.startsWith('reset')){
+  if(!confirm(button.textContent+'を実行しますか？ 保存時に反映します。'))return
+  if(cmd==='resetHistory'){resets[ev.id]=true;delete restored[ev.id]}
+  if(cmd==='resetCount'){ev.counts={};ev.total=0}
+  if(cmd==='resetDesign')resetStyle()
+  if(cmd==='resetAll'){
+   draft.general={...general}
+   for(const e of draft.events){e.c=upgrade();assets[e.id]={}}
+   edit=assets[ev.id]
+  }
+ }
+ dirty=true;refresh()
+}
+let resets={},restored={}
+$('#save').onclick=()=>{
+ if(!valid())return
+ if(draft.general.confirmations&&!confirm('設定を保存して抽選画面に戻りますか？'))return
+ task(async()=>{
+  await write((s,rows,media)=>{
+   checkRevision(s)
+   if(draft.rev!==s.rev)throw Error("抽選履歴が変更されました。もう一度設定を開いてください。")
+   for(const e of draft.events){
+    if(assets[e.id])media.put(assets[e.id],e.id)
+    if(resets[e.id]||restored[e.id]){
+     rows.delete(rangeFor(e.id));e.seq=0
+     for(const r of restored[e.id]||[])rows.put(r,[e.id,++e.seq])
+    }
+   }
+   return draft
+  })
+  stopSound();clips.clear();dirty=false;locked=false
+  pictures=edit;muted=!config.sound;admin.close();apply()
+ })
+}
+async function offlineStatus(){
+ const el=$('#offline')
+ try{
+  const reg=await navigator.serviceWorker.getRegistration()
+  if(!reg)throw Error()
+  const cache=await caches.open('garapon:'+reg.scope+':2.0.2')
+  el.textContent=reg.active&&(await cache.keys()).length>=20?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
+ }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
+}
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(console.error)
+boot()
+</script>
+</body></html>
