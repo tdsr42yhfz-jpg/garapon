@@ -13,7 +13,7 @@ async function backup(kind){
  for(const e of draft.events){
   const id=e.id
   if(settings)doc.events.push({id,c:e.c,images:assets[id]||await readStore('media',id)||{}})
-  else doc.events.push({id,title:e.c.title,counts:e.counts,total:e.total,rows:await historyOf(id)})
+  else doc.events.push({id,title:e.c.title,counts:e.counts,total:e.total,inventory:e.inventory,rows:await historyOf(id)})
  }
  download(JSON.stringify(doc),'application/json','ガラポン'+(settings?'設定':'履歴')+today()+'.json')
 }
@@ -29,6 +29,8 @@ async function restore(data){
   if(data.kind==='backup'){
    if(!e){e=fresh();e.id=id;next.events.push(e)}
    e.c=item.c
+   migrateDelay(e.c)
+   prepareInventory(e)
    if(checkConfig(e.c)||!item.images||Array.isArray(item.images))invalid()
    for(const [k,v] of Object.entries(item.images)){
     if(typeof v!=='string')invalid()
@@ -49,13 +51,21 @@ async function restore(data){
    }
    if(sum!==item.total||!item.rows.every(r=>safeId(r.id)&&Number.isSafeInteger(r.time)&&r.time>=0&&r.time<8640000000000000&&typeof r.name==='string'&&typeof r.item==='string'&&Number.isInteger(r.balls)&&r.balls>=0&&r.balls<=9999))invalid()
    e.counts=item.counts;e.total=sum;records[id]=item.rows
+   if(item.inventory!==undefined){
+    if(!item.inventory||typeof item.inventory!=='object'||Array.isArray(item.inventory)||Object.entries(item.inventory).some(([k,v])=>!safeId(k)||!Number.isSafeInteger(v)||v<0))invalid()
+    e.inventory=item.inventory;prepareInventory(e)
+   }else{
+    e.inventory={};prepareInventory(e,true)
+   }
+   delete e.undo
   }
  }
  if(data.kind==='backup'){
   next.active=data.active;next.general={...data.general,pin:draft.general.pin}
  }
  if(validate(next))invalid()
- if(!confirm((data.kind==='backup'?'設定と素材':'履歴と当選本数')+'を復元しますか？ 同じイベントのデータを上書きします。'))return
+ if(!confirm((data.kind==='backup'?'設定と素材':'履歴・当選数・在庫')+'を復元しますか？ 同じイベントのデータを上書きします。'))return
+ if(data.kind==='backup')restoringSettings=true
  draft=next;Object.assign(assets,updates);Object.assign(restored,records)
  ev=active(draft);edit=assets[ev.id];dirty=true
  alert('復元内容を確認し、保存してください。')
@@ -74,7 +84,7 @@ async function loadStats(){
  logRows=rows.slice().reverse()
  const now=today(),day=logRows.filter(r=>today(r.time)===now)
  $('#totals').innerHTML='<div class="metrics">'+[['累計抽選',rows.length,'回'],['本日の抽選',day.length,'回'],['累計配布',sumBalls(rows),'球'],['本日の配布',sumBalls(day),'球']].map(([t,n,u])=>'<div>'+t+'<b>'+n.toLocaleString()+' '+u+'</b></div>').join('')+'</div>'
- panel.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',reportStats))
+ panel.querySelectorAll('#since,#until,#search,#interval').forEach(el=>el.addEventListener('input',reportStats))
  reportStats()
 }
 function reportStats(){

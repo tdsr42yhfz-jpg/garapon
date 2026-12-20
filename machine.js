@@ -1,3 +1,9 @@
+// The same opening defines the bore and the visible side of the ball path.
+// SVG units for the classic drum are measured on the projected octagon.
+function releaseMask(x,y,angle,rx,ry){
+ return '<clipPath id="release"><path transform="translate('+x+' '+y+') rotate('+angle+')" d="M-'+rx+' 0 A'+rx+' '+ry+' 0 0 1 '+rx+' 0 H180V180H-180V0Z"/></clipPath>'
+}
+const marbleLayer='<ellipse class="contact" cy="391" rx="22" ry="5" opacity="0"/><g clip-path="url(#release)"><g class="marble" visibility="hidden"></g></g>'
 function classic(){
  const metal=['#542500','#ad6318','#ffdc70','#fff7bb','#d29326','#8f4e0c','#ffe285','#a25a0d']
  const wood=['#481702','#87380d','#c57129','#f1ac5c','#aa5017','#612204']
@@ -14,7 +20,7 @@ function classic(){
  const bolt=(x,y)=>disc(x,y,5,'stud','#592900')+path('M'+(x-2)+' '+(y+2)+'l4 -4','none','#693609',1.3)
  const oct=(r)=>'M'+repeat(8,i=>{let a=(i+.5)*Math.PI/4;return [r*Math.cos(a),r*Math.sin(a)].join(',')+' '})+'Z'
  const stand='M289 416L310 201Q340 155 370 201L400 416Z'
- return `<svg viewBox="0 0 650 490" xmlns="http://www.w3.org/2000/svg" class="machine" aria-label="木製ガラポン抽選機">
+ return `<svg data-x="168.16" data-y="313.16" viewBox="0 0 650 490" xmlns="http://www.w3.org/2000/svg" class="machine" aria-label="木製ガラポン抽選機">
  <defs>${grad('gold',metal)}${grad('brass',metal,1,0)}${grad('edge',metal,0,1)}${grad('wood',wood,1,0)}${grad('base',wood,0,1)}
  ${grad('stud',['#ffffee','#fff093','#d38a20','#703300','#f7b839'],0,0,true)}
  ${grad('knob',['#fff2c1','#ff7151','#e3240e','#a20e05','#510501','#220000','#922211'],0,0,true)}
@@ -22,6 +28,11 @@ function classic(){
  <radialGradient id="shadow"><stop stop-color="#000" stop-opacity=".9"/><stop offset="1" stop-opacity="0"/></radialGradient>
  <pattern id="grain" width="400" height="400" patternUnits="userSpaceOnUse"><image href="oak.jpg" width="400" height="400"/></pattern>
  <pattern id="sideGrain" width="400" height="400" patternUnits="userSpaceOnUse"><image href="oak.jpg" width="400" height="400"/><rect width="400" height="400" fill="#4c1600" opacity=".55"/></pattern>
+ ${grad('cutEdge',['#351201','#81340c','#cd742d','#ffda91'],0,1)}
+ ${grad('endGrain',['#170900','#361601','#6e2b08','#ad591d','#5b2305'],0,1)}
+ ${grad('cavity',['#0b0501','#160903','#3d1805'],0,1)}
+ ${releaseMask(168.16,313.16,32.19,28.4,9.77)}
+ <clipPath id="bore"><circle r="24"/></clipPath>
  <clipPath id="face"><path d="${oct(175)}"/></clipPath>
  <clipPath id="support"><path d="${stand}"/></clipPath>
  </defs>
@@ -31,6 +42,15 @@ function classic(){
  ${rect(82,415,483,17,6,'base')}${rect(84,416,479,4,2,'#f7bb64','none')}
  ${rect(200,189,65,205,6,'wood')}${rect(186,375,97,18,5,'edge')}
  <g class="side"></g>
+ <g class="port">
+  ${disc(0,0,28,'cutEdge','#542207',1.4)}
+  ${disc(0,0,24,'endGrain','#301000',1.1)}
+  <g clip-path="url(#bore)">
+   ${repeat(13,i=>path('M'+(i*4-24)+' 10l-1 16','none',i%2?'#ffba6655':'#40140088',.65))}
+   ${disc(0,-9,23.5,'cavity','#290d02',1)}
+  </g>
+  ${path('M-21 17Q0 38 21 17','none','#ffd391',1.2)}
+ </g>
  <g transform="translate(340 205) scale(.91 1)">
  <g class="rotor">
  ${path(oct(196),'base','#542300',3)}${path(oct(190),'gold','#ffd380',2)}
@@ -61,16 +81,12 @@ function classic(){
  </g>
  ${disc(340,205,32,'gold')}${disc(340,205,24,'stud')}${disc(340,205,13,'gold')}
  <g class="arrow" fill="#ffe295"><path d="M574 172Q601 226 568 284" stroke="#ffe295" stroke-width="5" stroke-dasharray="10 10" fill="none"/><path d="M553 300L560 261 590 280Z"/></g>
- <g>${path('M122 274L166 248 219 285 169 315Z','gold')}
- ${path('M122 274L169 315 155 343 107 305Z','edge')}
- ${path('M169 315L219 285 206 312 155 343Z','brass')}
- <ellipse cx="131" cy="324" rx="30" ry="8" fill="#361400" transform="rotate(38 131 324)"/></g>
  ${rect(40,397,206,36,12,'brass')}
  ${rect(37,391,212,22,9,'base')}
  ${path('M40 392L74 360H220L247 392Q250 402 237 402H48Q35 402 40 392','gold')}
  ${path('M52 393L80 366H214L235 393Z','#690510')}
  ${path('M55 393L87 375H208L232 393Z','#ce1c21','none')}
- <g class="marble"></g>
+ ${marbleLayer}
  ${rect(38,396,210,9,4,'edge')}${rect(37,418,212,9,4,'base')}
  </svg>`
 }
@@ -81,6 +97,18 @@ function woodTurn(svg,deg){
   const a=(i+.5)*Math.PI/4+deg*Math.PI/180
   return [340+178*Math.cos(a),205+196*Math.sin(a)]
  })
+ // Project the circular cut directly onto the panel between vertices 2 and 3.
+ // It foreshortens with the panel and disappears on the back of the drum.
+ const port=svg.querySelector('.port')
+ const [ax,ay]=points[2],[bx,by]=points[3]
+ const tx=(ax-bx)/150,ty=(ay-by)/150
+ const visible=ty*.8-tx*.13>0
+ port.style.display=visible?'':'none'
+ if(visible){
+  const x=bx+.38*(ax-bx)-44,y=by+.38*(ay-by)-7.15
+  const a=.776681,b=.629894
+  port.setAttribute('transform','matrix('+[tx*a+.8*b,ty*a+.13*b,tx*b-.8*a,ty*b-.13*a,x,y].join(' ')+')')
+ }
  points.forEach(([x,y],i)=>{
   const [u,v]=points[(i+1)%8], offsets=[0,.16,.24,.83,.96,1]
   const light=Math.max(0,(u-x)/150)
@@ -139,16 +167,17 @@ function modern(c){
  if(glass)surface=ring(180,'edge',13)+ring(166,accent,4)+spokes(8,path('M0 -165L-13 -119 7 -124 10 -165Z','#ebffff7a','#dfffff',2)+circle(0,-178,7,'hub'))+spokes(4,path('M0 -164V-30','none','#ffffff66',6))
  if(r)surface=ring(181,'tube',10)+loop(8,i=>oval(0,0,(i+1)*22,180,'none','tube',4))+loop(9,i=>{const y=(i-4)*36,x=Math.sqrt(180**2-y*y);return path('M-'+x+' '+y+'q'+x+' 39 '+2*x+' 0','none','edge',4)})+spokes(12,circle(0,-181,5,'hub'))
  if(cy)surface=path(poly(6,205),'#07183245','edge',14)+ring(164,'dark',21)+ring(165,accent,4)+spokes(6,path('M-87 -153L-44 -153 -24 -136H36L52 -153H85','none',accent,5)+path('M-10 -150L0 -91 10 -150Z','edge'))+spokes(36,bar(-2,-163,4,10,1,'#faffff'))+ring(78,accent,3)
- const body=group('translate(340 205) scale('+(r?1:.94)+' 1)',(!r?circle(0,0,179,'orb'):circle(0,0,178,'#17363277'))+inside+'<g class="rotor">'+surface+'</g>'+(!r?path('M-134 -52Q-95 -177 36 -146Q-78 -140 -134 -52','#ffffff56'):''))
+ const sx=r?1:.94,exitX=340-131*sx,exitY=298
+ const outlet='<g class="port">'+circle(-131,93,25,f?'lacquer':g?'satin':r?'tube':'dark',cy?accent:'edge',2)+
+  circle(-131,93,21,'dark','#230e08',1)+oval(-131,90,19,17,'#0d0908')+
+  path('M-147 106Q-131 121 -115 106','none',f?'#ffaaa2':'#ffffff80',1.6)+'</g>'
+ const body=group('translate(340 205) scale('+sx+' 1)',(!r?circle(0,0,179,'orb'):circle(0,0,178,'#17363277'))+inside+'<g class="rotor">'+surface+outlet+'</g>'+(!r?path('M-134 -52Q-95 -177 36 -146Q-78 -140 -134 -52','#ffffff56'):''))
  const support=g?path('M268 414L319 199H361L411 414Z','tube','#804505',4)+bar(256,394,169,20,6,'edge'):f?path('M287 389L320 205H360L393 389Z','lacquer','edge',6):glass?path('M305 406L328 204H352L375 406Z','#b0faff66','tube',8):''
  const armShape=r?'M340 205H453V124H531':f?'M340 205Q436 228 464 130H531':cy?'M340 205L424 205 474 126H535':g?'M340 205Q415 94 537 126':'M340 205L535 125'
  const arm='<g class="arm">'+path(armShape,'none','#172026',32)+path(armShape,'none',f?'lacquer':'edge',27)+path(armShape,'none',cy?accent:'#ffffff77',4)+(r?bar(512,68,42,113,18,'tube'):cy?group('translate(536 125)',path(poly(6,37),'dark',accent,6)):glass?circle(535,125,34,'orb',accent,5):g?circle(535,125,37,'hub','edge',6):bar(486,98,88,55,24,'lacquer')+bar(521,98,15,55,0,'edge'))+'<circle class="handle" cx="535" cy="125" r="55" fill="transparent"/></g>'
- const exitX=g?126:f?143:r?119:cy?135:148,exitY=f?316:r?310:cy?318:322
- const spout=g?'M208 268Q121 264 126 323':f?'M204 271L143 316':r?'M187 275L171 310H119':cy?'M205 261V292L135 318':'M208 270Q151 272 148 322'
- const outlet=path(spout,'none',f?'lacquer':cy?'dark':glass?'#a0edff99':'tube',47)+path(spout,'none',cy?accent:'#ffffff80',6)+oval(exitX,exitY,25,9,'#160e0a','edge',5)
  const tray=cy?path('M59 381H256L226 429H88Z','dark',accent,5):r?path('M46 385Q130 508 237 385Z','tube','edge',5):bar(44,377,202,52,f?6:g?15:25,f?'lacquer':'edge')
  const rim=oval(145,382,96,19,cy?accent:f?'#fff5e8':r?'#241000':glass?'#1c5868':'#7b0b1a','edge',6)
- return '<svg class="machine" data-x="'+exitX+'" data-y="'+exitY+'" viewBox="0 0 650 490" aria-label="'+models[type]+'"><defs>'+defs+'</defs>'+oval(324,447,319,43,'floor')+base+stand+body+support+circle(340,205,43,'tube')+arm+circle(340,205,32,'hub','edge',5)+circle(340,205,14,'knob')+outlet+tray+rim+'<g class="marble"></g>'+path('M52 387Q150 418 238 386','none',cy?accent:'edge',7)+'<g class="arrow" fill="#ffe295"><path d="M574 172Q601 226 568 284" stroke="#ffe295" stroke-width="5" stroke-dasharray="10 10" fill="none"/><path d="M553 300L560 261 590 280Z"/></g></svg>'
+ return '<svg class="machine" data-x="'+exitX+'" data-y="'+exitY+'" viewBox="0 0 650 490" aria-label="'+models[type]+'"><defs>'+defs+releaseMask(exitX,exitY,16,19.5,20)+'</defs>'+oval(324,447,319,43,'floor')+base+stand+body+support+circle(340,205,43,'tube')+arm+circle(340,205,32,'hub','edge',5)+circle(340,205,14,'knob')+tray+rim+marbleLayer+path('M52 387Q150 418 238 386','none',cy?accent:'edge',7)+'<g class="arrow" fill="#ffe295"><path d="M574 172Q601 226 568 284" stroke="#ffe295" stroke-width="5" stroke-dasharray="10 10" fill="none"/><path d="M553 300L560 261 590 280Z"/></g></svg>'
 }
 // Gravity, pair collisions and friction against the turning inner wall.
 function tumble(svg,deg){

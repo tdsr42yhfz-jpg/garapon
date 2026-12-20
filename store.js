@@ -8,9 +8,9 @@ const defaults={
  bg:'#004434',fg:'#fffdf2',btn:'#f4c154',label:'抽選スタート',
  cover:{x:72,y:50,z:100},background:{x:50,y:50,z:100},
  prizes:colors.map((color,i)=>({color,name:i+1+'等',balls:[50,30,20,10,5][i],rate:[2,8,15,25,50][i],limit:0})),
- sound:true,volume:65,duration:3,delay:5,pin:'1234',test:false
+ sound:true,volume:65,duration:3,delay:10,pin:'1234',test:false
 }
-const key='golf-lottery-v1:'+location.pathname.replace(/(?:index|settings)\.html$/,'')
+const key='golf-lottery-v1:'+location.pathname.replace(/(?:index|settings|inventory|grades|lottery)\.html$/,'')
 const copy=window.structuredClone||(value=>JSON.parse(JSON.stringify(value))), uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')
 const general={pin:'1234',mode:'system',text:100,awake:false,animate:true,transition:true,guide:true,confirmations:true,lock:5,icon:true,test:false}
 const designKeys=['showTitle','size','showCover','cover','background','bg','fg','btn','theme','titleColor','weight','radius','height','shape','list','defaultCover','model','scale','dx','dy','metal','handle']
@@ -22,8 +22,15 @@ Object.assign(defaults,{
 delete defaults.pin
 delete defaults.test
 const newPrize=(name='新等級',color='#43c896')=>({id:uid(),name,color,balls:1,rate:0,limit:0,stock:1,item:'',enabled:true,miss:false})
+const validDelay=n=>Number.isInteger(n)&&n>=1&&n<=60
+function migrateDelay(c){
+ // Earlier releases allowed 0–120 seconds. Preserve valid staff settings.
+ if(c.delay===undefined)c.delay=defaults.delay
+ if(Number.isInteger(c.delay)&&c.delay>=0&&c.delay<=120)c.delay=Math.min(60,Math.max(1,c.delay))
+}
 function upgrade(old={}){
  const c={...copy(defaults),titleColor:old.fg||defaults.fg,...old}
+ migrateDelay(c)
  delete c.pin;delete c.test
  c.prizes=c.prizes.map((p,i)=>({...newPrize(),...p,id:'old'+i,stock:p.limit||Math.max(1,Math.round(p.rate))}))
  c.prizes.push({...newPrize('ハズレ','#555555'),balls:0,miss:true,enabled:false})
@@ -69,7 +76,7 @@ function write(fn){
   tx.oncomplete=()=>{
    if(next){
     state=next;config=merged(state)
-    try{localStorage.setItem(key+'v2',JSON.stringify({general:state.general,active:state.active,events:state.events.map(({id,c})=>({id,c}))}))}catch{}
+    try{localStorage.setItem(key+'v2',JSON.stringify({rev:state.rev,general:state.general,active:state.active,events:state.events.map(({id,c})=>({id,c}))}))}catch{}
    }
    resolve(next)
   }
@@ -97,19 +104,85 @@ async function initStorage(){
   })
   state=await readStore('meta','state')
  }
+ if(state.events.some(e=>!e.inventory||!validDelay(e.c.delay))){
+  await write(s=>{
+   for(const event of s.events){
+    if(!event.inventory)prepareInventory(event,true)
+    migrateDelay(event.c)
+   }
+   return s
+  })
+ }
  config=merged(state);pictures=await readStore('media',state.active)||{}
  muted=!config.sound
 }
+// Legacy limits and fixed quantities are used once, when importing pre-inventory data.
+function prepareInventory(event,legacy=false){
+ event.inventory??={}
+ for(const p of event.c.prizes){
+  if(typeof p.limited!=='boolean'){
+   const fixed=event.c.method==='fixed'
+   p.limited=fixed||p.limit>0
+   p.initial=fixed?p.stock:p.limit
+  }
+  if(p.limited&&!owns(event.inventory,p.id)){
+   event.inventory[p.id]=Math.max(0,p.initial-(legacy?event.counts[p.id]||0:0))
+  }
+ }
+ if(event.undo&&!event.c.prizes.some(p=>p.limited&&p.enabled&&p.id===event.undo.id))delete event.undo
+}
+function remaining(event,p){
+ return p.limited?(event.inventory?.[p.id]??p.initial):Infinity
+}
 function distribution(ev){
- const c=ev.c,fixed=c.method==='fixed',done=c.max>0&&ev.total>=c.max
+ const c=ev.c,done=c.max>0&&ev.total>=c.max
  const list=c.prizes.map(p=>{
-  const used=ev.counts[p.id]||0,left=Math.max(0,(fixed?p.stock:p.limit||Infinity)-used)
-  const weight=done||!p.enabled||!left?0:fixed?left:Math.round(100*p.rate)
+  const left=remaining(ev,p)
+  const weight=done||!p.enabled||!(left>0)||!(p.rate>0)?0:Math.round(100*p.rate)
   return {...p,left,weight}
  })
  const total=list.reduce((a,p)=>a+p.weight,0)
  for(const p of list)p.chance=total?p.weight/total:0
  return {list,total,mean:list.reduce((a,p)=>a+p.chance*p.balls,0)}
+}
+// Only the committed record participates in stock actions. Never serialize the form here.
+async function changeStock(eventId,op,id,amount,rev){
+ let message=''
+ await write(s=>{
+  checkRevision(s)
+  if(s.rev!==rev)throw Error('設定が更新されました。画面を開き直してください。')
+  const event=s.events.find(e=>e.id===eventId)
+  if(!event)throw Error('先にイベントを保存してください。')
+  const list=event.c.prizes.filter(p=>p.enabled&&p.limited)
+  const p=list.find(p=>p.id===id)
+  if(op==='resetAllStock'){
+   if(!list.length)throw Error('個数制限のある景品がありません。')
+   for(const prize of list)event.inventory[prize.id]=prize.initial
+   delete event.undo
+   message='全景品を初期個数に戻しました'
+  }else{
+   if(!p)throw Error('保存済みの景品を確認してください。')
+   const current=event.inventory[id]
+   if(op==='supply'){
+    if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(current+amount))throw Error('補充する個数は1以上の整数で入力してください。')
+    event.inventory[id]=current+amount
+    event.undo={id,amount,after:current+amount}
+    message=p.name+'に'+amount+'個補充しました'
+   }else if(op==='undoStock'){
+    const last=event.undo
+    if(!last||last.id!==id||last.after!==current||current<last.amount)throw Error('この補充は取り消せません。')
+    event.inventory[id]=current-last.amount
+    delete event.undo
+    message=p.name+'の補充を取り消しました'
+   }else if(op==='resetStock'){
+    event.inventory[id]=p.initial
+    delete event.undo
+    message=p.name+'を初期個数に戻しました'
+   }else throw Error('在庫を更新できませんでした。')
+  }
+  return s
+ })
+ return message
 }
 function choose(ev){
  const {list,total}=distribution(ev)
@@ -133,12 +206,28 @@ async function commitDraw(){
   const ev=active(s),stop=stopped(ev)
   if(stop)throw Error(stop)
   const p=choose(ev),time=Date.now()
+  if(!p)throw Error('抽選終了')
+  if(p.limited){
+   if(!(ev.inventory[p.id]>0))throw Error('在庫切れ')
+   ev.inventory[p.id]--
+  }
+  delete ev.undo
   ev.counts[p.id]=(ev.counts[p.id]||0)+1;ev.total++
   rows.add({time,id:p.id,name:p.name,balls:p.balls,item:p.item},[ev.id,++ev.seq])
-  s.pending={p,token:uid(),until:time+(s.general.animate?ev.c.duration*1000+105000/ev.c.drop:0)+ev.c.delay*1000}
+  s.pending={p,token:uid(),until:null}
   return s
  })
  return state.pending.p
+}
+async function startCountdown(deadline){
+ const token=state.pending.token
+ await write(s=>{
+  if(s.pending?.token!==token)throw Error('結果が更新されました。再読み込みしてください。')
+  // A second tab may have started this same countdown already.
+  s.pending.until??=deadline
+  return s
+ })
+ return state.pending.until
 }
 async function acknowledge(){
  await write(s=>{

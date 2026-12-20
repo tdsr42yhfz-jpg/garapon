@@ -129,24 +129,9 @@ dialog[open]{animation:sheet .2s ease-out}
 #admin{width:min(1040px,97vw);height:92dvh;max-width:100%;max-height:100%;font-size:calc(16px * var(--ui,1))}
 #admin[open]{display:flex;flex-direction:column}
 #admin header{padding:5px 16px;background:var(--paper);border-bottom:1px solid var(--line);flex:none}
-#admin header b{position:absolute;left:50%;transform:translateX(-50%);font-size:18px}
 #admin #save{font-weight:700;color:var(--action)}
 #admin.saving{pointer-events:none;opacity:.7}
 #admin button:disabled{opacity:.45}
-.split{display:flex;min-height:0;flex:1}
-nav,#panel{overflow-y:auto;overscroll-behavior:contain}
-nav{width:clamp(230px,31%,305px);flex:none;background:var(--paper);padding:20px 10px 40px;border-right:1px solid var(--line)}
-.navTitle{padding:0 12px 16px;font-size:26px;font-weight:750}
-#admin nav button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:52px;color:var(--ink);font-size:.94em;border-radius:12px}
-nav svg{width:32px;height:32px;flex-shrink:0;border-radius:8px;stroke:white;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;padding:5px}
-nav span{margin-left:auto;color:var(--low);font-size:22px}
-#admin nav .active{background:var(--chip);color:var(--action);font-weight:650}
-nav button:nth-child(6),nav button:nth-child(9),nav button:nth-child(11){margin-top:15px}
-section{flex:1;min-width:0;display:flex;flex-direction:column}
-#bar{padding:9px 18px 7px;border-bottom:1px solid var(--line);flex:none}
-#bar h2{font-size:1.24em;margin:0}
-#back{display:none}
-#panel{padding:16px 20px 42px;animation:sheet .2s}
 #panel h3{margin:18px 10px 8px;font-size:.91em;font-weight:600;color:var(--low)}
 #panel>h3:first-child{margin-top:0}
 .group,.prizeEdit,#prob,.metrics>div{border-radius:15px;background:var(--paper);padding:0 15px;overflow:hidden}
@@ -171,56 +156,26 @@ textarea{width:100%;text-align:left;resize:vertical}
 .upload{position:relative;display:inline-flex;align-items:center}
 .upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #admin .red{color:var(--alert)}
-#machines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#admin .model{position:relative;border:2px solid transparent;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#39786a,#092e29);color:white;font-size:.89em;padding:9px 5px 13px}
-.model .machine{width:100%;height:auto;margin:0;max-height:152px;pointer-events:none}
-.model .arrow{display:none}
-#admin .model.selected{border-color:#ffcd59;box-shadow:0 0 0 2px #eaa834}
-.model.selected:after{content:'✓';position:absolute;right:7px;top:7px;background:#ffe098;color:#103629;border-radius:100%;width:23px;line-height:23px;font-weight:bold}
-#live{position:sticky;top:-16px;height:min(26dvh,270px);background:var(--sheet);z-index:2;overflow:hidden;border-bottom:1px solid var(--line);cursor:zoom-in}
-#live .stage{position:absolute;transform-origin:top left;pointer-events:none}
-#live>small{position:absolute;right:3px;bottom:4px;color:var(--blue)}
-#prob{padding:12px;margin:14px 0;position:sticky;top:-16px;z-index:1;box-shadow:0 3px 14px #0001;max-height:24vh;overflow:auto}
-.summary{font-weight:650;font-size:.96em}
-.rates{display:flex;flex-wrap:wrap;gap:5px 12px;color:var(--low);font-size:.8em;margin-top:7px}
 .prizeEdit{margin-bottom:9px}
 summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary:after{content:'›';font-size:22px;color:var(--low)}
-details[open] summary:after{transform:rotate(90deg)}
-summary i{border-radius:50%;box-shadow:inset 0 0 0 1px #0002;width:20px;height:20px}
-summary b{flex:1}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .metrics>div{padding:16px;color:var(--low);font-size:.87em}
 .metrics b{display:block;color:var(--action);font-size:1.5em}
 .stat{padding:9px 0;font-size:.9em}
 .stat span{float:right}progress{width:100%;height:12px}
 .periods{max-height:260px;overflow:auto}
-.product{display:grid;justify-items:center;gap:7px;padding:14px}
-.product img{width:78px;border-radius:18px}
-#offline{padding:14px 0}
 #demo>button{z-index:4}
 #admin button:active{opacity:.6}
 @media(max-width:900px){
  #admin{width:100%;height:100dvh;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 }
 @media(max-width:680px){
- #admin:not(.detail) section,#admin.detail nav{display:none}
- #back{display:block}
- nav{width:100%;padding:12px 16px}
- #admin nav button{font-size:1em;min-height:54px}
- #bar{padding:4px 7px}
- #bar h2{font-size:.99em}
- #bar button{font-size:14px;padding:3px}
- #panel{padding:13px 10px 36px}
- #live,#prob{top:-13px}
  .row{font-size:.92em;gap:5px}
  .group,.prizeEdit{padding:0 11px}
  .row select,.row input{max-width:59%}
  .upload input{max-width:100%}
- #machines{gap:9px}
- #admin .model{font-size:13px}
- .summary{font-size:.87em}
 }
 #panel{flex:1;min-height:0}
 #demo>button{padding:10px;border-radius:10px}
@@ -231,19 +186,8 @@ summary b{flex:1}
 #panel .upload{white-space:nowrap}
 #panel .row:first-child>span{min-width:0}
 #admin .group>.upload{line-height:32px;padding-inline:0}
-#admin nav button{text-wrap:balance}
 #admin .group>button+label.upload{border-top:1px solid var(--line)}
-#admin nav button:not(.active):hover{background:var(--sheet)}
 #demo .stage{pointer-events:none}
-#live .stage{contain:layout paint}
-#live .device{flex:1}
-#admin #live button.start{color:#073829;min-height:0;padding:0;font-weight:800}
-@media(max-width:680px){
- #admin{font-size:min(calc(16px * var(--ui)),17px)}
- #admin nav button{padding-inline:10px}
- #admin nav .active{color:var(--ink);background:transparent}
- #admin #back,#admin #preview{font-size:14px;padding:3px}
-}
 #result article{position:relative;text-shadow:0 2px 4px #0009,0 2px 16px #0007}
 #result.card article{background:#061510c4}
 #result article>div{line-height:1.18}
@@ -299,3 +243,150 @@ dialog.compat[open]{position:fixed;inset:0;margin:auto;z-index:12;box-shadow:0 0
 #pin footer button{flex:1;font-size:16px}
 #pin .primary{font-weight:700}
 @media(max-height:655px){.padlock{display:none}#pin h2{margin-bottom:10px}#digits{margin-bottom:12px}}
+#result.quiet article{animation:none}
+#admin{--spacing:clamp(14px,3vw,32px);--border:1px solid var(--line);font-variant-numeric:tabular-nums}
+#admin header{display:grid;grid-template-columns:1fr auto 1fr;border:0;padding:5px var(--spacing)}
+#admin header h2{font-size:20px;margin:0}
+#admin header button{color:var(--action);font-size:16px;padding:0}
+#admin header button:first-child{text-align:left}
+#admin header button:last-child{text-align:right}
+#admin nav{display:grid;grid-template-columns:1.55fr 1fr 1fr;padding:6px var(--spacing) 14px;background:var(--paper);border-bottom:var(--border);gap:7px}
+#admin nav button{font-weight:650;display:flex;justify-content:center;align-items:center;gap:7px;min-height:46px;border-radius:12px;font-size:16px;color:var(--low);background:var(--sheet)}
+#admin nav button[aria-pressed=true],#admin #save,#admin .customSupply button{color:white;background:#00634d}
+#admin nav b{display:none}
+#admin nav svg{flex:none;width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#panel{padding:24px var(--spacing) 48px;overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px}
+#admin .sectionHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:13px}
+#admin #panel .sectionHead h3,#panel>h3{font-size:1.18em;font-weight:700;margin:0;color:var(--ink)}
+#admin .sectionHead span{font-size:13px;color:var(--action);display:flex;align-items:center;gap:5px}
+.sectionHead span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#22ad7d}
+#admin #panel>h3{margin:22px 0 12px}
+#admin #panel>h3:first-child{margin-top:0}
+.stockList{display:grid;gap:10px}
+.stock,.fold,.prizeEdit,.group{background:var(--paper);border:var(--border);border-radius:16px}
+.stock{display:grid;grid-template-columns:1fr minmax(118px,auto) minmax(286px,41%);grid-template-areas:"name left quick" "info left reset";align-items:center;column-gap:12px;row-gap:3px;padding:14px 17px 8px}
+.stockInfo{grid-area:name;min-width:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
+.stockInfo>div{display:flex;align-items:center;gap:9px}
+.stockInfo b{font-size:1.25em}
+.stockInfo>span{font-weight:550}
+.swatch{flex:none;display:inline-block;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002,inset 0 -3px 5px #0003,0 1px 3px #0001;background-image:radial-gradient(circle at 32% 23%,white,transparent 45%)!important}
+.inventoryMeta{grid-area:info;font-size:.93em;color:var(--low);padding:4px 0;overflow-wrap:anywhere}
+.balance{grid-area:left;text-align:center;color:var(--action);font-size:15px;overflow-wrap:anywhere;line-height:1.25}
+.balance strong{font-size:34px;letter-spacing:-.03em}
+.balance small{display:inline-block;border-radius:8px;padding:4px 9px;font-size:14px;font-weight:bold;margin-top:3px;background:var(--chip)}
+.low .balance{color:var(--orange,#b34c00)}
+.low .balance small{background:#fff0de;color:#ae4700}
+.out .balance{color:var(--alert)}
+.out .balance small{background:#ffebe9;color:#bf2925}
+.infinite .balance{color:var(--low);font-size:18px}
+:root[data-mode=dark] .low{--orange:#ffb06a}
+@media(prefers-color-scheme:dark){:root[data-mode=system] .low{--orange:#ffb06a}}
+.quick{grid-area:quick;display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:6px}
+#admin .quick button,#admin .toPrize,#admin .newPrize{border-radius:10px;background:var(--chip);color:var(--action);font-weight:700;font-size:18px;min-height:46px;padding:4px}
+#admin .quick button:last-child{font-size:15px;color:var(--ink);background:var(--sheet)}
+#admin .resetOne{grid-area:reset;color:var(--low);font-size:14px;padding:3px 0;justify-self:end}
+#admin .resetOne:before{content:"↺ ";font-size:17px}
+#admin .toPrize{grid-column:3;grid-row:1/3;align-self:center;justify-self:end;background:none;font-size:15px}
+.toPrize:after{content:" ›";font-size:18px}
+#admin .resetAll,#admin .newPrize{width:100%;font-weight:600;border:var(--border);background:var(--paper);border-radius:13px;margin-top:12px;min-height:50px;font-size:16px;color:var(--action)}
+.customSupply{display:flex;grid-area:3/1/4/-1;border-top:var(--border);padding:10px 0 4px;gap:9px;justify-content:flex-end}
+.customSupply input{background:var(--sheet);border:var(--border);border-radius:10px;min-width:0;width:130px;padding:8px 12px;font-size:18px}
+#admin .customSupply button{padding:10px 18px;border-radius:10px}
+.editorHead{margin-top:26px}
+#prob{background:none;padding:0 0 12px;font-size:16px;font-weight:600;color:var(--action)}
+#admin #prob.red{color:var(--alert)}
+.prizeEdit>summary{min-height:64px}
+.prizeEdit summary>div{flex:1;display:flex;align-items:baseline;gap:12px;overflow-wrap:anywhere}
+.prizeEdit summary>span{font-size:17px;color:var(--action);font-weight:600}
+.prizeEdit summary small{color:var(--low);font-size:15px}
+details[open]>summary:after{transform:rotate(90deg)}
+summary:after{margin-left:auto}
+.fold{padding:0 15px;margin-top:12px}
+.foldBody{border-top:var(--border);padding:8px 0 14px}
+.foldBody>button,.foldBody>.upload{display:block;width:100%;text-align:left}
+.foldBody>.upload{line-height:32px}
+.prizeEdit .fields{padding-bottom:10px;border-top:var(--border)}
+.prizeCount{color:var(--low);font-size:.95em;padding:10px 0 0}
+#admin .initialField{border-top:var(--border)}
+#admin .row input[type=number]{width:128px}
+#admin .timerRow input[type=number]{width:90px;text-align:center;font-weight:600}
+#admin .timerRow input:invalid{outline:2px solid var(--alert)}
+#admin .row{min-height:58px;font-size:16px}
+#admin .row input[type=checkbox]{margin:0}
+#admin .row input[type=checkbox]:checked{background:#04845d}
+#coverSample{position:relative;overflow:hidden;border-radius:12px;margin-top:14px}
+#coverSample .cover{height:100%;mask:none;-webkit-mask:none}
+.noCover{padding:45px;text-align:center;color:var(--low);background:var(--sheet);border-radius:12px;margin-top:14px}
+#quickStats{font-weight:600;padding:16px 0;border-bottom:var(--border)}
+#historyPanel .group{padding:0 9px}
+#historyPanel{padding-bottom:12px;border-bottom:var(--border)}
+.version{padding-top:24px;font-size:13px;text-align:center;color:var(--low)}
+#offline{display:block;padding:3px}
+#saveBar,#stockMessage:not(:empty){display:flex;align-items:center;justify-content:space-between;padding:13px var(--spacing);gap:8px;background:var(--paper);border-top:var(--border);flex:none}
+#saveState{font-size:16px;color:var(--action)}
+#saveState small{display:block;color:var(--low);margin-top:2px}
+#saveState.red small{color:inherit}
+#admin #save{font-size:18px;border-radius:14px;min-height:52px;font-weight:bold;min-width:42%}
+#admin #stockMessage:not(:empty){padding-block:5px;background:var(--chip);color:var(--action);font-size:15px;min-height:48px}
+#admin #stockMessage button{color:var(--action);font-weight:bold;text-decoration:underline;flex:none}
+@media(max-width:700px){
+ #admin{--spacing:13px;font-size:16px}
+ #admin nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding-block:1px 10px}
+ #admin nav button{padding:5px;font-size:14px;gap:4px}
+ #admin nav button span{display:none}
+ #admin nav b{display:block}
+ #admin nav svg{width:17px}
+ #admin header{min-height:50px}
+ #panel{padding:17px var(--spacing) 34px}
+ #admin #panel .sectionHead h3{font-size:18px}
+ #admin .sectionHead span{font-size:12px}
+ .stock{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name left" "info left" "quick quick" "reset reset";padding:12px 13px 4px;gap:4px}
+ .stockInfo{gap:4px 10px}
+ .stockInfo b{font-size:19px}
+ .stockInfo>span{font-size:15px}
+ .inventoryMeta{font-size:14px}
+ .balance{min-width:80px;max-width:120px;font-size:14px}
+ .balance strong{font-size:30px}
+ .balance small{font-size:13px}
+ .quick{margin-top:6px}
+ #admin .toPrize{grid-area:quick;min-height:40px;font-size:14px}
+ .customSupply{grid-area:5/1/6/-1}
+ #admin .resetOne{min-height:40px}
+ #admin .infinite{grid-template-areas:"name left" "info link";padding-bottom:9px}
+ #admin .infinite .toPrize{grid-area:link;padding:0}
+ .infinite .balance{font-size:16px;text-align:right}
+ .prizeEdit summary>div{flex-direction:column;gap:0}
+ .prizeEdit .fields .fold{padding:0 8px}
+ .swatch{width:19px;height:19px}
+ #admin #save{font-size:17px;min-width:39%;min-height:49px}
+ #saveState{font-size:14px}
+ #saveBar{padding-block:10px}
+ #admin #stockMessage:not(:empty){font-size:14px}
+}
+@media(max-width:390px){#admin nav svg{display:none}#admin .row{font-size:15px}.quick{gap:4px}#admin .quick button{font-size:16px}#admin .quick button:last-child{font-size:14px}.inventoryMeta{font-size:13px}}
+
+#pin .accessVersion{font-size:14px;font-weight:600;color:var(--action);margin:-6px 0 12px}
+
+/* 等級の並び替え */
+.gradeInfo{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-bottom:12px}
+.gradeInfo #prob{padding-bottom:0}
+#sortHint{font-size:13px;color:var(--low)}
+#gradeList{display:flow-root}
+.prizeEdit>summary:after{order:1}
+.prizeEdit>summary>div{min-width:0}
+#admin .sortGrip{order:2;display:grid;place-items:center;flex:none;align-self:stretch;width:48px;margin-right:-10px;margin-left:-6px;cursor:grab;color:var(--low);border-radius:10px;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sortGrip svg{pointer-events:none;width:24px;height:24px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#panel.sorting{overflow-anchor:none;user-select:none;-webkit-user-select:none;cursor:grabbing}
+.sorting .prizeEdit>.fields{display:none}
+.sorting .prizeEdit:not(.lifted){transition:transform .19s cubic-bezier(.2,.75,.25,1)}
+.sorting .prizeEdit.lifted{position:relative;z-index:3;box-shadow:0 9px 22px #00271f29,0 2px 6px #00271f14;border-color:var(--action);transition:box-shadow .15s,border-color .15s}
+#admin .lifted .sortGrip{cursor:grabbing;opacity:1;color:var(--action)}
+@media(max-width:370px){
+ .prizeEdit>summary{gap:6px}
+ .prizeEdit>summary>span{font-size:15px}
+ #sortHint{font-size:12px}
+ .gradeInfo #prob{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ #panel.sorting .prizeEdit{transition:none}
+}

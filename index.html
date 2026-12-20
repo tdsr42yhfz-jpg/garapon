@@ -13,16 +13,19 @@
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.3.0</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
 <footer><button type="button" id="pinCancel">キャンセル</button><button class="primary" type="submit" disabled>ログイン</button></footer>
 </form></div>
 <dialog id="admin">
-<header><button id="cancel">キャンセル</button><b>設定</b><button id="save">保存</button></header>
-<div class="split"><nav></nav><section><div id="bar"><button id="back">‹ 設定</button><h2></h2><button id="preview">プレビュー</button></div><div id="panel"></div></section></div>
+<header><button id="cancel">閉じる</button><h2>設定</h2><button id="preview">プレビュー</button></header>
+<nav aria-label="設定カテゴリー"></nav>
+<section id="panel"></section>
+<div id="stockMessage" role="status"></div>
+<footer id="saveBar"><div id="saveState" aria-live="polite"></div><button id="save">設定を保存</button></footer>
 </dialog>
 <dialog id="demo"><div class="stage"></div><button id="endPreview">プレビューを閉じる</button></dialog>
-<script src="machine.js"></script><script src="store.js"></script><script src="audio.js"></script><script src="app.js"></script><script src="stats.js"></script><script src="admin.js"></script>
+<script src="machine.js"></script><script src="store.js"></script><script src="audio.js"></script><script src="app.js"></script><script src="stats.js"></script><script src="admin.js"></script><script src="sort.js"></script>
 </body></html>

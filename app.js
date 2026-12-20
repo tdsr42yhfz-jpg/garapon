@@ -83,6 +83,45 @@ function render(root,c,imgs){
  }
  handle.onlostpointercapture=()=>{if(!busy)rotate(root,0);initial=null}
 }
+// Roll along the bore normal, then leave the drum tangentially. All positions
+// use the machine's SVG coordinates, including the shadow on the felt.
+function marbleMotion(svg,color){
+ const ball=svg.querySelector('.marble'),shadow=svg.querySelector('.contact')
+ const wood=svg.dataset.model==='wood',x=+svg.dataset.x,y=+svg.dataset.y
+ const angle=(wood?32.19:16)*Math.PI/180,dx=-Math.sin(angle),dy=Math.cos(angle)
+ const prefix=svg.dataset.prefix,paint=prefix+'marble'
+ ball.innerHTML='<defs><radialGradient id="'+paint+'" cx=".32" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="'+color+'"/><stop offset=".77" stop-color="'+color+'"/><stop offset="1" stop-color="#462611"/></radialGradient></defs>'+
+  '<circle r="15" fill="url(#'+paint+')"/><circle r="15" fill="#180901" class="shadeBall"/>'
+ const shade=ball.querySelector('.shadeBall')
+ shadow.setAttribute('fill','url(#'+prefix+(wood?'shadow':'floor')+')')
+ const depth=wood?29:37,exit=15,travel=depth+exit,release=.26,impact=.44
+ const speed=travel*1.35/release,flight=impact-release
+ const ground=wood?376:377
+ const gravity=2*(ground-y-exit*dy-speed*dy*flight)/(flight*flight)
+ const hitX=x+dx*(exit+speed*flight)
+ return function place(t){
+  let cx,cy,dim=0
+  if(t<release){
+   const u=t/release,q=travel*(.65*u+.35*u*u)-depth
+   cx=x+dx*q;cy=y+dy*q
+   dim=Math.min(1,Math.max(0,(exit-q)/travel))**1.4
+  }else if(t<impact){
+   const dt=t-release,dist=exit+speed*dt
+   cx=x+dx*dist;cy=y+dy*dist+gravity*dt*dt/2
+  }else{
+   const dt=t-impact,roll=Math.min(dt,.51)
+   cx=hitX+dx*speed*.79*roll*(1-roll/1.02)
+   const hop=dt<.19?dt:dt-.19,span=dt<.19?.19:.08
+   cy=ground-.5*gravity*hop*Math.max(0,span-hop)
+  }
+  shade.setAttribute('opacity',dim)
+  ball.setAttribute('transform','translate('+cx+' '+cy+')')
+  ball.setAttribute('visibility','visible')
+  shadow.setAttribute('cx',cx)
+  shadow.setAttribute('opacity',.83*Math.exp(-Math.max(0,ground-cy)/18))
+  return t>=impact
+ }
+}
 let audition=false
 async function draw(from=0,forced=null){
  if(busy||!$('#pin').hidden||$('#admin').open)return
@@ -98,35 +137,33 @@ async function draw(from=0,forced=null){
  game.querySelector('.arrow').style.visibility='hidden'
  game.querySelector('.start').disabled=true
  game.querySelector('.start span').textContent='抽選中…'
- const marble=game.querySelector('.marble'),svg=game.querySelector('.machine')
- marble.innerHTML='<defs><radialGradient id="mar" cx=".32" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="'+p.color+'"/><stop offset=".8" stop-color="'+p.color+'"/><stop offset="1" stop-color="#623814"/></radialGradient></defs><circle r="15" fill="url(#mar)"/>'
- marble.style.visibility='hidden'
- const x=Number(svg.dataset.x||131),y=Number(svg.dataset.y||324)
+ const place=marbleMotion(game.querySelector('.machine'),p.color)
  play('spin',d)
- let falling=false,landed=false
+ let fallingAt=null,landed=false
  const start=performance.now(),end=(config.direction==='ccw'?-1:1)*360*Math.max(1,Math.round(d*config.speed/100))
  function frame(now){
   const t=Math.max(0,(now-start)/1000),s=Math.min(1,t/d)
   rotate(game,from+(end-from)*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)))
   if(t>=d){
-   if(!falling){play('fall');falling=true}
-   marble.style.visibility='visible'
-   const k=Math.min(1,(t-d)/(.8*fall))
-   if(k>=.37&&!landed){play('tray');landed=true}
-   const height=k<.37?y+(379-y)*(k/.37)**2:379-19*Math.abs(Math.sin((k-.37)*13))*(1-k)/.63
-   marble.setAttribute('transform','translate('+(x-51*k+(187-x+51)*k*k)+' '+height+')')
+   // Always start inside the bore, even after a delayed frame at spin-down.
+   if(fallingAt===null){fallingAt=now;play('fall')}
+   if(place((now-fallingAt)/(1000*fall))&&!landed){play('tray');landed=true}
   }
-  if(t<d+1.05*fall)requestAnimationFrame(frame)
+  if(fallingAt===null||now-fallingAt<1050*fall)requestAnimationFrame(frame)
   else celebrate(p)
  }
  requestAnimationFrame(frame)
 }
-function celebrate(p,resumed=false){
- const c=config,top=c.special&&!p.miss&&p.id===c.prizes.find(x=>x.enabled&&!x.miss)?.id
- if(!resumed&&!p.miss)play(top?'jackpot':'win')
- result.hidden=false;result.className=c.layout+(c.glow?"":" noGlow")
+function specialPrize(c){
+ const eligible=p=>p.enabled&&!p.miss
+ return c.prizes.find(p=>p.id===c.specialPrizeId&&eligible(p))||c.prizes.find(eligible)
+}
+async function celebrate(p,resumed=false){
+ const c=config,effects=c.winEffects!==false,top=effects&&c.special&&!p.miss&&p.id===specialPrize(c)?.id
+ const chime=!resumed&&!p.miss?play(top?'jackpot':'win'):null
+ result.hidden=false;result.className=c.layout+(effects&&c.glow?"":" noGlow")+(effects?"":" quiet")
  result.style.cssText='--result:'+c.resultBg+';--glow:'+(c.glow?(top?'#ffbd11':p.color+'bb'):c.resultBg)+';--rank:'+Math.min(19*c.resultSize/100,83/p.name.length)+';--num:'+Math.min(23*c.resultSize/100,63/String(p.balls).length)+';'
- const confetti=c.confetti&&!p.miss&&c.animate?loop(top?105:32,i=>'<i style="left:'+Math.random()*100+'%;background:'+(top?colors[i%5]:i%2?p.color:'#ffde85')+';animation-duration:'+(1.6+Math.random()*3)+'s;animation-delay:-'+Math.random()*4+'s"></i>'):''
+ const confetti=effects&&c.confetti&&!p.miss&&c.animate?loop(top?105:32,i=>'<i style="left:'+Math.random()*100+'%;background:'+(top?colors[i%5]:i%2?p.color:'#ffde85')+';animation-duration:'+(1.6+Math.random()*3)+'s;animation-delay:-'+Math.random()*4+'s"></i>'):''
  result.innerHTML=confetti+'<article>'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+(pictures[p.id]?'<img src="'+pictures[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<h2>'+escapeText(p.name)+'</h2>'+escapeText(p.item)+(p.miss?'':'<div><strong>'+p.balls+'</strong> 球 獲得！</div>')+'<p></p></article>'
  const article=result.querySelector('article')
  function fitResult(){
@@ -134,7 +171,24 @@ function celebrate(p,resumed=false){
   const factor=Math.min(1,(innerHeight-75)/article.offsetHeight)
   article.style.transform='scale('+factor+')'
  }
- const deadline=resumed?state.pending.until:Date.now()+c.delay*1000
+ const prompt=article.querySelector('p')
+ prompt.textContent='\u00a0'
+ if(resumed)article.style.animation='none'
+ fitResult()
+ // Only the one-shot reveal and chime end. Confetti loops behind the result.
+ const reveal=article.getAnimations?.().find(a=>a.animationName==='pop')
+ const intro=reveal?.finished?.catch(()=>{})??(getComputedStyle(article).animationName==='pop'
+  ?new Promise(resolve=>{
+   const fallback=setTimeout(resolve,600)
+   article.addEventListener('animationend',()=>{clearTimeout(fallback);resolve()},{once:true})
+  }):null)
+ if(intro||chime)await Promise.all([intro,chime])
+ let deadline=resumed?state.pending.until:null
+ if(deadline==null){
+  deadline=Date.now()+c.delay*1000
+  if(!c.test)try{deadline=await startCountdown(deadline)}
+  catch(e){alert(e.message);location.reload();return}
+ }
  let done=false
  async function finish(){
   if(done||Date.now()<deadline)return
@@ -153,9 +207,9 @@ function celebrate(p,resumed=false){
   if(done)return
   const left=Math.ceil((deadline-Date.now())/1000)
   if(left<=0&&c.back==='auto'){finish();return}
-  $('#result p').textContent=left>0?left+(c.back==='auto'?' 秒後に戻ります':' 秒後にタップできます'):'画面をタップして戻る'
+  prompt.textContent=left>0?left+(c.back==='auto'?' 秒後に戻ります':' 秒後にタップできます'):'画面をタップして戻る'
   if(!article.dataset.fitted||left<=0){fitResult();article.dataset.fitted='1'}
-  if(left>0)setTimeout(count,180)
+  if(left>0)setTimeout(count,Math.max(1,deadline-Date.now()-(left-1)*1000))
  }
  result.onclick=c.back==='tap'?finish:null
  count()
@@ -211,3 +265,24 @@ async function boot(){
   game.innerHTML='<div class="startup">データを開けませんでした。ブラウザの保存設定と空き容量をご確認ください。<br><button onclick="location.reload()">再読み込み</button></div>'
  }
 }
+
+// Refresh idle customer displays after staff save stock in another tab.
+let syncNeeded=false
+async function syncIdle(){
+ if(!syncNeeded||busy||admin.open||!pinDialog.hidden||!state)return
+ syncNeeded=false
+ busy=true
+ try{
+  const newer=await readStore('meta','state')
+  if(newer.rev===state.rev)return
+  if(newer.pending){syncNeeded=true;return}
+  const data=await readStore('media',newer.active)
+  const soundChanged=config.sound!==active(newer).c.sound
+  state=newer;config=merged(state);pictures=data||{}
+  if(soundChanged)muted=!config.sound
+  apply()
+ }catch{syncNeeded=true}finally{busy=false}
+}
+addEventListener('storage',e=>{if(e.key===key+'v2'){syncNeeded=true;syncIdle()}})
+addEventListener('pageshow',e=>{if(e.persisted){syncNeeded=true;syncIdle()}})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncNeeded=true;syncIdle()}})

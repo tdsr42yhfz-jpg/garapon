@@ -37,6 +37,13 @@ async function play(k,length=0,c=config,data=pictures,preview=false){
   node.connect(amp).connect(audio.destination)
   playing.add(node);node.onended=()=>playing.delete(node)
   node.start()
+  if(k==='win'||k==='jackpot'){
+   // Safari may suspend Web Audio on backgrounding without firing ended.
+   return new Promise(resolve=>{
+    const timeout=setTimeout(resolve,clip.duration*1000+250)
+    node.onended=()=>{playing.delete(node);clearTimeout(timeout);resolve()}
+   })
+  }
   if(length){
    const t=audio.currentTime+length
    amp.gain.setValueAtTime(v,t-.08);amp.gain.linearRampToValueAtTime(0,t)
