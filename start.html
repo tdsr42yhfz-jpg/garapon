@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2.5.0">
+<meta name="app-version" content="2.5.1">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
@@ -14,10 +14,14 @@ button:disabled{cursor:default}
 .cover{height:45%;mask-image:linear-gradient(black 47%,transparent);-webkit-mask-image:linear-gradient(black 47%,transparent)}
 .veil{background:radial-gradient(ellipse at 50% 52%,#f6d57622,transparent 52%),linear-gradient(#001c18a6, #00191465 22%,transparent 42%,#00181155),linear-gradient(90deg,#00161144,transparent 35% 65%,#00161144)}
 .custom .veil{background:#0002}
-.tools{position:fixed;right:max(env(safe-area-inset-right),14px);top:calc(14px + env(safe-area-inset-top));display:flex;gap:8px}
-.tools button{background:#00251e78;color:#fffef0;border:1px solid #fff5;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.tools{position:fixed;z-index:2;right:calc(env(safe-area-inset-right) + 16px);top:calc(env(safe-area-inset-top) + 14px)}
+#gear{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;background:#102321a8;background:color-mix(in srgb,var(--ground) 74%,transparent);color:var(--trim,#ffe19b);box-shadow:0 2px 7px #0002}
+#gear svg{width:25px;height:25px;pointer-events:none;filter:drop-shadow(0 1px 1px #0006)}
+#gear:focus{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #151915}
+#gear:focus:not(:focus-visible){outline:none;box-shadow:0 2px 7px #0002}
+#gear:active,#gear.holding{background:var(--ground,#00392c);color:white}
+#admin .fullScreenAction{border-top:1px solid var(--line);min-height:51px;padding-inline:0}
 .tools svg,.hint svg,.start svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#gear:active{background:#896521}
 .heading,.prizes,.start,.hint,.device,.test{position:relative}
 .heading{padding-top:3.6vh;max-width:96%;text-shadow:0 2px 6px #001913,0 1px 18px #00190c;line-height:1.25}
 .brand{display:flex;justify-content:center;align-items:center;color:#ffe7a1;font:600 calc(var(--unit)*2.05) Georgia,serif;letter-spacing:.24em;gap:1em}
@@ -48,7 +52,9 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 .start{font-size:5.7vw;height:16vw;width:86%}.hint{font-size:3.2vw;margin:2.5vh 0 4vh}
 }
 @media(max-width:600px){
-.tools{top:calc(env(safe-area-inset-top) + 8px);right:9px;gap:5px}.tools button{width:35px;height:35px}.tools svg{width:18px}
+.tools{top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 10px)}
+#gear{width:44px;height:44px}
+#gear svg{width:22px;height:22px}
 .heading{padding-top: max(7vh,47px)}.brand{font-size:2.85vw}
 }
 @media(max-height:700px) and (orientation:portrait){
@@ -221,16 +227,11 @@ summary:after{content:'›';font-size:22px;color:var(--low)}
  .hint{font-size:calc(3.03*var(--unit)*var(--text))}
 }
 
-.tools svg{pointer-events:none}
-.tools button{width:44px;height:44px}
-#gear.holding{box-shadow:0 0 0 3px #ffdf84;background:#705523}
-@media(max-width:600px){.tools{top:calc(env(safe-area-inset-top) + 3px)}}
 /* Never leave a closed full-screen sheet in the touch hit area. */
 dialog:not([open]),#pin[hidden]{display:none!important;pointer-events:none!important}
 dialog.compat[open]{position:fixed;inset:0;margin:auto;z-index:12;box-shadow:0 0 0 150vmax #001611a6}
 #demo.compat[open]{z-index:13;display:block}
 @supports not (height:100dvh){#admin{height:96vh}}
-.tools{z-index:2}
 #pin{position:fixed;inset:0;z-index:15;width:100%;height:100%;overflow:auto;display:flex;align-items:flex-start;padding:12px;background:rgba(0,29,24,.85);color:var(--ink);overscroll-behavior:contain}
 #unlock{width:min(94vw,395px);margin:auto;background:var(--paper);padding:clamp(16px,3vh,28px);border-radius:24px;box-shadow:0 20px 60px #0005}
 .padlock{width:34px;height:34px;stroke:var(--action);stroke-width:1.7;stroke-linecap:round;fill:none;margin-bottom:8px}
@@ -465,15 +466,13 @@ summary:after{margin-left:auto}
 </head><body>
 <main id="game" class="stage"></main>
 <div class="tools">
-<button id="sound" aria-label="効果音"></button>
-<button id="full" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button>
-<button id="gear" aria-label="設定" aria-haspopup="dialog" aria-controls="pin"><svg viewBox="0 0 24 24"><path d="M10 2H14L15 5L17 6L20 5.5L22 9L20 11V13L22 15L20 18.5L17 18L15 19L14 22H10L9 19L7 18L4 18.5L2 15L4 13V11L2 9L4 5.5L7 6L9 5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<button id="gear" aria-label="設定" aria-haspopup="dialog" aria-controls="pin"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10 2H14L15 5L17 6L20 5.5L22 9L20 11V13L22 15L20 18.5L17 18L15 19L14 22H10L9 19L7 18L4 18.5L2 15L4 13V11L2 9L4 5.5L7 6L9 5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
 </div>
 <div id="result" role="status" hidden></div>
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.5.0</div>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.5.1</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
@@ -1268,6 +1267,7 @@ const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"
 function render(root,c,imgs){
  const t=themeFor(c),seasonal=t.id!=='standard'
  root.dataset.season=t.id
+ if(root===game)$('.tools').style.cssText=themePaint(t)
  if(seasonal)c={...c,theme:t.trim,btn:t.button,bg:t.base,titleColor:'#fffdf3',fg:'#ffffff'}
  const prizes=c.prizes.filter(p=>p.enabled)
  root.style.cssText=themePaint(t)+'--fg:'+c.fg+';--bg:'+c.bg+';--btn:'+c.btn+';--accent:'+c.theme+';--title:'+c.titleColor+';--bold:'+c.weight+';--cover:'+c.height+'%;--corner:'+c.radius+'px;--buttonRadius:'+({pill:'100px',round:'18px',square:'3px'})[c.shape]+';--text:'+c.text/100
@@ -1457,17 +1457,6 @@ async function celebrate(p,resumed=false){
  result.onclick=c.back==='tap'?finish:null
  count()
 }
-function soundIcon(){
- $('#sound').innerHTML='<svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z'+(muted?' M16 9l6 6m-6 0 6-6':' M16 8q4 4 0 8M19 5q7 7 0 14')+'"/></svg>'
- $('#sound').ariaLabel=muted?'音をオン':'音をオフ'
-}
-$('#sound').onclick=()=>{if(!busy){muted=!muted;soundIcon();audioReady();play('click')}}
-$('#full').onclick=async()=>{
- try{
-  if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
-  else {const el=document.documentElement;await (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}
- }catch{alert('Safariの共有メニューから「ホーム画面に追加」を選択し、ホーム画面から開いてください。')}
-}
 addEventListener('resize',()=>{fit(game);if($('#demo').open)fit($('#demo .stage'));if($('#live'))live()})
 let wake
 async function preventSleep(){
@@ -1482,7 +1471,7 @@ function apply(){
  document.body.classList.toggle('noMotion',!config.animate)
  document.body.classList.toggle('noSwitch',!config.transition)
  $('#gear').style.opacity=config.icon?1:0
- render(game,config,pictures);soundIcon();preventSleep()
+ render(game,config,pictures);preventSleep()
 }
 document.addEventListener('visibilitychange',preventSleep)
 setInterval(()=>{
@@ -1775,8 +1764,24 @@ function eventPage(){
  fold('イベントの切り替え','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製')+note('新規・複製したイベントは初期個数から始まります。切り替えは保存後に反映します。'))+
  fold('開催期間・案内',field('start','開始日','date')+field('end','終了日','date')+txt('subtitle','サブタイトル',48)+txt('host','主催者・店舗名')+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
 }
+function fullScreenLabel(){
+ return document.fullscreenElement||document.webkitFullscreenElement?'全画面表示を終了':'全画面表示にする'
+}
+function syncFullScreen(){
+ const button=panel.querySelector('[data-action="full"]')
+ if(button)button.textContent=fullScreenLabel()
+}
+for(const eventName of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(eventName,syncFullScreen)
+async function toggleFullScreen(){
+ try{
+  const el=document.documentElement
+  if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  else await (el.requestFullscreen||el.webkitRequestFullscreen).call(el)
+  syncFullScreen()
+ }catch{alert('Safariの共有メニューから「ホーム画面に追加」を選択し、ホーム画面から開いてください。')}
+}
 function basicPage(){
- return block('音と演出',toggle('sound','効果音')+toggle('winEffects','当選演出'))+
+ return block('音と画面',toggle('sound','効果音')+toggle('winEffects','当選演出')+action('full',fullScreenLabel(),'fullScreenAction'))+
  block('抽選結果の表示時間',
  '<label class="row timerRow"><span>表示時間</span><input type="number" data-field="delay" aria-label="抽選結果の表示時間" min="1" max="60" step="1" inputmode="numeric" value="'+ev.c.delay+'">秒</label>'+
  '<label class="row"><span>自動で初期画面に戻る</span><input type="checkbox" role="switch" data-field="back" '+(ev.c.back==='auto'?'checked':'')+'></label>',
@@ -1785,10 +1790,10 @@ function basicPage(){
  '<div id="historyPanel" hidden></div>'+action('resetHistory','抽選履歴・累計当選個数をリセット','red')+
  (resets[ev.id]?note('保存すると履歴と累計が消えます。キャンセルで取り消せます。'):''),'在庫と初期個数は変わりません。')+
  fold('スタッフ用の操作',toggle('paused','抽選を一時停止')+toggle('ended','イベント終了')+toggle('general.test','テストモード')+note('テスト中は在庫、履歴、当選数を変更しません。')+
- field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+action('full','全画面表示を切り替える')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
+ field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.5.0 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.5.1 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -2175,7 +2180,7 @@ panel.onclick=$("#stockMessage").onclick=e=>{
   ev.total=0;ev.counts={}
  }
  if(cmd==='defaultCover'){c.defaultCover=true;c.showCover=true}
- if(cmd==='full')return $('#full').click()
+ if(cmd==='full')return toggleFullScreen()
  if(cmd==='test'){
   if(loading||busy)return
   const error=checkConfig(c)
@@ -2245,7 +2250,7 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.5.0')
+  const cache=await caches.open('garapon:'+reg.scope+':2.5.1')
   el.textContent=reg.active&&(await cache.keys()).length>=27?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }

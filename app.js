@@ -25,6 +25,7 @@ const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"
 function render(root,c,imgs){
  const t=themeFor(c),seasonal=t.id!=='standard'
  root.dataset.season=t.id
+ if(root===game)$('.tools').style.cssText=themePaint(t)
  if(seasonal)c={...c,theme:t.trim,btn:t.button,bg:t.base,titleColor:'#fffdf3',fg:'#ffffff'}
  const prizes=c.prizes.filter(p=>p.enabled)
  root.style.cssText=themePaint(t)+'--fg:'+c.fg+';--bg:'+c.bg+';--btn:'+c.btn+';--accent:'+c.theme+';--title:'+c.titleColor+';--bold:'+c.weight+';--cover:'+c.height+'%;--corner:'+c.radius+'px;--buttonRadius:'+({pill:'100px',round:'18px',square:'3px'})[c.shape]+';--text:'+c.text/100
@@ -214,17 +215,6 @@ async function celebrate(p,resumed=false){
  result.onclick=c.back==='tap'?finish:null
  count()
 }
-function soundIcon(){
- $('#sound').innerHTML='<svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z'+(muted?' M16 9l6 6m-6 0 6-6':' M16 8q4 4 0 8M19 5q7 7 0 14')+'"/></svg>'
- $('#sound').ariaLabel=muted?'音をオン':'音をオフ'
-}
-$('#sound').onclick=()=>{if(!busy){muted=!muted;soundIcon();audioReady();play('click')}}
-$('#full').onclick=async()=>{
- try{
-  if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
-  else {const el=document.documentElement;await (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}
- }catch{alert('Safariの共有メニューから「ホーム画面に追加」を選択し、ホーム画面から開いてください。')}
-}
 addEventListener('resize',()=>{fit(game);if($('#demo').open)fit($('#demo .stage'));if($('#live'))live()})
 let wake
 async function preventSleep(){
@@ -239,7 +229,7 @@ function apply(){
  document.body.classList.toggle('noMotion',!config.animate)
  document.body.classList.toggle('noSwitch',!config.transition)
  $('#gear').style.opacity=config.icon?1:0
- render(game,config,pictures);soundIcon();preventSleep()
+ render(game,config,pictures);preventSleep()
 }
 document.addEventListener('visibilitychange',preventSleep)
 setInterval(()=>{

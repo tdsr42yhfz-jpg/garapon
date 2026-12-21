@@ -1,6 +1,6 @@
 const scope=self.registration.scope
 const prefix='garapon:'+scope+':'
-const release='2.5.0'
+const release='2.5.1'
 const version=prefix+release
 const files=['./','index.html','settings.html','inventory.html','grades.html','lottery.html','start.html','themes.js','sort.js','style.css','store.js','audio.js','stats.js','app.js','admin.js','machine.js','spin.mp3','fall.mp3','tray.mp3','win.mp3','jackpot.mp3','click.mp3','oak.jpg','course.jpg','manifest.webmanifest','icon-192.png','icon-512.png']
 const paths=new Set(files.map(file=>new URL(file,scope).pathname))

@@ -123,8 +123,24 @@ function eventPage(){
  fold('イベントの切り替え','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製')+note('新規・複製したイベントは初期個数から始まります。切り替えは保存後に反映します。'))+
  fold('開催期間・案内',field('start','開始日','date')+field('end','終了日','date')+txt('subtitle','サブタイトル',48)+txt('host','主催者・店舗名')+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
 }
+function fullScreenLabel(){
+ return document.fullscreenElement||document.webkitFullscreenElement?'全画面表示を終了':'全画面表示にする'
+}
+function syncFullScreen(){
+ const button=panel.querySelector('[data-action="full"]')
+ if(button)button.textContent=fullScreenLabel()
+}
+for(const eventName of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(eventName,syncFullScreen)
+async function toggleFullScreen(){
+ try{
+  const el=document.documentElement
+  if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  else await (el.requestFullscreen||el.webkitRequestFullscreen).call(el)
+  syncFullScreen()
+ }catch{alert('Safariの共有メニューから「ホーム画面に追加」を選択し、ホーム画面から開いてください。')}
+}
 function basicPage(){
- return block('音と演出',toggle('sound','効果音')+toggle('winEffects','当選演出'))+
+ return block('音と画面',toggle('sound','効果音')+toggle('winEffects','当選演出')+action('full',fullScreenLabel(),'fullScreenAction'))+
  block('抽選結果の表示時間',
  '<label class="row timerRow"><span>表示時間</span><input type="number" data-field="delay" aria-label="抽選結果の表示時間" min="1" max="60" step="1" inputmode="numeric" value="'+ev.c.delay+'">秒</label>'+
  '<label class="row"><span>自動で初期画面に戻る</span><input type="checkbox" role="switch" data-field="back" '+(ev.c.back==='auto'?'checked':'')+'></label>',
@@ -133,10 +149,10 @@ function basicPage(){
  '<div id="historyPanel" hidden></div>'+action('resetHistory','抽選履歴・累計当選個数をリセット','red')+
  (resets[ev.id]?note('保存すると履歴と累計が消えます。キャンセルで取り消せます。'):''),'在庫と初期個数は変わりません。')+
  fold('スタッフ用の操作',toggle('paused','抽選を一時停止')+toggle('ended','イベント終了')+toggle('general.test','テストモード')+note('テスト中は在庫、履歴、当選数を変更しません。')+
- field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+action('full','全画面表示を切り替える')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
+ field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.5.0 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.5.1 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -523,7 +539,7 @@ panel.onclick=$("#stockMessage").onclick=e=>{
   ev.total=0;ev.counts={}
  }
  if(cmd==='defaultCover'){c.defaultCover=true;c.showCover=true}
- if(cmd==='full')return $('#full').click()
+ if(cmd==='full')return toggleFullScreen()
  if(cmd==='test'){
   if(loading||busy)return
   const error=checkConfig(c)
@@ -593,7 +609,7 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.5.0')
+  const cache=await caches.open('garapon:'+reg.scope+':2.5.1')
   el.textContent=reg.active&&(await cache.keys()).length>=27?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }

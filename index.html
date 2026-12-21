@@ -1,20 +1,18 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2.5.0">
+<meta name="app-version" content="2.5.1">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="style.css?v=2.5.0">
+<title>ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="style.css?v=2.5.1">
 </head><body>
 <main id="game" class="stage"></main>
 <div class="tools">
-<button id="sound" aria-label="効果音"></button>
-<button id="full" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button>
-<button id="gear" aria-label="設定" aria-haspopup="dialog" aria-controls="pin"><svg viewBox="0 0 24 24"><path d="M10 2H14L15 5L17 6L20 5.5L22 9L20 11V13L22 15L20 18.5L17 18L15 19L14 22H10L9 19L7 18L4 18.5L2 15L4 13V11L2 9L4 5.5L7 6L9 5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<button id="gear" aria-label="設定" aria-haspopup="dialog" aria-controls="pin"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10 2H14L15 5L17 6L20 5.5L22 9L20 11V13L22 15L20 18.5L17 18L15 19L14 22H10L9 19L7 18L4 18.5L2 15L4 13V11L2 9L4 5.5L7 6L9 5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
 </div>
 <div id="result" role="status" hidden></div>
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.5.0</div>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.5.1</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
@@ -28,5 +26,5 @@
 <footer id="saveBar"><div id="saveState" aria-live="polite"></div><button id="save">設定を保存</button></footer>
 </dialog>
 <dialog id="demo"><div class="stage"></div><button id="applySeason" hidden>このテーマを使う</button><button id="endPreview">プレビューを閉じる</button></dialog>
-<script src="themes.js?v=2.5.0"></script><script src="machine.js?v=2.5.0"></script><script src="store.js?v=2.5.0"></script><script src="audio.js?v=2.5.0"></script><script src="app.js?v=2.5.0"></script><script src="stats.js?v=2.5.0"></script><script src="admin.js?v=2.5.0"></script><script src="sort.js?v=2.5.0"></script>
+<script src="themes.js?v=2.5.1"></script><script src="machine.js?v=2.5.1"></script><script src="store.js?v=2.5.1"></script><script src="audio.js?v=2.5.1"></script><script src="app.js?v=2.5.1"></script><script src="stats.js?v=2.5.1"></script><script src="admin.js?v=2.5.1"></script><script src="sort.js?v=2.5.1"></script>
 </body></html>
