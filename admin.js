@@ -70,6 +70,103 @@ function stepButtons(p,visible){
  const pos=visible.indexOf(p)
  return (pos>0?action('up','↑ 上へ'):'')+(pos<visible.length-1?action('down','↓ 下へ'):'')
 }
+// Store inventory edits separately from the rest of the settings form.
+// Serialize rapid inputs and the actions that follow them against the same revision.
+let stockWrites=Promise.resolve(),pendingStock=0
+function stockInput(i,initial){
+ const kind=initial?'initial':'left'
+ return '<div class="stepper '+kind+'Step" data-kind="'+kind+'">'+
+  '<button type="button" data-step-stock="-1">−</button>'+
+  '<input type="number" min="0" step="1" inputmode="numeric" class="'+kind+'Cell" '+(initial?'data-field="prizes.'+i+'.initial"':'')+'>'+
+  '<button type="button" data-step-stock="1">＋</button></div>'
+}
+function paintStepper(line,p,kind,value,limit,sourceInput){
+ const step=line.querySelector('.'+kind+'Step'),initial=kind==='initial'
+ const input=step.querySelector('input')
+ step.hidden=!initial&&!p.limited
+ if(step.hidden)return
+ const label=p.name+'の'+(initial?'初期在庫数':'残り個数')
+ input.setAttribute('aria-label',label)
+ input.max=limit
+ if(input!==sourceInput&&input.value!==String(value))input.value=value
+ step.dataset.level=initial?'initial':value===0?'empty':value<=2?'low':'ok'
+ step.classList.toggle('longNumber',value>=1000)
+ step.classList.toggle('wideNumber',value>=100000)
+ for(const button of step.querySelectorAll('button')){
+  const plus=button.dataset.stepStock==='1'
+  button.disabled=plus?value>=limit:value<=0
+  button.setAttribute('aria-label',label+(plus?'を1増やす':'を1減らす'))
+ }
+}
+function saveQuantity(p){
+ const event=ev,id=p.id,initial=p.initial,left=event.inventory[id]
+ const saved=savedEvent()?.c.prizes.find(row=>row.id===id)
+ if(!saved||restoringSettings||restored[event.id]){dirty=true;return}
+ const form=draft
+ pendingStock++
+ stockWrites=stockWrites.then(async()=>{
+  await write(s=>{
+   checkRevision(s)
+   if(s.rev!==form.rev)throw Error('別の画面で変更されています。設定を開き直してください。')
+   const record=s.events.find(e=>e.id===event.id)
+   const prize=record.c.prizes.find(row=>row.id===id)
+   prize.initial=initial
+   if(left!==undefined)record.inventory[id]=left
+   if(record.undo?.id===id)delete record.undo
+   return s
+  })
+  form.rev=state.rev
+ }).catch(err=>{
+  // Never allow a failed immediate write to slip into a later settings save.
+  const record=state.events.find(e=>e.id===event.id)
+  const old=record.c.prizes.find(row=>row.id===id)
+  p.initial=old.initial
+  if(owns(record.inventory,id))event.inventory[id]=record.inventory[id]
+  else delete event.inventory[id]
+  if(record.undo)event.undo=copy(record.undo)
+  if(ev===event&&tab===0)refreshStock()
+  alert(err.message||'在庫を保存できませんでした。')
+ }).finally(()=>{
+  pendingStock--
+  if(!pendingStock&&admin.open){
+   if(tab===0)stockNotice()
+   const label=stopped(active(state))||(config.tap?config.label:'ハンドルを回してください')
+   if(state.active===event.id&&$('#game .start span')?.textContent!==label)render(game,config,pictures)
+  }
+ })
+}
+function setQuantity(line,kind,target,input){
+ const p=ev.c.prizes.find(row=>row.id===line.dataset.pid)
+ const initial=kind==='initial'
+ if(!p||(!initial&&!p.limited)||!Number.isFinite(target))return
+ const value=Math.max(0,Math.min(initial?9999999:p.initial,Math.trunc(target)))
+ if(input&&value!==target)input.value=value
+ if(initial){
+  p.initial=value
+  // Keep the pre-edit balance while replacing a multi-digit number digit by digit.
+  if(owns(ev.inventory,p.id)){
+   const balance=input?.dataset.balance??ev.inventory[p.id]
+   ev.inventory[p.id]=Math.min(+balance,value)
+  }
+ }else ev.inventory[p.id]=value
+ if(ev.undo?.id===p.id)delete ev.undo
+ updateEditor(line,input)
+ saveQuantity(p)
+}
+function quantityType(el){
+ if(el.matches('[data-field$=".initial"]'))return 'initial'
+ if(el.matches('.leftCell'))return 'left'
+}
+panel.addEventListener('focusin',e=>{
+ const el=e.target,line=el.closest('.prizeEdit')
+ if(line&&quantityType(el)==='initial'&&owns(ev.inventory,line.dataset.pid))el.dataset.balance=ev.inventory[line.dataset.pid]
+})
+panel.addEventListener('focusout',e=>{
+ const el=e.target,line=el.closest('.prizeEdit')
+ if(!line||!quantityType(el))return
+ delete el.dataset.balance
+ updateEditor(line)
+})
 function prizeEditor(p,i,visible){
  const k='prizes.'+i+'.'
  const committed=savedEvent()?.c.prizes.find(row=>row.id===p.id)
@@ -77,8 +174,7 @@ function prizeEditor(p,i,visible){
  return '<article class="prizeEdit" data-pid="'+p.id+'">'+
  '<div class="stockLine">'+
  '<div class="gradeName"><b><i></i><span></span></b><small></small></div>'+
- '<input type="number" class="initialCell" min="0" max="9999999" step="1" inputmode="numeric" data-field="'+k+'initial" value="'+p.initial+'">'+
- '<span class="wins"></span><strong class="leftCell"></strong>'+
+ stockInput(i,true)+'<span class="wins"></span>'+stockInput(i,false)+'<strong class="unbounded" aria-label="無制限">∞</strong>'+
  '<button class="editGrade" data-action="editPrize:'+p.id+'" aria-expanded="false" aria-controls="fields-'+p.id+'">編集</button>'+
  '<button type="button" class="sortGrip" aria-keyshortcuts="ArrowUp ArrowDown">'+icon('M3 6h18M3 12h18M3 18h18')+'</button></div>'+
  '<div hidden class="fields" id="fields-'+p.id+'">'+
@@ -111,32 +207,30 @@ function updateEditor(line,sourceInput){
  name.querySelector('i').style.background=p.color
  name.querySelector('small').textContent=(p.enabled?'':'無効　')+p.item
  line.querySelector('.sortGrip').setAttribute('aria-label',p.name+'を並び替え')
- line.querySelector('.initialCell').setAttribute('aria-label',p.name+'の初期在庫数')
  const supply=line.querySelector('.individual')
- if(supply)supply.hidden=!p.limited
- for(const input of line.querySelectorAll('[data-field$=".initial"]')){
-  if(input!==sourceInput)input.value=Number.isInteger(p.initial)?p.initial:''
-  input.classList.toggle('longNumber',input.value.length>4)
+ if(supply){
+  supply.hidden=!p.limited
+  for(const btn of supply.querySelectorAll('.quick button'))btn.disabled=left>=p.initial
  }
- const count=line.querySelector('.wins'),balance=line.querySelector('.leftCell')
+ const detail=line.querySelector('.fields [data-field$=".initial"]')
+ if(detail!==sourceInput&&detail.value!==String(p.initial))detail.value=p.initial
+ paintStepper(line,p,'initial',p.initial,9999999,sourceInput)
+ paintStepper(line,p,'left',left,p.initial,sourceInput)
+ line.querySelector('.unbounded').hidden=p.limited
+ const count=line.querySelector('.wins')
  count.textContent=wins
- balance.textContent=left===Infinity?'∞':Number.isFinite(left)?left:'―'
- balance.dataset.level=!p.limited?'unlimited':left===0?'empty':left<=2?'low':'ok'
- balance.setAttribute('aria-label',!p.limited?'無制限':'残り '+balance.textContent)
- for(const cell of [count,balance]){
-  cell.classList.toggle('longNumber',cell.textContent.length>3)
-  cell.classList.toggle('wideNumber',cell.textContent.length>5)
- }
+ count.classList.toggle('longNumber',wins>=1000)
+ count.classList.toggle('wideNumber',wins>=100000)
 }
 function refreshStock(){
  for(const line of panel.querySelectorAll('.prizeEdit'))updateEditor(line)
 }
 function eventPage(){
  const c=ev.c
- return block('イベント',txt('title','イベント名'))+themePicker(c)+coverEditor(c)+
+ return block('イベント',txt('title','イベント名')+txt('host','店舗名',64))+themePicker(c)+coverEditor(c)+
  fold('背景画像',mediaRow('background','背景画像'))+
  fold('イベントの切り替え','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製')+note('新規・複製したイベントは初期個数から始まります。切り替えは保存後に反映します。'))+
- fold('開催期間・案内',dateRangeHTML('eventDates')+txt('subtitle','サブタイトル',48)+txt('host','主催者・店舗名')+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
+ fold('開催期間・案内',dateRangeHTML('eventDates')+txt('subtitle','サブタイトル',48)+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
 }
 function fullScreenLabel(){
  return document.fullscreenElement||document.webkitFullscreenElement?'全画面表示を終了':'全画面表示にする'
@@ -155,7 +249,7 @@ async function toggleFullScreen(){
  }catch{alert('Safariの共有メニューから「ホーム画面に追加」を選択し、ホーム画面から開いてください。')}
 }
 function basicPage(){
- return block('音と画面',toggle('sound','効果音')+toggle('winEffects','当選演出')+action('full',fullScreenLabel(),'fullScreenAction'))+
+ return block('音と画面',toggle('sound','効果音')+toggle('winEffects','当選演出')+field('general.mode','表示モード',{system:'端末に合わせる',light:'ライト',dark:'ダーク'})+action('full',fullScreenLabel(),'fullScreenAction'))+
  block('初期画面に戻るまでの待機時間',
  '<label class="row timerRow"><span>待機時間</span><input type="number" data-field="delay" aria-label="初期画面に戻るまでの待機時間" min="1" max="60" step="1" inputmode="numeric" value="'+ev.c.delay+'">秒</label>',
  '結果が表示されてから、画面をタップして戻れるまでの時間です（1〜60秒、標準2秒）。自動では戻りません。')+
@@ -166,7 +260,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.7.0 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.8.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -178,7 +272,7 @@ function checkConfig(c){
  const color=s=>typeof s==='string'&&/^#[\da-f]{6}$/i.test(s)
  if((c.designTheme!==undefined&&!owns(themes,c.designTheme))||(c.autoSeason!==undefined&&typeof c.autoSeason!=='boolean'))return 'デザインテーマを確認してください。'
  if(!Object.entries(defaults).every(([k,v])=>typeof c[k]===typeof v))return '設定が不足しています。'
- if(!str(c.title,32)||!c.title.trim()||!str(c.subtitle,48)||!str(c.label,12)||!c.label.trim()||!str(c.host,32)||!str(c.message,32)||!str(c.notice,600))return 'イベント名・抽選ボタンなどの文字を確認してください。'
+ if(!str(c.title,32)||!c.title.trim()||!str(c.subtitle,48)||!str(c.label,12)||!c.label.trim()||!str(c.host,64)||!str(c.message,32)||!str(c.notice,600))return 'イベント名・抽選ボタンなどの文字を確認してください。'
  if([c.start,c.end].some(s=>s&&!/^\d{4}-\d\d-\d\d$/.test(s))||c.start&&c.end&&c.start>c.end)return '開催期間を確認してください。'
  if(![c.theme,c.titleColor,c.bg,c.btn,c.fg,c.metal,c.resultBg].every(color)||![c.cover,c.background].every(a=>a&&int(a.z,100,500)&&int(a.x,0,100)&&int(a.y,0,100)))return '画像・色の設定を確認してください。'
  if(!validDelay(c.delay))return '初期画面に戻るまでの待機時間は1〜60秒の整数にしてください。'
@@ -317,6 +411,7 @@ $('#unlock').onsubmit=async e=>{
  }finally{busy=false}
 }
 function discard(){
+ if(pendingStock){stockWrites.then(discard);return}
  if(loading||dirty&&!confirm('未保存の変更を破棄しますか？'))return
  stopSound();admin.close();dirty=false;syncIdle();document.documentElement.dataset.mode=config.mode
  document.documentElement.style.setProperty('--ui',config.text/100)
@@ -333,7 +428,7 @@ function probability(){
  const saveState=$('#saveState')
  const saved=savedEvent(),canUpdate=saved&&!restoringSettings&&!restored[ev.id]&&!loading
  $('#resetWins').disabled=!canUpdate||!!resets[ev.id]
- $('#restock').disabled=!canUpdate||!saved.c.prizes.some(p=>p.limited)
+ $('#restock').disabled=!canUpdate||!c.prizes.some(p=>p.limited)
  saveState.classList.toggle('red',bad)
  saveState.innerHTML=(bad||tab===0?'<b>'+total+'</b>':'')+(bad?'<small>'+warning+'</small>':tab===0?'':'<small>'+(dirty?'未保存の変更があります':'設定は保存済みです')+'</small>')
  if(!validDelay(c.delay)){
@@ -382,15 +477,20 @@ function setBusy(value){
 async function task(fn){
  if(loading)return
  setBusy(true)
- try{await fn()}catch(e){alert(e.message||'処理できませんでした。')}finally{setBusy(false)}
+ try{await stockWrites;await fn()}catch(e){alert(e.message||'処理できませんでした。')}finally{setBusy(false)}
 }
 panel.oninput=e=>{
- const el=e.target,k=el.dataset.field
+ const el=e.target,k=el.dataset.field,kind=quantityType(el)
+ if(kind){
+  if(!loading&&el.value!=='')setQuantity(el.closest('.prizeEdit'),kind,el.valueAsNumber,el)
+  return
+ }
  if(!k)return
  const [obj,prop]=source(k)
  obj[prop]=el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?el.valueAsNumber:el.value
  dirty=true
  const line=el.closest('.prizeEdit')
+ if(k==='general.mode')document.documentElement.dataset.mode=el.value
  if(line)updateEditor(line,el)
  probability()
 }
@@ -409,20 +509,24 @@ function supplyAction(cmd,id,amount,button){
    input.focus();stockNotice('1以上の整数を入力してください');return
   }
  }
- const event=savedEvent(),prize=event?.c.prizes.find(p=>p.id===id)
+ const event=savedEvent(),prize=ev.c.prizes.find(p=>p.id===id)
  if(!event||restoringSettings||restored[ev.id])return
  const stamp=performance.now(),operation=[cmd,id,amount].join(':')
  if(operation===lastOperation&&stamp-lastAt<420)return
  if(cmd==='resetStock'&&!confirm(prize.name+'の在庫を保存済みの初期個数（'+prize.initial+'個）に戻しますか？\n当選数と履歴は変わりません。'))return
  if(cmd==='resetWins'&&!confirm('全等級の当選済み個数を0にしますか？\n残り在庫、抽選履歴、抽選回数は変わりません。'))return
- if(cmd==='resetAllStock'&&!confirm('全景品の在庫を保存済みの初期個数に戻しますか？\n無制限の景品、当選数、履歴は変わりません。'))return
+ if(cmd==='resetAllStock'&&!confirm('個数制限のある全景品を、それぞれの初期数まで補充しますか？\n無制限の景品、当選数、履歴は変わりません。'))return
  lastOperation=operation;lastAt=performance.now()
  task(async()=>{
-  const message=await changeStock(ev.id,cmd,id,+amount,draft.rev)
+  // Use the limits shown in the current event. Never commit draft grade settings here.
+  const targets=cmd==='resetAllStock'?new Set(ev.c.prizes.filter(p=>p.limited).map(p=>p.id)):null
+  const message=await changeStock(ev.id,cmd,id,+amount,draft.rev,targets)
   // Merge only the committed operation. Keep draft edits and pending history changes.
   const saved=savedEvent()
   if(cmd==='resetWins')ev.winBaseline=copy(saved.winBaseline)
-  else ev.inventory=copy(saved.inventory)
+  else if(cmd==='resetAllStock'){
+   for(const item of ev.c.prizes)if(targets.has(item.id))ev.inventory[item.id]=saved.inventory[item.id]??item.initial
+  }else ev.inventory[id]=saved.inventory[id]
   if(saved.undo)ev.undo=copy(saved.undo)
   else delete ev.undo
   draft.rev=state.rev
@@ -513,6 +617,12 @@ $('#preview').onclick=()=>{
 }
 $('#demo').addEventListener('close',()=>{if(!locked)touchAdmin()})
 $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").onclick=e=>{
+ const step=e.target.closest('[data-step-stock]')
+ if(step&&!loading){
+  const line=step.closest('.prizeEdit'),kind=step.parentElement.dataset.kind
+  const p=ev.c.prizes.find(row=>row.id===line.dataset.pid)
+  return setQuantity(line,kind,(kind==='initial'?p.initial:remaining(ev,p))+Number(step.dataset.stepStock))
+ }
  const button=e.target.closest('[data-action]')
  if(!button||loading)return
  const [cmd,arg,numText]=button.dataset.action.split(':'),i=Number(arg),c=ev.c,ps=c.prizes
@@ -612,7 +722,7 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.7.0')
+  const cache=await caches.open('garapon:'+reg.scope+':2.8.0')
   el.textContent=reg.active&&(await cache.keys()).length>=28?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }

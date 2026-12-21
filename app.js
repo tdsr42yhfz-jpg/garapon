@@ -14,6 +14,28 @@ function fit(root){
   const max=root.querySelector('.start').clientWidth*.76
   if(button.scrollWidth>max)button.style.fontSize=(max/button.scrollWidth)+'em'
  }
+ const name=root.querySelector('.shopName')
+ if(name){
+  const row=name.parentElement
+  name.classList.remove('wrap')
+  name.style.fontSize=name.style.width=''
+  const logo=row.querySelector('.logo')
+  const width=row.clientWidth-(logo?logo.offsetWidth:0)-(logo?3:2)*parseFloat(getComputedStyle(row).columnGap)-30
+  if(width>0&&name.offsetWidth>width){
+   const size=parseFloat(getComputedStyle(name).fontSize)
+   let fit=size*width/name.offsetWidth
+   if(fit<12&&row.clientHeight>=26){
+    name.classList.add('wrap')
+    name.style.width=width+'px'
+    fit=Math.min(size,row.clientHeight/2.4)
+    name.style.fontSize=fit+'px'
+    while(name.offsetHeight>row.clientHeight&&fit>6){
+     fit-=.5
+     name.style.fontSize=fit+'px'
+    }
+   }else name.style.fontSize=fit+'px'
+  }
+ }
  const title=root.querySelector('h1')
  if(title){
   title.style.fontSize='calc(var(--unit)*'+root.dataset.size+')'
@@ -35,13 +57,14 @@ function render(root,c,imgs){
  root.classList.toggle('reverse',c.direction==='ccw')
  root.dataset.size=c.size*.092*c.text/100
  const logo=c.store&&imgs.logo?'<img class="logo" alt="" src="'+imgs.logo+'">':''
- const host=c.store?escapeText(c.host):''
+ const host=c.store?escapeText(c.host.trim()):''
  const showCover=c.showCover&&(imgs.cover||c.defaultCover)
  const crest='<svg viewBox="-18 -18 36 36" aria-hidden="true">'+themeArt.marks[t.mark]+'</svg>'
  const themedBrand=seasonal?brand.replace(/<svg.*<\/svg>/,crest):brand
- const org=logo||host?'<div class="org">'+logo+host+'</div>':c.showTitle?themedBrand:''
+ const org=host?'<div class="shopBrand">'+logo+'<span class="shopName">'+host+'</span></div>':
+  logo?'<div class="org">'+logo+(c.showTitle?themedBrand:'')+'</div>':c.showTitle?themedBrand:''
  root.innerHTML=(seasonal?themeArt.scene(t):'')+photo('background',imgs.background,c)+(showCover&&(!seasonal||imgs.cover)?photo('cover',imgs.cover||'course.jpg',c):'')+
- '<div class="veil"></div><div class="heading">'+org+(c.showTitle?'<h1>'+escapeText(c.title)+'</h1>':'')+
+ '<div class="veil"></div><div class="heading'+(host?' withShop':'')+'">'+org+(c.showTitle?'<h1>'+escapeText(c.title)+'</h1>':'')+
  '<div class="subtitle">'+escapeText(c.subtitle)+'</div></div><div class="device" style="transform:translate('+c.dx+'%,'+c.dy+'%) scale('+c.scale/100+')">'+machine(c)+'</div>'+
  (c.list?'<div class="prizes '+(prizes.length>5?'many':'')+'">'+prizes.map(p=>
  '<div class="prize">'+(imgs[p.id]?'<img class="prizeImg" src="'+imgs[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<div><small>'+escapeText(p.name)+'</small>'+(p.miss?'―':p.item?escapeText(p.item):'<strong>'+p.balls+'</strong>球')+'</div></div>').join('')+'</div>':'')+

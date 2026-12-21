@@ -104,10 +104,10 @@ async function initStorage(){
   })
   state=await readStore('meta','state')
  }
- if(state.events.some(e=>!e.inventory||!validDelay(e.c.delay))){
+ if(state.events.some(e=>!e.inventory||!validDelay(e.c.delay)||e.c.prizes.some(p=>p.limited&&e.inventory[p.id]>p.initial))){
   await write(s=>{
    for(const event of s.events){
-    if(!event.inventory)prepareInventory(event,true)
+    prepareInventory(event,!event.inventory)
     migrateDelay(event.c)
    }
    return s
@@ -128,11 +128,18 @@ function prepareInventory(event,legacy=false){
   if(p.limited&&!owns(event.inventory,p.id)){
    event.inventory[p.id]=Math.max(0,p.initial-(legacy?event.counts[p.id]||0:0))
   }
+  if(p.limited&&event.inventory[p.id]>p.initial){
+   // Preserve the pre-cap stock from releases that permitted overfilling.
+   event.inventoryBeforeCap??={}
+   event.inventoryBeforeCap[p.id]??=event.inventory[p.id]
+   event.inventory[p.id]=p.initial
+   if(event.undo?.id===p.id)delete event.undo
+  }
  }
  if(event.undo&&!event.c.prizes.some(p=>p.limited&&p.id===event.undo.id))delete event.undo
 }
 function remaining(event,p){
- return p.limited?(event.inventory?.[p.id]??p.initial):Infinity
+ return p.limited?Math.min(event.inventory?.[p.id]??p.initial,p.initial):Infinity
 }
 function distribution(ev){
  const c=ev.c,done=c.max>0&&ev.total>=c.max
@@ -150,20 +157,20 @@ function displayWins(event,id){
  return (event.counts[id]||0)-(event.winBaseline?.[id]||0)
 }
 // Only the committed record participates in stock actions. Never serialize the form here.
-async function changeStock(eventId,op,id,amount,rev){
+async function changeStock(eventId,op,id,amount,rev,targets=null){
  let message=''
  await write(s=>{
   checkRevision(s)
   if(s.rev!==rev)throw Error('設定が更新されました。画面を開き直してください。')
   const event=s.events.find(e=>e.id===eventId)
   if(!event)throw Error('先にイベントを保存してください。')
-  const list=event.c.prizes.filter(p=>p.limited)
+  const list=event.c.prizes.filter(p=>targets?targets.has(p.id):p.limited)
   const p=list.find(p=>p.id===id)
   if(op==='resetWins'){
    event.winBaseline={...event.counts}
    message='当選済み個数をリセットしました'
   }else if(op==='resetAllStock'){
-   if(!list.length)throw Error('個数制限のある景品がありません。')
+   if(!list.length&&!targets?.size)throw Error('個数制限のある景品がありません。')
    for(const prize of list)event.inventory[prize.id]=prize.initial
    delete event.undo
    message='全景品を初期個数に戻しました'
@@ -172,6 +179,8 @@ async function changeStock(eventId,op,id,amount,rev){
    const current=event.inventory[id]
    if(op==='supply'){
     if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(current+amount))throw Error('補充する個数は1以上の整数で入力してください。')
+    amount=Math.min(p.initial-current,amount)
+    if(amount<=0)throw Error('初期在庫数に達しています。')
     event.inventory[id]=current+amount
     event.undo={id,amount,after:current+amount}
     message=p.name+'に'+amount+'個補充しました'
