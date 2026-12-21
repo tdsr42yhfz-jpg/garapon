@@ -1,6 +1,6 @@
 'use strict'
 const admin=$('#admin'),panel=$('#panel'),gear=$('#gear'),pinDialog=$('#pin')
-let draft,ev,assets,edit,tab=0,timer,dirty=false,loading=false,lockAt,lockTimer,savedMedia,logRows=[],reviewFrame
+let draft,ev,assets,edit,tab=0,timer,dirty=false,loading=false,lockAt,lockTimer,savedMedia,reviewFrame
 const E=escapeText
 const action=(id,label,cls='')=>'<button type="button" data-action="'+id+'" class="'+cls+'">'+E(label)+'</button>'
 const note=t=>'<p class="note">'+E(t)+'</p>'
@@ -121,7 +121,7 @@ function eventPage(){
  return block('イベント',txt('title','イベント名'))+themePicker(c)+coverEditor(c)+
  fold('背景画像',mediaRow('background','背景画像'))+
  fold('イベントの切り替え','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製')+note('新規・複製したイベントは初期個数から始まります。切り替えは保存後に反映します。'))+
- fold('開催期間・案内',field('start','開始日','date')+field('end','終了日','date')+txt('subtitle','サブタイトル',48)+txt('host','主催者・店舗名')+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
+ fold('開催期間・案内',dateRangeHTML('eventDates')+txt('subtitle','サブタイトル',48)+txt('host','主催者・店舗名')+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
 }
 function fullScreenLabel(){
  return document.fullscreenElement||document.webkitFullscreenElement?'全画面表示を終了':'全画面表示にする'
@@ -151,7 +151,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.5.2 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.6.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -203,7 +203,7 @@ function touchAdmin(){
 let locked=false
 function checkLock(){
  if(admin.open&&Date.now()>=lockAt){
-  $('#demo').close();admin.close();locked=true;stopSound();showPin()
+  calendar.close();$('#demo').close();admin.close();locked=true;stopSound();showPin()
  }
 }
 document.addEventListener('visibilitychange',checkLock)
@@ -253,7 +253,7 @@ document.addEventListener('keydown',e=>{
  }
 })
 // Older browsers can treat a closed dialog as a normal full-screen element.
-for(const sheet of [admin,$('#demo')]){
+for(const sheet of [admin,$('#demo'),calendar]){
  if(typeof sheet.showModal==='function')continue
  if(!('open' in sheet))Object.defineProperty(sheet,'open',{get(){return this.hasAttribute('open')}})
  sheet.classList.add('compat')
@@ -338,6 +338,7 @@ function showTab(i){
  panel.scrollTop=0
  probability();stockNotice()
  if(i===1){
+  bindDateRange($('#eventDates'),ev.c,()=>{dirty=true;probability()})
   const img=$('#coverSample img')
   if(img){img.onload=()=>fit(panel);fit(panel)}
  }
@@ -608,8 +609,8 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.5.2')
-  el.textContent=reg.active&&(await cache.keys()).length>=27?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
+  const cache=await caches.open('garapon:'+reg.scope+':2.6.0')
+  el.textContent=reg.active&&(await cache.keys()).length>=28?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
 if('serviceWorker' in navigator&&location.protocol!=='file:'){

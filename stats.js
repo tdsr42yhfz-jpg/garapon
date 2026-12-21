@@ -74,39 +74,94 @@ const historyOf=id=>restored[id]||(resets[id]?[]:getRows(id))
 const dateTime=t=>today(t)+' '+new Date(t).toTimeString().slice(0,8)
 const sumBalls=rows=>rows.reduce((s,r)=>s+r.balls,0)
 let filtered=[],offset=0
+const periodNames={all:'全期間',today:'今日',yesterday:'昨日',week:'今週',month:'今月',custom:'期間指定'}
+function periodBounds(mode,now=new Date()){
+ // Use local calendar days rather than fixed 24 h intervals.
+ const day=n=>today(new Date(now.getFullYear(),now.getMonth(),n,12))
+ const d=now.getDate(),monday=d-(now.getDay()+6)%7
+ switch(mode){
+  case 'today':return {start:day(d),end:day(d)}
+  case 'yesterday':return {start:day(d-1),end:day(d-1)}
+  case 'week':return {start:day(monday),end:day(monday+6)}
+  case 'month':return {start:day(1),end:today(new Date(now.getFullYear(),now.getMonth()+1,0,12))}
+  default:return {start:'',end:''}
+ }
+}
+const searchKey=s=>s.normalize('NFKC').trim().toLowerCase()
 function statsPage(){
- return '<div id="totals"></div>'+block('集計対象','<label class="row"><span>開始日</span><input type="date" id="since"></label><label class="row"><span>終了日</span><input type="date" id="until"></label><label class="row"><span>検索</span><input type="search" id="search" placeholder="等級・景品名・日時"></label><label class="row"><span>集計単位</span><select id="interval"><option value="10">日別</option><option value="7">月別</option></select></label>')+'<div id="report">履歴を読み込み中…</div>'
+ return '<div id="totals"></div><div id="filters" hidden>'+
+  '<div class="filterHead"><h3>集計期間</h3><button id="resetFilters">絞り込みを解除</button></div>'+
+  '<div class="periodChoices" role="group" aria-label="集計期間">'+Object.entries(periodNames).map(([id,label])=>
+    '<button data-period="'+id+'" aria-pressed="'+(id==='all')+'">'+label+'</button>').join('')+'</div>'+
+  '<div id="periodLabel"></div>'+dateRangeHTML('reportDates')+
+  '<label class="row"><span>等級</span><select id="gradeFilter"><option value="">すべての等級</option></select></label>'+
+  '<div class="prizeQuery">'+icon('M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M16 16l6 6')+
+  '<input type="search" id="search" autocomplete="off" placeholder="景品名で検索" aria-label="景品名で検索"><button id="clearSearch" class="erase" aria-label="景品名をクリア" hidden>×</button></div>'+
+  '<label class="row"><span>集計単位</span><select id="interval"><option value="10">日別</option><option value="7">月別</option></select></label>'+
+  '<div id="matchCount" role="status"></div></div><div id="report">履歴を読み込み中…</div>'
 }
 async function loadStats(){
  const report=$('#report')
  const rows=await historyOf(ev.id)
  if(!report.isConnected)return
- logRows=rows.slice().reverse()
- const now=today(),day=logRows.filter(r=>today(r.time)===now)
- $('#totals').innerHTML='<div class="metrics">'+[['累計抽選',rows.length,'回'],['本日の抽選',day.length,'回'],['累計配布',sumBalls(rows),'球'],['本日の配布',sumBalls(day),'球']].map(([t,n,u])=>'<div>'+t+'<b>'+n.toLocaleString()+' '+u+'</b></div>').join('')+'</div>'
- panel.querySelectorAll('#since,#until,#search,#interval').forEach(el=>el.addEventListener('input',reportStats))
- reportStats()
+ const list=rows.slice().reverse().map(r=>({...r,date:today(r.time),keyword:searchKey(r.item||'')}))
+ const now=today(),day=list.filter(r=>r.date===now)
+ $('#totals').textContent='本日　抽選 '+day.length.toLocaleString()+' 回　配布 '+sumBalls(day).toLocaleString()+' 球'
+ const grade=$('#gradeFilter'),search=$('#search'),interval=$('#interval'),dates=$('#reportDates')
+ const grades=new Map(ev.c.prizes.filter(p=>!p.miss||p.enabled).map(p=>[p.id,p.name]))
+ for(const r of list)if(!grades.has(r.id))grades.set(r.id,r.name+'（過去）')
+ for(const [id,name] of grades)grade.add(new Option(name,id))
+ const custom={start:'',end:''}
+ let mode='all'
+ function update(){
+  const {start,end}=mode==='custom'?custom:periodBounds(mode)
+  const query=searchKey(search.value),id=grade.value
+  $('#clearSearch').hidden=!search.value
+  const label=$('#periodLabel')
+  label.hidden=mode==='all'||mode==='custom'
+  label.textContent=(start===end?start:start+' 〜 '+end).replaceAll('-','/')
+  filtered=list.filter(r=>(!start||r.date>=start)&&(!end||r.date<=end)&&(!id||r.id===id)&&(!query||r.keyword.includes(query)))
+  reportStats(+interval.value)
+ }
+ function choosePeriod(next){
+  mode=next
+  for(const el of panel.querySelectorAll('[data-period]'))el.setAttribute('aria-pressed',String(el.dataset.period===mode))
+  dates.hidden=mode!=='custom'
+  update()
+ }
+ function bindCustom(){bindDateRange(dates,custom,update)}
+ bindCustom()
+ for(const el of panel.querySelectorAll('[data-period]'))el.onclick=()=>choosePeriod(el.dataset.period)
+ grade.onchange=interval.onchange=search.oninput=update
+ $('#clearSearch').onclick=()=>{search.value='';update();search.focus({preventScroll:true})}
+ $('#resetFilters').onclick=()=>{
+  grade.value=search.value=custom.start=custom.end=''
+  bindCustom();choosePeriod('all')
+ }
+ $('#filters').hidden=false
+ choosePeriod('all')
+ if(!$('#historyPanel').hidden)$('#historyPanel').scrollIntoView({block:'start'})
 }
-function reportStats(){
- const start=$('#since').value,end=$('#until').value,q=$('#search').value.trim().toLowerCase(),len=+$('#interval').value
- filtered=logRows.filter(r=>{
-  const date=today(r.time)
-  return (!start||date>=start)&&(!end||date<=end)&&(!q||[r.name,r.item,dateTime(r.time)].join(' ').toLowerCase().includes(q))
- })
+function reportStats(len){
+ $('#matchCount').innerHTML='<b>検索結果　'+filtered.length.toLocaleString()+' 件</b><span>配布 '+sumBalls(filtered).toLocaleString()+' 球</span>'
+ if(!filtered.length){
+  $('#report').innerHTML='<p class="noResults">該当する抽選履歴がありません</p>'
+  return
+ }
  const map=new Map(),periods=new Map()
- for(const p of distribution(ev).list)map.set(p.id,{p,n:0})
+ for(const p of distribution(ev).list)if(!p.miss||p.enabled||filtered.some(r=>r.id===p.id))map.set(p.id,{p,n:0})
  for(const r of filtered){
   if(!map.has(r.id))map.set(r.id,{p:{...r,color:'#888',left:'—'},n:0})
   map.get(r.id).n++
-  const date=today(r.time).slice(0,len)
+  const date=r.date.slice(0,len)
   if(!periods.has(date))periods.set(date,{n:0,balls:0})
   const v=periods.get(date);v.n++;v.balls+=r.balls
  }
- $('#report').innerHTML=block('対象期間　'+filtered.length+' 回 ・ '+sumBalls(filtered)+' 球',[...map.values()].map(({p,n})=>{
-  const percentage=n*100/(filtered.length||1)
+ $('#report').innerHTML=block('等級別の当選実績',[...map.values()].map(({p,n})=>{
+  const percentage=n*100/filtered.length
   return '<div class="stat"><div>'+E(p.name)+'　'+n+'回（'+percentage.toFixed(2)+'%）<span>残 '+(p.left===Infinity?'∞':p.left)+'</span></div><progress max="100" value="'+percentage+'" style="accent-color:'+p.color+'"></progress></div>'
- }).join(''),'当選率は対象期間の実績です。残数は現在の本数です。')+
- block(len===10?'日別集計':'月別集計','<div class="periods">'+([...periods].map(([date,v])=>'<div class="row"><span>'+date+'</span>'+v.n+' 回　'+v.balls+' 球</div>').join('')||note('該当データなし'))+'</div>')+
+ }).join(''),'当選率は検索結果のうちの割合です。残数は現在の本数です。')+
+ block(len===10?'日別集計':'月別集計','<div class="periods">'+[...periods].map(([date,v])=>'<div class="row"><span>'+date+'</span>'+v.n+' 回　'+v.balls+' 球</div>').join('')+'</div>')+
  block('抽選履歴',action('csv','CSV出力')+'<div id="records"></div>'+action('more','さらに表示'))
  offset=0;moreRows()
 }

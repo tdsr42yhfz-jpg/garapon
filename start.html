@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2.5.2">
+<meta name="app-version" content="2.6.0">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
@@ -462,6 +462,63 @@ summary:after{margin-left:auto}
 .mediaEditor .row img{width:64px;height:50px;object-fit:contain;border-radius:7px}
 #coverSample .themeScene{height:220%}
 .stage:not([data-season=standard]) .device{isolation:isolate}
+
+/* Shared event and report calendar */
+.dateEntry,.prizeQuery{display:flex;align-items:center;min-height:46px;background:var(--sheet);border-radius:12px;min-width:0}
+.dateEntry{width:min(74%,248px)}
+#admin .pickDate{display:flex;align-items:center;gap:9px;flex:1;padding:6px 0 6px 12px;color:var(--ink);font-size:16px;font-weight:600;border-radius:12px}
+#admin .pickDate.empty{color:var(--low);font-weight:400}
+.pickDate svg,.prizeQuery svg{width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--action)}
+#admin .erase{color:var(--low);font:24px/1 sans-serif;width:44px;padding:0;flex:none;border-radius:10px}
+.dateRange+.row,.dateRange+label{border-top:var(--border)}
+#admin #calendar{position:fixed;inset:auto 0 auto;margin:0 auto;transform:translateY(-50%);animation:none;width:min(430px,96vw);max-width:100%;background:var(--paper);font-size:16px;padding:16px;overflow:auto;overscroll-behavior:contain}
+#calendar::backdrop{background:#031f1966;backdrop-filter:none}
+.calTop,.calNav,.calActions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.calTop{padding:0 5px 10px}
+.calTop h2{margin:0;font-size:19px}
+.calTop strong{color:var(--action)}
+#admin #calendar button,.calNav select{cursor:pointer;min-height:44px;padding:0 3px;border-radius:11px;color:var(--action);font-weight:600}
+.calNav select{min-width:0;flex:1;border:0;color:var(--ink);background:var(--sheet);text-align:center}
+.calNav select:first-of-type{flex:1.35}
+#admin .calNav button{width:44px;background:var(--chip);font:30px/1 sans-serif}
+.weekdays,.calDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.weekdays{font-size:13px;font-weight:600;color:var(--low);line-height:32px}
+.calDays{grid-auto-rows:var(--cell);min-height:calc(6 * var(--cell));align-content:start}
+#admin #calendar .calDays button{min-height:0;color:var(--ink);font-weight:500;font-size:17px}
+#admin #calendar .calDays button:disabled{opacity:.3;cursor:default}
+#admin #calendar .calDays [aria-current=date]{box-shadow:inset 0 0 0 2px var(--action);color:var(--action)}
+.calActions{border-top:var(--border);padding-top:10px;gap:4px}
+#admin #calendar .calActions button{flex:1;white-space:nowrap;font-size:15px}
+#admin #calendar .calActions [data-cal=cancel]{flex:1.55;color:var(--low)}
+#admin #calendar [data-cal=ok],#admin #calendar .calDays [aria-pressed=true],#admin .periodChoices [aria-pressed=true]{color:white;background:#00634d;font-weight:700}
+#admin #calendar.tight{padding:7px 10px}
+.tight .weekdays{line-height:23px}
+.tight .calTop{padding-bottom:4px}
+.tight .calActions{padding-top:4px}
+@media(max-width:360px){
+ #admin #calendar{padding-inline:8px}
+ #admin #calendar .calActions button{font-size:14px}
+ #admin .pickDate{gap:5px;padding-left:7px}
+}
+/* History filters */
+#historyPanel #totals{font-size:14px;color:var(--low);border-bottom:var(--border);padding:0 0 12px}
+.filterHead,#matchCount{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#panel .filterHead h3{font-size:16px;margin:0;color:var(--ink)}
+#admin #resetFilters{color:var(--action);font-size:14px;padding:0 1px}
+.periodChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 12px}
+#admin .periodChoices button{border-radius:11px;background:var(--sheet);color:var(--ink);font-weight:600;font-size:15px;min-height:46px;padding:4px}
+#periodLabel{color:var(--action);font-size:15px;text-align:center;padding:2px 0 12px}
+#filters select{width:63%;max-width:72%;min-height:44px}
+.prizeQuery{margin:5px 0 7px;gap:9px;padding-left:12px;color:var(--low)}
+.prizeQuery:focus-within{outline:2px solid var(--action)}
+.prizeQuery input{flex:1;min-width:0;width:100%;border:0;appearance:none;-webkit-appearance:none;outline:none;color:var(--ink);background:none;padding:0;font-size:16px;height:46px}
+.prizeQuery input::-webkit-search-cancel-button{display:none}
+#matchCount{gap:4px 12px;border-radius:11px;background:var(--chip);color:var(--action);padding:13px 12px;font-size:16px;margin-top:6px}
+#matchCount span{font-size:15px}
+.noResults{font-size:15px;text-align:center;padding:15px 0;color:var(--low)}
+#historyPanel .stat>div{display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap}
+#historyPanel #records .row{overflow-wrap:anywhere}
+@media(min-width:720px){.periodChoices{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head><body>
 <main id="game" class="stage"></main>
@@ -472,7 +529,7 @@ summary:after{margin-left:auto}
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.5.2</div>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.6.0</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
@@ -484,6 +541,7 @@ summary:after{margin-left:auto}
 <section id="panel"></section>
 <div id="stockMessage" role="status"></div>
 <footer id="saveBar"><div id="saveState" aria-live="polite"></div><button id="save">設定を保存</button></footer>
+<dialog id="calendar" aria-labelledby="dateTitle"></dialog>
 </dialog>
 <dialog id="demo"><div class="stage"></div><button id="applySeason" hidden>このテーマを使う</button><button id="endPreview">プレビューを閉じる</button></dialog>
 <script>'use strict'
@@ -1509,6 +1567,105 @@ async function syncIdle(){
 addEventListener('storage',e=>{if(e.key===key+'v2'){syncNeeded=true;syncIdle()}})
 addEventListener('pageshow',e=>{if(e.persisted){syncNeeded=true;syncIdle()}})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncNeeded=true;syncIdle()}})
+</script><script>'use strict'
+// Dates stay in the same local YYYY-MM-DD format as the event and history.
+function dateRangeHTML(scope){
+ const calendarIcon=icon('M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2')
+ return '<div class="dateRange" id="'+scope+'">'+['開始日','終了日'].map((label,i)=>
+  '<div class="row dateRow" data-bound="'+(i?'end':'start')+'"><span>'+label+'</span><div class="dateEntry">'+
+  '<button type="button" class="pickDate" aria-haspopup="dialog">'+calendarIcon+'<span></span></button>'+
+  '<button type="button" class="erase" aria-label="'+label+'をクリア">×</button></div></div>'
+ ).join('')+'</div>'
+}
+function bindDateRange(node,range,changed){
+ for(const row of node.querySelectorAll('.dateRow')){
+  const key=row.dataset.bound,label=row.firstChild.textContent
+  const field=row.querySelector('.pickDate'),clear=row.querySelector('.erase')
+  function show(){
+   const value=range[key],text=value?value.replaceAll('-','/'):'日付を選択'
+   field.querySelector('span').textContent=text
+   field.setAttribute('aria-label',label+'　'+text)
+   field.classList.toggle('empty',!value)
+   clear.hidden=!value
+  }
+  function set(value){
+   if(range[key]===value)return
+   range[key]=value
+   show();changed()
+  }
+  field.onclick=()=>openCalendar(label,range[key],key==='end'?range.start:'',key==='start'?range.end:'',set)
+  clear.onclick=()=>{set('');field.focus({preventScroll:true})}
+  show()
+ }
+}
+// The dialog edits a temporary selection. Only 決定 writes it to the caller.
+const calendar=$('#calendar')
+function fitCalendar(){
+ if(!calendar.open)return
+ const box=panel.getBoundingClientRect()
+ calendar.style.top=(box.top+box.height/2)+'px'
+ calendar.style.maxHeight=Math.max(0,box.height-10)+'px'
+ calendar.style.setProperty('--cell',Math.max(32,Math.min(52,Math.floor((box.height-216)/6)))+'px')
+ calendar.classList.toggle('tight',box.height<478)
+}
+window.addEventListener('resize',fitCalendar)
+if(window.ResizeObserver)new ResizeObserver(fitCalendar).observe($('#panel'))
+function openCalendar(label,value,min,max,commit){
+ if(loading||calendar.open)return
+ const now=today(),allowed=s=>(!min||s>=min)&&(!max||s<=max)
+ let selected=value
+ const initial=value||(!allowed(now)?min||max:now)
+ let [year,month]=initial.split('-').map(Number)
+ const options=(first,last,n,unit)=>loop(last-first+1,i=>'<option value="'+(first+i)+'"'+(first+i===n?' selected':'')+'>'+(first+i)+unit+'</option>')
+ calendar.innerHTML='<div class="calTop"><h2 id="dateTitle">'+label+'</h2><strong aria-live="polite"></strong></div>'+
+  '<div class="calNav"><button aria-label="前の月" data-step="-1">‹</button><select aria-label="年"></select><select aria-label="月">'+options(1,12,month,'月')+'</select><button aria-label="次の月" data-step="1">›</button></div>'+
+  '<div class="weekdays" aria-hidden="true">'+[...'月火水木金土日'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="calDays"></div>'+
+  '<div class="calActions"><button data-cal="today">今日</button><button data-cal="clear">クリア</button><button data-cal="cancel">キャンセル</button><button data-cal="ok">決定</button></div>'
+ const [yy,mm]=calendar.querySelectorAll('select'),grid=calendar.querySelector('.calDays')
+ calendar.querySelector('[data-cal=today]').disabled=!allowed(now)
+ function drawMonth(){
+  const first=Math.max(1,year-100),last=Math.min(9999,year+100)
+  yy.innerHTML=options(first,last,year,'年')
+  mm.value=month
+  calendar.querySelector('[data-step="-1"]').disabled=year===1&&month===1
+  calendar.querySelector('[data-step="1"]').disabled=year===9999&&month===12
+  calendar.querySelector('strong').textContent=selected?selected.replaceAll('-','/'):'日付を選択'
+  const date=new Date(0)
+  date.setUTCFullYear(year,month-1,1)
+  const blanks=(date.getUTCDay()+6)%7
+  date.setUTCMonth(month,0)
+  const prefix=String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0')+'-'
+  grid.innerHTML='<span></span>'.repeat(blanks)+loop(date.getUTCDate(),i=>{
+   const key=prefix+String(i+1).padStart(2,'0')
+   return '<button data-day="'+key+'" aria-label="'+year+'年'+month+'月'+(i+1)+'日" aria-pressed="'+(key===selected)+'"'+
+    (key===now?' aria-current="date"':'')+(allowed(key)?'':' disabled')+'>'+(i+1)+'</button>'
+  })
+ }
+ yy.onchange=mm.onchange=()=>{year=+yy.value;month=+mm.value;drawMonth()}
+ calendar.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b||b.disabled)return
+  const {day,cal,step}=b.dataset
+  if(cal==='cancel')return calendar.close()
+  if(cal==='ok'){
+   if(selected&&!allowed(selected))return
+   calendar.close();commit(selected);return
+  }
+  if(day)selected=day
+  if(cal==='clear')selected=''
+  if(cal==='today'){selected=now;[year,month]=now.split('-').map(Number)}
+  if(step){
+   month+=Number(step)
+   if(month>12){year++;month=1}
+   if(month<1){year--;month=12}
+  }
+  drawMonth()
+  if(day)grid.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ }
+ drawMonth()
+ calendar.showModal()
+ fitCalendar()
+}
 </script><script>function download(data,type,name){
  const link=document.createElement('a')
  link.href=URL.createObjectURL(new Blob([data],{type}));link.download=name
@@ -1585,39 +1742,94 @@ const historyOf=id=>restored[id]||(resets[id]?[]:getRows(id))
 const dateTime=t=>today(t)+' '+new Date(t).toTimeString().slice(0,8)
 const sumBalls=rows=>rows.reduce((s,r)=>s+r.balls,0)
 let filtered=[],offset=0
+const periodNames={all:'全期間',today:'今日',yesterday:'昨日',week:'今週',month:'今月',custom:'期間指定'}
+function periodBounds(mode,now=new Date()){
+ // Use local calendar days rather than fixed 24 h intervals.
+ const day=n=>today(new Date(now.getFullYear(),now.getMonth(),n,12))
+ const d=now.getDate(),monday=d-(now.getDay()+6)%7
+ switch(mode){
+  case 'today':return {start:day(d),end:day(d)}
+  case 'yesterday':return {start:day(d-1),end:day(d-1)}
+  case 'week':return {start:day(monday),end:day(monday+6)}
+  case 'month':return {start:day(1),end:today(new Date(now.getFullYear(),now.getMonth()+1,0,12))}
+  default:return {start:'',end:''}
+ }
+}
+const searchKey=s=>s.normalize('NFKC').trim().toLowerCase()
 function statsPage(){
- return '<div id="totals"></div>'+block('集計対象','<label class="row"><span>開始日</span><input type="date" id="since"></label><label class="row"><span>終了日</span><input type="date" id="until"></label><label class="row"><span>検索</span><input type="search" id="search" placeholder="等級・景品名・日時"></label><label class="row"><span>集計単位</span><select id="interval"><option value="10">日別</option><option value="7">月別</option></select></label>')+'<div id="report">履歴を読み込み中…</div>'
+ return '<div id="totals"></div><div id="filters" hidden>'+
+  '<div class="filterHead"><h3>集計期間</h3><button id="resetFilters">絞り込みを解除</button></div>'+
+  '<div class="periodChoices" role="group" aria-label="集計期間">'+Object.entries(periodNames).map(([id,label])=>
+    '<button data-period="'+id+'" aria-pressed="'+(id==='all')+'">'+label+'</button>').join('')+'</div>'+
+  '<div id="periodLabel"></div>'+dateRangeHTML('reportDates')+
+  '<label class="row"><span>等級</span><select id="gradeFilter"><option value="">すべての等級</option></select></label>'+
+  '<div class="prizeQuery">'+icon('M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M16 16l6 6')+
+  '<input type="search" id="search" autocomplete="off" placeholder="景品名で検索" aria-label="景品名で検索"><button id="clearSearch" class="erase" aria-label="景品名をクリア" hidden>×</button></div>'+
+  '<label class="row"><span>集計単位</span><select id="interval"><option value="10">日別</option><option value="7">月別</option></select></label>'+
+  '<div id="matchCount" role="status"></div></div><div id="report">履歴を読み込み中…</div>'
 }
 async function loadStats(){
  const report=$('#report')
  const rows=await historyOf(ev.id)
  if(!report.isConnected)return
- logRows=rows.slice().reverse()
- const now=today(),day=logRows.filter(r=>today(r.time)===now)
- $('#totals').innerHTML='<div class="metrics">'+[['累計抽選',rows.length,'回'],['本日の抽選',day.length,'回'],['累計配布',sumBalls(rows),'球'],['本日の配布',sumBalls(day),'球']].map(([t,n,u])=>'<div>'+t+'<b>'+n.toLocaleString()+' '+u+'</b></div>').join('')+'</div>'
- panel.querySelectorAll('#since,#until,#search,#interval').forEach(el=>el.addEventListener('input',reportStats))
- reportStats()
+ const list=rows.slice().reverse().map(r=>({...r,date:today(r.time),keyword:searchKey(r.item||'')}))
+ const now=today(),day=list.filter(r=>r.date===now)
+ $('#totals').textContent='本日　抽選 '+day.length.toLocaleString()+' 回　配布 '+sumBalls(day).toLocaleString()+' 球'
+ const grade=$('#gradeFilter'),search=$('#search'),interval=$('#interval'),dates=$('#reportDates')
+ const grades=new Map(ev.c.prizes.filter(p=>!p.miss||p.enabled).map(p=>[p.id,p.name]))
+ for(const r of list)if(!grades.has(r.id))grades.set(r.id,r.name+'（過去）')
+ for(const [id,name] of grades)grade.add(new Option(name,id))
+ const custom={start:'',end:''}
+ let mode='all'
+ function update(){
+  const {start,end}=mode==='custom'?custom:periodBounds(mode)
+  const query=searchKey(search.value),id=grade.value
+  $('#clearSearch').hidden=!search.value
+  const label=$('#periodLabel')
+  label.hidden=mode==='all'||mode==='custom'
+  label.textContent=(start===end?start:start+' 〜 '+end).replaceAll('-','/')
+  filtered=list.filter(r=>(!start||r.date>=start)&&(!end||r.date<=end)&&(!id||r.id===id)&&(!query||r.keyword.includes(query)))
+  reportStats(+interval.value)
+ }
+ function choosePeriod(next){
+  mode=next
+  for(const el of panel.querySelectorAll('[data-period]'))el.setAttribute('aria-pressed',String(el.dataset.period===mode))
+  dates.hidden=mode!=='custom'
+  update()
+ }
+ function bindCustom(){bindDateRange(dates,custom,update)}
+ bindCustom()
+ for(const el of panel.querySelectorAll('[data-period]'))el.onclick=()=>choosePeriod(el.dataset.period)
+ grade.onchange=interval.onchange=search.oninput=update
+ $('#clearSearch').onclick=()=>{search.value='';update();search.focus({preventScroll:true})}
+ $('#resetFilters').onclick=()=>{
+  grade.value=search.value=custom.start=custom.end=''
+  bindCustom();choosePeriod('all')
+ }
+ $('#filters').hidden=false
+ choosePeriod('all')
+ if(!$('#historyPanel').hidden)$('#historyPanel').scrollIntoView({block:'start'})
 }
-function reportStats(){
- const start=$('#since').value,end=$('#until').value,q=$('#search').value.trim().toLowerCase(),len=+$('#interval').value
- filtered=logRows.filter(r=>{
-  const date=today(r.time)
-  return (!start||date>=start)&&(!end||date<=end)&&(!q||[r.name,r.item,dateTime(r.time)].join(' ').toLowerCase().includes(q))
- })
+function reportStats(len){
+ $('#matchCount').innerHTML='<b>検索結果　'+filtered.length.toLocaleString()+' 件</b><span>配布 '+sumBalls(filtered).toLocaleString()+' 球</span>'
+ if(!filtered.length){
+  $('#report').innerHTML='<p class="noResults">該当する抽選履歴がありません</p>'
+  return
+ }
  const map=new Map(),periods=new Map()
- for(const p of distribution(ev).list)map.set(p.id,{p,n:0})
+ for(const p of distribution(ev).list)if(!p.miss||p.enabled||filtered.some(r=>r.id===p.id))map.set(p.id,{p,n:0})
  for(const r of filtered){
   if(!map.has(r.id))map.set(r.id,{p:{...r,color:'#888',left:'—'},n:0})
   map.get(r.id).n++
-  const date=today(r.time).slice(0,len)
+  const date=r.date.slice(0,len)
   if(!periods.has(date))periods.set(date,{n:0,balls:0})
   const v=periods.get(date);v.n++;v.balls+=r.balls
  }
- $('#report').innerHTML=block('対象期間　'+filtered.length+' 回 ・ '+sumBalls(filtered)+' 球',[...map.values()].map(({p,n})=>{
-  const percentage=n*100/(filtered.length||1)
+ $('#report').innerHTML=block('等級別の当選実績',[...map.values()].map(({p,n})=>{
+  const percentage=n*100/filtered.length
   return '<div class="stat"><div>'+E(p.name)+'　'+n+'回（'+percentage.toFixed(2)+'%）<span>残 '+(p.left===Infinity?'∞':p.left)+'</span></div><progress max="100" value="'+percentage+'" style="accent-color:'+p.color+'"></progress></div>'
- }).join(''),'当選率は対象期間の実績です。残数は現在の本数です。')+
- block(len===10?'日別集計':'月別集計','<div class="periods">'+([...periods].map(([date,v])=>'<div class="row"><span>'+date+'</span>'+v.n+' 回　'+v.balls+' 球</div>').join('')||note('該当データなし'))+'</div>')+
+ }).join(''),'当選率は検索結果のうちの割合です。残数は現在の本数です。')+
+ block(len===10?'日別集計':'月別集計','<div class="periods">'+[...periods].map(([date,v])=>'<div class="row"><span>'+date+'</span>'+v.n+' 回　'+v.balls+' 球</div>').join('')+'</div>')+
  block('抽選履歴',action('csv','CSV出力')+'<div id="records"></div>'+action('more','さらに表示'))
  offset=0;moreRows()
 }
@@ -1632,7 +1844,7 @@ function csv(){
 }
 </script><script>'use strict'
 const admin=$('#admin'),panel=$('#panel'),gear=$('#gear'),pinDialog=$('#pin')
-let draft,ev,assets,edit,tab=0,timer,dirty=false,loading=false,lockAt,lockTimer,savedMedia,logRows=[],reviewFrame
+let draft,ev,assets,edit,tab=0,timer,dirty=false,loading=false,lockAt,lockTimer,savedMedia,reviewFrame
 const E=escapeText
 const action=(id,label,cls='')=>'<button type="button" data-action="'+id+'" class="'+cls+'">'+E(label)+'</button>'
 const note=t=>'<p class="note">'+E(t)+'</p>'
@@ -1753,7 +1965,7 @@ function eventPage(){
  return block('イベント',txt('title','イベント名'))+themePicker(c)+coverEditor(c)+
  fold('背景画像',mediaRow('background','背景画像'))+
  fold('イベントの切り替え','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製')+note('新規・複製したイベントは初期個数から始まります。切り替えは保存後に反映します。'))+
- fold('開催期間・案内',field('start','開始日','date')+field('end','終了日','date')+txt('subtitle','サブタイトル',48)+txt('host','主催者・店舗名')+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
+ fold('開催期間・案内',dateRangeHTML('eventDates')+txt('subtitle','サブタイトル',48)+txt('host','主催者・店舗名')+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
 }
 function fullScreenLabel(){
  return document.fullscreenElement||document.webkitFullscreenElement?'全画面表示を終了':'全画面表示にする'
@@ -1783,7 +1995,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.5.2 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.6.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -1835,7 +2047,7 @@ function touchAdmin(){
 let locked=false
 function checkLock(){
  if(admin.open&&Date.now()>=lockAt){
-  $('#demo').close();admin.close();locked=true;stopSound();showPin()
+  calendar.close();$('#demo').close();admin.close();locked=true;stopSound();showPin()
  }
 }
 document.addEventListener('visibilitychange',checkLock)
@@ -1885,7 +2097,7 @@ document.addEventListener('keydown',e=>{
  }
 })
 // Older browsers can treat a closed dialog as a normal full-screen element.
-for(const sheet of [admin,$('#demo')]){
+for(const sheet of [admin,$('#demo'),calendar]){
  if(typeof sheet.showModal==='function')continue
  if(!('open' in sheet))Object.defineProperty(sheet,'open',{get(){return this.hasAttribute('open')}})
  sheet.classList.add('compat')
@@ -1970,6 +2182,7 @@ function showTab(i){
  panel.scrollTop=0
  probability();stockNotice()
  if(i===1){
+  bindDateRange($('#eventDates'),ev.c,()=>{dirty=true;probability()})
   const img=$('#coverSample img')
   if(img){img.onload=()=>fit(panel);fit(panel)}
  }
@@ -2240,8 +2453,8 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.5.2')
-  el.textContent=reg.active&&(await cache.keys()).length>=27?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
+  const cache=await caches.open('garapon:'+reg.scope+':2.6.0')
+  el.textContent=reg.active&&(await cache.keys()).length>=28?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
