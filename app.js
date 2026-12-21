@@ -159,7 +159,7 @@ function specialPrize(c){
 }
 async function celebrate(p,resumed=false){
  const c=config,t=themeFor(c),seasonal=t.id!=='standard',effects=c.winEffects!==false,top=effects&&c.special&&!p.miss&&p.id===specialPrize(c)?.id
- const chime=!resumed&&!p.miss?play(top?'jackpot':'win'):null
+ if(!resumed&&!p.miss)play(top?'jackpot':'win')
  result.hidden=false;result.className=c.layout+(effects&&c.glow?"":" noGlow")+(effects?"":" quiet")
  result.dataset.season=t.id
  result.style.cssText=themePaint(t)+'--result:'+(seasonal?t.base:c.resultBg)+';--glow:'+(c.glow?(top?'#ffbd11':p.color+'bb'):c.resultBg)+';--rank:'+Math.min(19*c.resultSize/100,83/p.name.length)+';--num:'+Math.min(23*c.resultSize/100,63/String(p.balls).length)+';'
@@ -175,15 +175,7 @@ async function celebrate(p,resumed=false){
  prompt.textContent='\u00a0'
  if(resumed)article.style.animation='none'
  fitResult()
- // Only the one-shot reveal and chime end. Confetti loops behind the result.
- const reveal=article.getAnimations?.().find(a=>a.animationName==='pop')
- const intro=reveal?.finished?.catch(()=>{})??(getComputedStyle(article).animationName==='pop'
-  ?new Promise(resolve=>{
-   const fallback=setTimeout(resolve,600)
-   article.addEventListener('animationend',()=>{clearTimeout(fallback);resolve()},{once:true})
-  }):null)
- const burst=result.querySelector('.seasonBurst')?.getAnimations?.()[0]
- if(intro||chime||burst)await Promise.all([intro,chime,burst?.finished?.catch(()=>{})])
+ // The lock starts with the result itself, independently of the chime and effects.
  let deadline=resumed?state.pending.until:null
  if(deadline==null){
   deadline=Date.now()+c.delay*1000
@@ -207,12 +199,11 @@ async function celebrate(p,resumed=false){
  function count(){
   if(done)return
   const left=Math.ceil((deadline-Date.now())/1000)
-  if(left<=0&&c.back==='auto'){finish();return}
-  prompt.textContent=left>0?left+(c.back==='auto'?' 秒後に戻ります':' 秒後にタップできます'):'画面をタップして戻る'
+  prompt.textContent=left>0?left+' 秒後にタップできます':'画面をタップして戻る'
   if(!article.dataset.fitted||left<=0){fitResult();article.dataset.fitted='1'}
   if(left>0)setTimeout(count,Math.max(1,deadline-Date.now()-(left-1)*1000))
  }
- result.onclick=c.back==='tap'?finish:null
+ result.onclick=finish
  count()
 }
 addEventListener('resize',()=>{fit(game);if($('#demo').open)fit($('#demo .stage'));if($('#live'))live()})

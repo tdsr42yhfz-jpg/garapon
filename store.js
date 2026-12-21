@@ -8,7 +8,7 @@ const defaults={
  bg:'#004434',fg:'#fffdf2',btn:'#f4c154',label:'抽選スタート',
  cover:{x:72,y:50,z:100},background:{x:50,y:50,z:100},
  prizes:colors.map((color,i)=>({color,name:i+1+'等',balls:[50,30,20,10,5][i],rate:[2,8,15,25,50][i],limit:0})),
- sound:true,volume:65,duration:3,delay:10,pin:'1234',test:false
+ sound:true,volume:65,duration:3,delay:2,pin:'1234',test:false
 }
 const key='golf-lottery-v1:'+location.pathname.replace(/(?:index|settings|inventory|grades|lottery|start)\.html$/,'')
 const copy=window.structuredClone||(value=>JSON.parse(JSON.stringify(value))), uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')

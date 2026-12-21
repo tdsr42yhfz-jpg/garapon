@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2.5.1">
+<meta name="app-version" content="2.5.2">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>管理者ログイン | ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
@@ -472,7 +472,7 @@ summary:after{margin-left:auto}
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.5.1</div>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.5.2</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
@@ -960,7 +960,7 @@ const defaults={
  bg:'#004434',fg:'#fffdf2',btn:'#f4c154',label:'抽選スタート',
  cover:{x:72,y:50,z:100},background:{x:50,y:50,z:100},
  prizes:colors.map((color,i)=>({color,name:i+1+'等',balls:[50,30,20,10,5][i],rate:[2,8,15,25,50][i],limit:0})),
- sound:true,volume:65,duration:3,delay:10,pin:'1234',test:false
+ sound:true,volume:65,duration:3,delay:2,pin:'1234',test:false
 }
 const key='golf-lottery-v1:'+location.pathname.replace(/(?:index|settings|inventory|grades|lottery|start)\.html$/,'')
 const copy=window.structuredClone||(value=>JSON.parse(JSON.stringify(value))), uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')
@@ -1401,7 +1401,7 @@ function specialPrize(c){
 }
 async function celebrate(p,resumed=false){
  const c=config,t=themeFor(c),seasonal=t.id!=='standard',effects=c.winEffects!==false,top=effects&&c.special&&!p.miss&&p.id===specialPrize(c)?.id
- const chime=!resumed&&!p.miss?play(top?'jackpot':'win'):null
+ if(!resumed&&!p.miss)play(top?'jackpot':'win')
  result.hidden=false;result.className=c.layout+(effects&&c.glow?"":" noGlow")+(effects?"":" quiet")
  result.dataset.season=t.id
  result.style.cssText=themePaint(t)+'--result:'+(seasonal?t.base:c.resultBg)+';--glow:'+(c.glow?(top?'#ffbd11':p.color+'bb'):c.resultBg)+';--rank:'+Math.min(19*c.resultSize/100,83/p.name.length)+';--num:'+Math.min(23*c.resultSize/100,63/String(p.balls).length)+';'
@@ -1417,15 +1417,7 @@ async function celebrate(p,resumed=false){
  prompt.textContent='\u00a0'
  if(resumed)article.style.animation='none'
  fitResult()
- // Only the one-shot reveal and chime end. Confetti loops behind the result.
- const reveal=article.getAnimations?.().find(a=>a.animationName==='pop')
- const intro=reveal?.finished?.catch(()=>{})??(getComputedStyle(article).animationName==='pop'
-  ?new Promise(resolve=>{
-   const fallback=setTimeout(resolve,600)
-   article.addEventListener('animationend',()=>{clearTimeout(fallback);resolve()},{once:true})
-  }):null)
- const burst=result.querySelector('.seasonBurst')?.getAnimations?.()[0]
- if(intro||chime||burst)await Promise.all([intro,chime,burst?.finished?.catch(()=>{})])
+ // The lock starts with the result itself, independently of the chime and effects.
  let deadline=resumed?state.pending.until:null
  if(deadline==null){
   deadline=Date.now()+c.delay*1000
@@ -1449,12 +1441,11 @@ async function celebrate(p,resumed=false){
  function count(){
   if(done)return
   const left=Math.ceil((deadline-Date.now())/1000)
-  if(left<=0&&c.back==='auto'){finish();return}
-  prompt.textContent=left>0?left+(c.back==='auto'?' 秒後に戻ります':' 秒後にタップできます'):'画面をタップして戻る'
+  prompt.textContent=left>0?left+' 秒後にタップできます':'画面をタップして戻る'
   if(!article.dataset.fitted||left<=0){fitResult();article.dataset.fitted='1'}
   if(left>0)setTimeout(count,Math.max(1,deadline-Date.now()-(left-1)*1000))
  }
- result.onclick=c.back==='tap'?finish:null
+ result.onclick=finish
  count()
 }
 addEventListener('resize',()=>{fit(game);if($('#demo').open)fit($('#demo .stage'));if($('#live'))live()})
@@ -1782,10 +1773,9 @@ async function toggleFullScreen(){
 }
 function basicPage(){
  return block('音と画面',toggle('sound','効果音')+toggle('winEffects','当選演出')+action('full',fullScreenLabel(),'fullScreenAction'))+
- block('抽選結果の表示時間',
- '<label class="row timerRow"><span>表示時間</span><input type="number" data-field="delay" aria-label="抽選結果の表示時間" min="1" max="60" step="1" inputmode="numeric" value="'+ev.c.delay+'">秒</label>'+
- '<label class="row"><span>自動で初期画面に戻る</span><input type="checkbox" role="switch" data-field="back" '+(ev.c.back==='auto'?'checked':'')+'></label>',
- '当選演出が終わってから数えます（1〜60秒）。自動で戻らない場合は、設定時間が過ぎたら画面をタップしてください。')+
+ block('初期画面に戻るまでの待機時間',
+ '<label class="row timerRow"><span>待機時間</span><input type="number" data-field="delay" aria-label="初期画面に戻るまでの待機時間" min="1" max="60" step="1" inputmode="numeric" value="'+ev.c.delay+'">秒</label>',
+ '結果が表示されてから、画面をタップして戻れるまでの時間です（1〜60秒、標準2秒）。自動では戻りません。')+
  block('抽選履歴','<div id="quickStats"></div>'+action('viewHistory','抽選履歴を確認','historyLink')+
  '<div id="historyPanel" hidden></div>'+action('resetHistory','抽選履歴・累計当選個数をリセット','red')+
  (resets[ev.id]?note('保存すると履歴と累計が消えます。キャンセルで取り消せます。'):''),'在庫と初期個数は変わりません。')+
@@ -1793,7 +1783,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.5.1 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.5.2 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -1808,7 +1798,7 @@ function checkConfig(c){
  if(!str(c.title,32)||!c.title.trim()||!str(c.subtitle,48)||!str(c.label,12)||!c.label.trim()||!str(c.host,32)||!str(c.message,32)||!str(c.notice,600))return 'イベント名・抽選ボタンなどの文字を確認してください。'
  if([c.start,c.end].some(s=>s&&!/^\d{4}-\d\d-\d\d$/.test(s))||c.start&&c.end&&c.start>c.end)return '開催期間を確認してください。'
  if(![c.theme,c.titleColor,c.bg,c.btn,c.fg,c.metal,c.resultBg].every(color)||![c.cover,c.background].every(a=>a&&int(a.z,100,500)&&int(a.x,0,100)&&int(a.y,0,100)))return '画像・色の設定を確認してください。'
- if(!validDelay(c.delay))return '抽選結果の表示時間は1〜60秒の整数にしてください。'
+ if(!validDelay(c.delay))return '初期画面に戻るまでの待機時間は1〜60秒の整数にしてください。'
  for(const [k,a,b] of [['volume',0,100],['size',40,180],['radius',0,60],['height',15,80],['scale',65,115],['dx',-10,10],['dy',-12,12],['speed',50,200],['max',0,9999999],['drop',50,200],['resultSize',65,145]])if(!int(c[k],a,b))return '数値の範囲を確認してください。'
  if(!owns(models,c.model)||!['800','600','400'].includes(c.weight)||!['pill','round','square'].includes(c.shape)||!['cw','ccw'].includes(c.direction)||!['full','card'].includes(c.layout)||!['tap','auto'].includes(c.back)||!['chance','fixed'].includes(c.method))return '選択項目を確認してください。'
  if(!c.tap&&!(c.handle&&c.drag))return '抽選ボタン、またはハンドルの表示と操作を有効にしてください。'
@@ -1962,7 +1952,7 @@ function probability(){
  saveState.innerHTML=bad?'<b>'+total+'</b><small>'+warning+'</small>':(tab===0?'<b>'+total+'</b>':'')+'<small>'+(dirty?'未保存の変更があります':'設定は保存済みです')+'</small>'
  if(!validDelay(c.delay)){
   saveState.classList.add('red')
-  saveState.innerHTML='<b>抽選結果の表示時間</b><small>1〜60秒の整数で入力してください。</small>'
+  saveState.innerHTML='<b>初期画面に戻るまでの待機時間</b><small>1〜60秒の整数で入力してください。</small>'
  }
  $('#save').disabled=loading||bad||!validDelay(c.delay)
  $('#cancel').textContent=dirty?'キャンセル':'閉じる'
@@ -2030,7 +2020,7 @@ panel.oninput=e=>{
  const el=e.target,k=el.dataset.field
  if(!k)return
  const [obj,prop]=source(k)
- obj[prop]=k==='back'?(el.checked?'auto':'tap'):el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?el.valueAsNumber:el.value
+ obj[prop]=el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?el.valueAsNumber:el.value
  dirty=true
  if(tab===0){
   if(prop==='limited'||prop==='enabled')refreshStock()
@@ -2250,7 +2240,7 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.5.1')
+  const cache=await caches.open('garapon:'+reg.scope+':2.5.2')
   el.textContent=reg.active&&(await cache.keys()).length>=27?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }

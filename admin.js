@@ -141,10 +141,9 @@ async function toggleFullScreen(){
 }
 function basicPage(){
  return block('音と画面',toggle('sound','効果音')+toggle('winEffects','当選演出')+action('full',fullScreenLabel(),'fullScreenAction'))+
- block('抽選結果の表示時間',
- '<label class="row timerRow"><span>表示時間</span><input type="number" data-field="delay" aria-label="抽選結果の表示時間" min="1" max="60" step="1" inputmode="numeric" value="'+ev.c.delay+'">秒</label>'+
- '<label class="row"><span>自動で初期画面に戻る</span><input type="checkbox" role="switch" data-field="back" '+(ev.c.back==='auto'?'checked':'')+'></label>',
- '当選演出が終わってから数えます（1〜60秒）。自動で戻らない場合は、設定時間が過ぎたら画面をタップしてください。')+
+ block('初期画面に戻るまでの待機時間',
+ '<label class="row timerRow"><span>待機時間</span><input type="number" data-field="delay" aria-label="初期画面に戻るまでの待機時間" min="1" max="60" step="1" inputmode="numeric" value="'+ev.c.delay+'">秒</label>',
+ '結果が表示されてから、画面をタップして戻れるまでの時間です（1〜60秒、標準2秒）。自動では戻りません。')+
  block('抽選履歴','<div id="quickStats"></div>'+action('viewHistory','抽選履歴を確認','historyLink')+
  '<div id="historyPanel" hidden></div>'+action('resetHistory','抽選履歴・累計当選個数をリセット','red')+
  (resets[ev.id]?note('保存すると履歴と累計が消えます。キャンセルで取り消せます。'):''),'在庫と初期個数は変わりません。')+
@@ -152,7 +151,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.5.1 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.5.2 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -167,7 +166,7 @@ function checkConfig(c){
  if(!str(c.title,32)||!c.title.trim()||!str(c.subtitle,48)||!str(c.label,12)||!c.label.trim()||!str(c.host,32)||!str(c.message,32)||!str(c.notice,600))return 'イベント名・抽選ボタンなどの文字を確認してください。'
  if([c.start,c.end].some(s=>s&&!/^\d{4}-\d\d-\d\d$/.test(s))||c.start&&c.end&&c.start>c.end)return '開催期間を確認してください。'
  if(![c.theme,c.titleColor,c.bg,c.btn,c.fg,c.metal,c.resultBg].every(color)||![c.cover,c.background].every(a=>a&&int(a.z,100,500)&&int(a.x,0,100)&&int(a.y,0,100)))return '画像・色の設定を確認してください。'
- if(!validDelay(c.delay))return '抽選結果の表示時間は1〜60秒の整数にしてください。'
+ if(!validDelay(c.delay))return '初期画面に戻るまでの待機時間は1〜60秒の整数にしてください。'
  for(const [k,a,b] of [['volume',0,100],['size',40,180],['radius',0,60],['height',15,80],['scale',65,115],['dx',-10,10],['dy',-12,12],['speed',50,200],['max',0,9999999],['drop',50,200],['resultSize',65,145]])if(!int(c[k],a,b))return '数値の範囲を確認してください。'
  if(!owns(models,c.model)||!['800','600','400'].includes(c.weight)||!['pill','round','square'].includes(c.shape)||!['cw','ccw'].includes(c.direction)||!['full','card'].includes(c.layout)||!['tap','auto'].includes(c.back)||!['chance','fixed'].includes(c.method))return '選択項目を確認してください。'
  if(!c.tap&&!(c.handle&&c.drag))return '抽選ボタン、またはハンドルの表示と操作を有効にしてください。'
@@ -321,7 +320,7 @@ function probability(){
  saveState.innerHTML=bad?'<b>'+total+'</b><small>'+warning+'</small>':(tab===0?'<b>'+total+'</b>':'')+'<small>'+(dirty?'未保存の変更があります':'設定は保存済みです')+'</small>'
  if(!validDelay(c.delay)){
   saveState.classList.add('red')
-  saveState.innerHTML='<b>抽選結果の表示時間</b><small>1〜60秒の整数で入力してください。</small>'
+  saveState.innerHTML='<b>初期画面に戻るまでの待機時間</b><small>1〜60秒の整数で入力してください。</small>'
  }
  $('#save').disabled=loading||bad||!validDelay(c.delay)
  $('#cancel').textContent=dirty?'キャンセル':'閉じる'
@@ -389,7 +388,7 @@ panel.oninput=e=>{
  const el=e.target,k=el.dataset.field
  if(!k)return
  const [obj,prop]=source(k)
- obj[prop]=k==='back'?(el.checked?'auto':'tap'):el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?el.valueAsNumber:el.value
+ obj[prop]=el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?el.valueAsNumber:el.value
  dirty=true
  if(tab===0){
   if(prop==='limited'||prop==='enabled')refreshStock()
@@ -609,7 +608,7 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.5.1')
+  const cache=await caches.open('garapon:'+reg.scope+':2.5.2')
   el.textContent=reg.active&&(await cache.keys()).length>=27?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
