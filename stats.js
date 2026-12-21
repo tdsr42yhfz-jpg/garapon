@@ -13,7 +13,7 @@ async function backup(kind){
  for(const e of draft.events){
   const id=e.id
   if(settings)doc.events.push({id,c:e.c,images:assets[id]||await readStore('media',id)||{}})
-  else doc.events.push({id,title:e.c.title,counts:e.counts,total:e.total,inventory:e.inventory,rows:await historyOf(id)})
+  else doc.events.push({id,title:e.c.title,counts:e.counts,winBaseline:e.winBaseline,total:e.total,inventory:e.inventory,rows:await historyOf(id)})
  }
  download(JSON.stringify(doc),'application/json','ガラポン'+(settings?'設定':'履歴')+today()+'.json')
 }
@@ -50,6 +50,11 @@ async function restore(data){
     sum+=v
    }
    if(sum!==item.total||!item.rows.every(r=>safeId(r.id)&&Number.isSafeInteger(r.time)&&r.time>=0&&r.time<8640000000000000&&typeof r.name==='string'&&typeof r.item==='string'&&Number.isInteger(r.balls)&&r.balls>=0&&r.balls<=9999))invalid()
+   const base=item.winBaseline
+   if(base!==undefined){
+    if(!base||Array.isArray(base)||typeof base!=='object'||Object.entries(base).some(([k,v])=>!safeId(k)||!Number.isSafeInteger(v)||v<0||v>(item.counts[k]||0)))invalid()
+    e.winBaseline=base
+   }else delete e.winBaseline
    e.counts=item.counts;e.total=sum;records[id]=item.rows
    if(item.inventory!==undefined){
     if(!item.inventory||typeof item.inventory!=='object'||Array.isArray(item.inventory)||Object.entries(item.inventory).some(([k,v])=>!safeId(k)||!Number.isSafeInteger(v)||v<0))invalid()

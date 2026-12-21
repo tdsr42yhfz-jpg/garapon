@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2.6.0">
+<meta name="app-version" content="2.7.0">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>管理者ログイン | ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
@@ -259,49 +259,19 @@ dialog.compat[open]{position:fixed;inset:0;margin:auto;z-index:12;box-shadow:0 0
 #admin nav b{display:none}
 #admin nav svg{flex:none;width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #panel{padding:24px var(--spacing) 48px;overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px}
-#admin .sectionHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:13px}
-#admin #panel .sectionHead h3,#panel>h3{font-size:1.18em;font-weight:700;margin:0;color:var(--ink)}
-#admin .sectionHead span{font-size:13px;color:var(--action);display:flex;align-items:center;gap:5px}
-.sectionHead span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#22ad7d}
+#panel>h3{font-size:1.18em;font-weight:700;margin:0;color:var(--ink)}
 #admin #panel>h3{margin:22px 0 12px}
 #admin #panel>h3:first-child{margin-top:0}
-.stockList{display:grid;gap:10px}
-.stock,.fold,.prizeEdit,.group{background:var(--paper);border:var(--border);border-radius:16px}
-.stock{display:grid;grid-template-columns:1fr minmax(118px,auto) minmax(286px,41%);grid-template-areas:"name left quick" "info left reset";align-items:center;column-gap:12px;row-gap:3px;padding:14px 17px 8px}
-.stockInfo{grid-area:name;min-width:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
-.stockInfo>div{display:flex;align-items:center;gap:9px}
-.stockInfo b{font-size:1.25em}
-.stockInfo>span{font-weight:550}
-.swatch{flex:none;display:inline-block;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002,inset 0 -3px 5px #0003,0 1px 3px #0001;background-image:radial-gradient(circle at 32% 23%,white,transparent 45%)!important}
-.inventoryMeta{grid-area:info;font-size:.93em;color:var(--low);padding:4px 0;overflow-wrap:anywhere}
-.balance{grid-area:left;text-align:center;color:var(--action);font-size:15px;overflow-wrap:anywhere;line-height:1.25}
-.balance strong{font-size:34px;letter-spacing:-.03em}
-.balance small{display:inline-block;border-radius:8px;padding:4px 9px;font-size:14px;font-weight:bold;margin-top:3px;background:var(--chip)}
-.low .balance{color:var(--orange,#b34c00)}
-.low .balance small{background:#fff0de;color:#ae4700}
-.out .balance{color:var(--alert)}
-.out .balance small{background:#ffebe9;color:#bf2925}
-.infinite .balance{color:var(--low);font-size:18px}
-:root[data-mode=dark] .low{--orange:#ffb06a}
-@media(prefers-color-scheme:dark){:root[data-mode=system] .low{--orange:#ffb06a}}
-.quick{grid-area:quick;display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:6px}
-#admin .quick button,#admin .toPrize,#admin .newPrize{border-radius:10px;background:var(--chip);color:var(--action);font-weight:700;font-size:18px;min-height:46px;padding:4px}
+.fold,.group{background:var(--paper);border:var(--border);border-radius:16px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:6px}
+#admin .quick button,#admin .newPrize{border-radius:10px;background:var(--chip);color:var(--action);font-weight:700;font-size:18px;min-height:46px;padding:4px}
 #admin .quick button:last-child{font-size:15px;color:var(--ink);background:var(--sheet)}
-#admin .resetOne{grid-area:reset;color:var(--low);font-size:14px;padding:3px 0;justify-self:end}
+#admin .resetOne{color:var(--low);font-size:14px;padding:3px 0;justify-self:end}
 #admin .resetOne:before{content:"↺ ";font-size:17px}
-#admin .toPrize{grid-column:3;grid-row:1/3;align-self:center;justify-self:end;background:none;font-size:15px}
-.toPrize:after{content:" ›";font-size:18px}
-#admin .resetAll,#admin .newPrize{width:100%;font-weight:600;border:var(--border);background:var(--paper);border-radius:13px;margin-top:12px;min-height:50px;font-size:16px;color:var(--action)}
-.customSupply{display:flex;grid-area:3/1/4/-1;border-top:var(--border);padding:10px 0 4px;gap:9px;justify-content:flex-end}
+#admin .newPrize{width:100%;font-weight:600;border:var(--border);background:var(--paper);border-radius:13px;margin-top:12px;min-height:50px;font-size:16px;color:var(--action)}
+.customSupply{display:flex;border-top:var(--border);padding:10px 0 4px;gap:9px;justify-content:flex-end}
 .customSupply input{background:var(--sheet);border:var(--border);border-radius:10px;min-width:0;width:130px;padding:8px 12px;font-size:18px}
 #admin .customSupply button{padding:10px 18px;border-radius:10px}
-.editorHead{margin-top:26px}
-#prob{background:none;padding:0 0 12px;font-size:16px;font-weight:600;color:var(--action)}
-#admin #prob.red{color:var(--alert)}
-.prizeEdit>summary{min-height:64px}
-.prizeEdit summary>div{flex:1;display:flex;align-items:baseline;gap:12px;overflow-wrap:anywhere}
-.prizeEdit summary>span{font-size:17px;color:var(--action);font-weight:600}
-.prizeEdit summary small{color:var(--low);font-size:15px}
 details[open]>summary:after{transform:rotate(90deg)}
 summary:after{margin-left:auto}
 .fold{padding:0 15px;margin-top:12px}
@@ -309,8 +279,6 @@ summary:after{margin-left:auto}
 .foldBody>button,.foldBody>.upload{display:block;width:100%;text-align:left}
 .foldBody>.upload{line-height:32px}
 .prizeEdit .fields{padding-bottom:10px;border-top:var(--border)}
-.prizeCount{color:var(--low);font-size:.95em;padding:10px 0 0}
-#admin .initialField{border-top:var(--border)}
 #admin .row input[type=number]{width:128px}
 #admin .timerRow input[type=number]{width:90px;text-align:center;font-weight:600}
 #admin .timerRow input:invalid{outline:2px solid var(--alert)}
@@ -341,55 +309,27 @@ summary:after{margin-left:auto}
  #admin nav svg{width:17px}
  #admin header{min-height:50px}
  #panel{padding:17px var(--spacing) 34px}
- #admin #panel .sectionHead h3{font-size:18px}
- #admin .sectionHead span{font-size:12px}
- .stock{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name left" "info left" "quick quick" "reset reset";padding:12px 13px 4px;gap:4px}
- .stockInfo{gap:4px 10px}
- .stockInfo b{font-size:19px}
- .stockInfo>span{font-size:15px}
- .inventoryMeta{font-size:14px}
- .balance{min-width:80px;max-width:120px;font-size:14px}
- .balance strong{font-size:30px}
- .balance small{font-size:13px}
  .quick{margin-top:6px}
- #admin .toPrize{grid-area:quick;min-height:40px;font-size:14px}
- .customSupply{grid-area:5/1/6/-1}
  #admin .resetOne{min-height:40px}
- #admin .infinite{grid-template-areas:"name left" "info link";padding-bottom:9px}
- #admin .infinite .toPrize{grid-area:link;padding:0}
- .infinite .balance{font-size:16px;text-align:right}
- .prizeEdit summary>div{flex-direction:column;gap:0}
  .prizeEdit .fields .fold{padding:0 8px}
- .swatch{width:19px;height:19px}
  #admin #save{font-size:17px;min-width:39%;min-height:49px}
  #saveState{font-size:14px}
  #saveBar{padding-block:10px}
  #admin #stockMessage:not(:empty){font-size:14px}
 }
-@media(max-width:390px){#admin nav svg{display:none}#admin .row{font-size:15px}.quick{gap:4px}#admin .quick button{font-size:16px}#admin .quick button:last-child{font-size:14px}.inventoryMeta{font-size:13px}}
+@media(max-width:390px){#admin nav svg{display:none}#admin .row{font-size:15px}.quick{gap:4px}#admin .quick button{font-size:16px}#admin .quick button:last-child{font-size:14px}}
 
 #pin .accessVersion{font-size:14px;font-weight:600;color:var(--action);margin:-6px 0 12px}
 
 /* 等級の並び替え */
-.gradeInfo{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-bottom:12px}
-.gradeInfo #prob{padding-bottom:0}
-#sortHint{font-size:13px;color:var(--low)}
 #gradeList{display:flow-root}
-.prizeEdit>summary:after{order:1}
-.prizeEdit>summary>div{min-width:0}
-#admin .sortGrip{order:2;display:grid;place-items:center;flex:none;align-self:stretch;width:48px;margin-right:-10px;margin-left:-6px;cursor:grab;color:var(--low);border-radius:10px;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#admin .sortGrip{order:2;display:grid;place-items:center;flex:none;align-self:stretch;cursor:grab;color:var(--low);border-radius:10px;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .sortGrip svg{pointer-events:none;width:24px;height:24px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #panel.sorting{overflow-anchor:none;user-select:none;-webkit-user-select:none;cursor:grabbing}
 .sorting .prizeEdit>.fields{display:none}
 .sorting .prizeEdit:not(.lifted){transition:transform .19s cubic-bezier(.2,.75,.25,1)}
 .sorting .prizeEdit.lifted{position:relative;z-index:3;box-shadow:0 9px 22px #00271f29,0 2px 6px #00271f14;border-color:var(--action);transition:box-shadow .15s,border-color .15s}
 #admin .lifted .sortGrip{cursor:grabbing;opacity:1;color:var(--action)}
-@media(max-width:370px){
- .prizeEdit>summary{gap:6px}
- .prizeEdit>summary>span{font-size:15px}
- #sortHint{font-size:12px}
- .gradeInfo #prob{font-size:14px}
-}
 @media(prefers-reduced-motion:reduce){
  #panel.sorting .prizeEdit{transition:none}
 }
@@ -519,6 +459,119 @@ summary:after{margin-left:auto}
 #historyPanel .stat>div{display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap}
 #historyPanel #records .row{overflow-wrap:anywhere}
 @media(min-width:720px){.periodChoices{grid-template-columns:repeat(6,1fr)}}
+
+/* Inventory shares the same six tracks for its fixed labels and scrolling rows. */
+#admin:not(.inventoryMode) :is(#resetWins,#restock,#stockColumns),#admin.inventoryMode #preview{display:none}
+#admin.inventoryMode{
+ --stockInk:#173d34;--stockGreen:#075e49;--stockLine:#d6e1dd;--stockEdge:clamp(7px,1.9vw,20px);
+ --columns:minmax(0,1fr) 14% 14.5% 17% 12.5% 12%;
+ --stockHeight:clamp(60px,8.2dvh,86px);
+ width:min(1040px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+ height:94vh;height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ max-height:1180px;padding:0;background:white;color:var(--stockInk);border-radius:20px;
+ overflow:hidden;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);color-scheme:light;
+ --ink:var(--stockInk);--paper:white;--sheet:#f3f7f5;--line:var(--stockLine);--low:#52685f;--alert:#b22d25;--action:var(--stockGreen);--chip:#e1f4eb;--blue:#06664d
+}
+#admin.inventoryMode::backdrop{background:#001f18d9;backdrop-filter:blur(10px)}
+#admin.inventoryMode header{grid-template-columns:1fr 28.5% 20% 16%;background:#064637;color:white;padding:12px 9px;gap:4px;min-height:0}
+#admin.inventoryMode header h2{white-space:nowrap;font-weight:700;font-size:clamp(14px,3.94vw,23px)}
+#admin.inventoryMode header button{border-radius:11px;background:white;font-size:clamp(13px,3.65vw,18px);font-weight:700;min-height:44px;color:var(--stockInk);line-height:1.18;text-align:center;white-space:nowrap}
+#admin.inventoryMode #resetWins{color:#8f2926}
+#admin.inventoryMode #restock{background:#ffe4aa}
+#admin.inventoryMode #cancel{order:1}
+#admin.inventoryMode nav{grid-template-columns:repeat(3,1fr);gap:0;padding:0;border:0;flex:none}
+#admin.inventoryMode nav button{color:var(--stockInk);background:white;border-radius:0;border-bottom:3px solid #eef3f1;padding:2px 0 0;min-height:51px;font-size:clamp(12px,3.7vw,18px);font-weight:700;white-space:nowrap}
+#admin.inventoryMode nav button[aria-pressed=true]{background:#f4f9f7;color:var(--stockGreen);border-color:#0b8063}
+#admin.inventoryMode nav b,#admin.inventoryMode nav svg{display:none}
+#admin.inventoryMode nav span{display:inline}
+#admin.inventoryMode #panel{padding:0 var(--stockEdge) 12px;scroll-padding-block:0;overflow-x:hidden}
+#stockColumns,.stockLine{display:grid;grid-template-columns:var(--columns);text-align:center;align-items:center}
+#stockColumns{margin:0 var(--stockEdge);flex:none;min-height:39px;background:#f3f7f5;border-bottom:1px solid #cddad6;font-size:clamp(12px,3.4vw,17px);color:#435d54;font-weight:bold}
+#stockColumns span:first-child{text-align:left;padding-left:6px}
+#gradeList .prizeEdit{padding:0;margin:0;border:none;border-bottom:1px solid var(--stockLine);border-radius:0;background:white}
+.stockLine{min-height:68px;min-height:var(--stockHeight);line-height:1.25}
+.gradeName{min-width:0;text-align:left;padding:5px 3px 5px 0}
+.gradeName b{display:flex;align-items:center;gap:5px;font-size:clamp(14px,4.1vw,21px)}
+.gradeName i{width:4px;height:1.2em;flex:none;box-shadow:inset 0 0 0 1px #163b301b}
+.gradeName small,.gradeName b span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gradeName small{color:#39514a;font-size:clamp(12px,3.4vw,16px);margin-top:1px}
+.gradeName small:empty{display:none}
+.initialCell,.leftCell,#admin .editGrade{height:clamp(44px,5.3dvh,57px);border-radius:9px}
+.initialCell,#admin .editGrade{background:white;border:1px solid #c6d6d1;min-width:0;padding:0;text-align:center;color:var(--stockInk)}
+.initialCell{width:100%;font-size:clamp(16px,5vw,24px);font-weight:700;appearance:textfield;-moz-appearance:textfield}
+.initialCell::-webkit-inner-spin-button,.initialCell::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.initialCell:focus{outline:2px solid var(--stockGreen);outline-offset:-2px}
+.initialCell:invalid{border-color:var(--alert)}
+.wins{font-size:clamp(17px,5vw,24px);font-weight:700;overflow-wrap:anywhere}
+.leftCell{display:grid;place-items:center;font-size:clamp(23px,7vw,33px);background:#e2f5e9;color:#086348;overflow-wrap:anywhere;line-height:1.05}
+.leftCell[data-level=low]{background:#fff0d6;color:#aa4800}
+.leftCell[data-level=empty]{background:#ffe8e6;color:#b52324}
+.leftCell[data-level=unlimited]{background:#edf5f2;color:#3b6257}
+.stockLine .longNumber{font-size:clamp(13px,3.55vw,19px)}
+.stockLine .wideNumber{font-size:clamp(11px,3vw,16px)}
+.stockLine input:focus{font-size:max(16px,1em)}
+#admin .editGrade{margin-left:3px;font-size:clamp(13px,3.55vw,17px);font-weight:bold;color:var(--stockGreen)}
+#admin .editGrade[aria-expanded=true]{background:#e1f4eb;border-color:#33816d}
+#admin .stockLine .sortGrip{width:100%;margin:0;padding:0;color:#375e54}
+.stockLine .sortGrip svg{width:19px;height:19px;stroke-width:3.6;stroke-linecap:butt}
+#gradeList .fields{padding:0 7px 8px}
+.individual{border-top:var(--border);padding-top:10px}
+#admin .individual .resetOne{color:var(--action)}
+#admin.inventoryMode .newPrize{background:white;border:1px solid #afc9bf;color:var(--stockInk);margin-top:9px;border-radius:10px;min-height:44px}
+.gradeExtras{display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;padding:0 3px}
+.gradeExtras .fold{padding:0;margin:0;border:0}
+#admin .gradeExtras summary,#admin .gradeExtras button{font-size:14px;color:var(--low);font-weight:500}
+.gradeExtras .fold[open]{flex:1}
+.gradeExtras .fold[open]+button{display:none}
+#admin.inventoryMode #saveBar{padding:10px 12px;background:#eff6f3;border:0}
+.inventoryMode #saveState{color:var(--stockInk);font-size:clamp(13px,3.73vw,18px)}
+#admin.inventoryMode #save{font-size:clamp(17px,4.75vw,21px);min-width:41%;min-height:54px;border-radius:12px}
+@media(min-width:600px){
+ #admin.inventoryMode{--columns:minmax(0,1fr) 15% 15% 17% 13% 9%;height:92dvh}
+ #admin.inventoryMode header{grid-template-columns:1fr 23% 18% 14%;padding:14px 18px;gap:9px}
+ #admin.inventoryMode header button{min-height:54px}
+ #admin.inventoryMode nav button{min-height:60px}
+ #admin.inventoryMode #saveBar{padding:14px 20px}
+ #admin.inventoryMode #save{min-height:60px}
+ #stockColumns{min-height:48px}
+ #admin .editGrade{margin-left:10px}
+ .stockLine .sortGrip svg{width:25px;height:25px}
+ #admin.inventoryMode .newPrize{min-height:56px;font-size:19px}
+}
+@media(max-width:360px){
+ #admin.inventoryMode{width:calc(100vw - 6px);--stockEdge:4px;border-radius:14px}
+ #admin.inventoryMode header{padding:7px 5px;gap:3px}
+ #admin.inventoryMode header h2{font-size:13px}
+ #admin.inventoryMode header button{font-size:12px}
+ #admin.inventoryMode #saveBar{padding:7px}
+ #admin .editGrade{margin-left:1px}
+}
+@media(max-height:720px){
+ #admin.inventoryMode{--stockHeight:clamp(50px,8.5dvh,60px);height:calc(100dvh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:13px}
+ #admin.inventoryMode header{padding-block:6px}
+ #admin.inventoryMode header button,#admin.inventoryMode nav button,#admin.inventoryMode #save{min-height:44px}
+ #stockColumns{min-height:32px}
+ #admin.inventoryMode #saveBar{padding-block:6px}
+}
+@media(max-height:480px){
+ #admin.inventoryMode header{padding-block:2px}
+ #admin.inventoryMode header button{font-size:14px}
+ #admin.inventoryMode header h2{font-size:18px}
+ #admin.inventoryMode nav button{font-size:15px;min-height:38px}
+ #stockColumns{min-height:27px}
+ #admin.inventoryMode #saveBar{padding-block:3px}
+ #admin.inventoryMode #stockMessage:not(:empty){padding-block:0;min-height:34px}
+ #admin #stockMessage button{min-height:34px}
+}
+@media(min-width:700px) and (max-height:480px){
+ #admin.inventoryMode{--stockHeight:43px}
+ .stockLine .gradeName{display:flex;align-items:center;gap:7px;padding-block:0}
+ .stockLine .gradeName b{font-size:16px;flex:none;max-width:100%}
+ .stockLine .gradeName small{font-size:13px}
+ #admin.inventoryMode .stockLine button,.stockLine .initialCell,.stockLine .leftCell{min-height:40px;height:40px;align-self:center}
+ .stockLine .leftCell:not(.longNumber){font-size:25px}
+ #admin.inventoryMode #stockColumns{min-height:26px}
+}
 </style>
 </head><body>
 <main id="game" class="stage"></main>
@@ -529,15 +582,17 @@ summary:after{margin-left:auto}
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.6.0</div>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.7.0</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
 <footer><button type="button" id="pinCancel">キャンセル</button><button class="primary" type="submit" disabled>ログイン</button></footer>
 </form></div>
 <dialog id="admin">
-<header><button id="cancel">閉じる</button><h2>設定</h2><button id="preview">プレビュー</button></header>
+<header><button id="cancel">閉じる</button><h2>設定</h2>
+<button id="resetWins" data-action="resetWins">当選済み<br>一括リセット</button><button id="restock" data-action="resetAllStock">一括補充</button><button id="preview">プレビュー</button></header>
 <nav aria-label="設定カテゴリー"></nav>
+<div id="stockColumns"><span>等級・景品</span><span>初期</span><span>当選済</span><span>残り</span></div>
 <section id="panel"></section>
 <div id="stockMessage" role="status"></div>
 <footer id="saveBar"><div id="saveState" aria-live="polite"></div><button id="save">設定を保存</button></footer>
@@ -1139,7 +1194,7 @@ function prepareInventory(event,legacy=false){
    event.inventory[p.id]=Math.max(0,p.initial-(legacy?event.counts[p.id]||0:0))
   }
  }
- if(event.undo&&!event.c.prizes.some(p=>p.limited&&p.enabled&&p.id===event.undo.id))delete event.undo
+ if(event.undo&&!event.c.prizes.some(p=>p.limited&&p.id===event.undo.id))delete event.undo
 }
 function remaining(event,p){
  return p.limited?(event.inventory?.[p.id]??p.initial):Infinity
@@ -1155,6 +1210,10 @@ function distribution(ev){
  for(const p of list)p.chance=total?p.weight/total:0
  return {list,total,mean:list.reduce((a,p)=>a+p.chance*p.balls,0)}
 }
+// Keep lifetime wins intact for backups, draw caps and historical reports.
+function displayWins(event,id){
+ return (event.counts[id]||0)-(event.winBaseline?.[id]||0)
+}
 // Only the committed record participates in stock actions. Never serialize the form here.
 async function changeStock(eventId,op,id,amount,rev){
  let message=''
@@ -1163,9 +1222,12 @@ async function changeStock(eventId,op,id,amount,rev){
   if(s.rev!==rev)throw Error('設定が更新されました。画面を開き直してください。')
   const event=s.events.find(e=>e.id===eventId)
   if(!event)throw Error('先にイベントを保存してください。')
-  const list=event.c.prizes.filter(p=>p.enabled&&p.limited)
+  const list=event.c.prizes.filter(p=>p.limited)
   const p=list.find(p=>p.id===id)
-  if(op==='resetAllStock'){
+  if(op==='resetWins'){
+   event.winBaseline={...event.counts}
+   message='当選済み個数をリセットしました'
+  }else if(op==='resetAllStock'){
    if(!list.length)throw Error('個数制限のある景品がありません。')
    for(const prize of list)event.inventory[prize.id]=prize.initial
    delete event.undo
@@ -1681,7 +1743,7 @@ async function backup(kind){
  for(const e of draft.events){
   const id=e.id
   if(settings)doc.events.push({id,c:e.c,images:assets[id]||await readStore('media',id)||{}})
-  else doc.events.push({id,title:e.c.title,counts:e.counts,total:e.total,inventory:e.inventory,rows:await historyOf(id)})
+  else doc.events.push({id,title:e.c.title,counts:e.counts,winBaseline:e.winBaseline,total:e.total,inventory:e.inventory,rows:await historyOf(id)})
  }
  download(JSON.stringify(doc),'application/json','ガラポン'+(settings?'設定':'履歴')+today()+'.json')
 }
@@ -1718,6 +1780,11 @@ async function restore(data){
     sum+=v
    }
    if(sum!==item.total||!item.rows.every(r=>safeId(r.id)&&Number.isSafeInteger(r.time)&&r.time>=0&&r.time<8640000000000000&&typeof r.name==='string'&&typeof r.item==='string'&&Number.isInteger(r.balls)&&r.balls>=0&&r.balls<=9999))invalid()
+   const base=item.winBaseline
+   if(base!==undefined){
+    if(!base||Array.isArray(base)||typeof base!=='object'||Object.entries(base).some(([k,v])=>!safeId(k)||!Number.isSafeInteger(v)||v<0||v>(item.counts[k]||0)))invalid()
+    e.winBaseline=base
+   }else delete e.winBaseline
    e.counts=item.counts;e.total=sum;records[id]=item.rows
    if(item.inventory!==undefined){
     if(!item.inventory||typeof item.inventory!=='object'||Array.isArray(item.inventory)||Object.entries(item.inventory).some(([k,v])=>!safeId(k)||!Number.isSafeInteger(v)||v<0))invalid()
@@ -1890,43 +1957,19 @@ function coverEditor(c){
   custom?'削除して保存すると、テーマの標準デザインに戻ります。':'選択中のテーマの標準デザインを使用します。')
 }
 const tabs=[
- ['景品・当選確率・個数制限','景品・在庫','M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 8 6-3 12 8C18-3 22 8 12 8'],
+ ['景品・在庫管理','景品・在庫管理','M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 8 6-3 12 8C18-3 22 8 12 8'],
  ['イベント設定','イベント設定','M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M9 14h6'],
  ['基本設定','基本設定','M3 7h18M3 17h18M9 4v6M15 14v6']
 ]
 const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
 const totalRate=c=>c.prizes.reduce((sum,p)=>sum+(p.enabled&&Number.isFinite(p.rate)?Math.round(p.rate*100):0),0)
 const validRate=n=>Number.isFinite(n)&&n>=0&&n<=100&&Math.abs(n*100-Math.round(n*100))<1e-7
-const dot=p=>'<i class="swatch" style="background:'+p.color+'"></i>'
-const description=p=>E([p.item,p.balls?p.balls+'球':''].filter(Boolean).join(' ・ ')||'―')
 const savedEvent=()=>state.events.find(e=>e.id===ev.id)
 const fold=(title,html)=>'<details class="fold"><summary>'+title+'</summary><div class="foldBody">'+html+'</div></details>'
-function stockRow(p,event){
- const count=event.counts[p.id]||0,left=remaining(event,p)
- const style=left===0?'out':left<=3?'low':p.limited?'normal':'infinite'
- const badge=left===0?'在庫切れ':left<=3?'残りわずか':''
- const canEdit=ev.c.prizes.some(row=>row.id===p.id&&row.limited&&row.enabled)
- const actions=p.limited&&canEdit?
-  '<div class="quick">'+[1,5,10].map(n=>action('supply:'+p.id+':'+n,'＋'+n)).join('')+action('custom:'+p.id,'個数指定')+'</div>'+
-  '<div class="customSupply" hidden><input inputmode="numeric" type="number" min="1" step="1" placeholder="個数" aria-label="'+E(p.name)+'の補充個数">'+action('supply:'+p.id,'補充する')+'</div>'+
-  action('resetStock:'+p.id,'初期個数に戻す','resetOne'):''
- return '<article class="stock '+style+'" data-stock="'+p.id+'"><div class="stockInfo"><div>'+dot(p)+'<b>'+E(p.name)+'</b></div><span>'+description(p)+'</span></div>'+
- '<div class="balance">'+(p.limited?'<div>残り <strong>'+left+'</strong> 個</div>'+(badge?'<small>'+badge+'</small>':''):'<b>無制限</b>')+'</div>'+
- '<div class="inventoryMeta">'+(p.limited?'初期 '+p.initial+'個　':'')+'当選済み '+count+'個</div>'+actions+
- (!p.limited?action('editPrize:'+p.id,'個数制限を設定','toPrize'):'')+'</article>'
-}
-function stockList(){
- const event=savedEvent()
- if(!event||restored[ev.id]||restoringSettings)return note('新規登録・復元の内容を保存すると在庫を操作できます。')
- const enabled=event.c.prizes.filter(p=>p.enabled)
- const limited=enabled.some(p=>p.limited)
- return '<div class="stockList">'+enabled.map(p=>stockRow(p,event)).join('')+'</div>'+
- (limited?action('resetAllStock','全景品を初期個数に戻す','resetAll'):note('個数制限をオンにして初期個数を保存すると、ここから補充できます。'))
-}
 function stockNotice(text=''){
  const last=savedEvent()?.undo
  const p=last&&savedEvent().c.prizes.find(p=>p.id===last.id)
- const undo=tab===0&&p&&p.limited&&p.enabled&&!restored[ev.id]&&!restoringSettings
+ const undo=tab===0&&p&&p.limited&&!restored[ev.id]&&!restoringSettings
  const bar=$('#stockMessage')
  bar.innerHTML=(text||undo?'<span>'+E(text||(p.name+'に'+last.amount+'個補充済み'))+'</span>':'')+
   (undo?action('undoStock:'+p.id,'補充を取り消す'):'')
@@ -1940,25 +1983,64 @@ function stepButtons(p,visible){
 }
 function prizeEditor(p,i,visible){
  const k='prizes.'+i+'.'
- const initial=remaining(ev,p)
- return '<details class="prizeEdit" data-pid="'+p.id+'"><summary>'+dot(p)+'<div><b>'+E(p.name)+'</b><small>'+description(p)+'</small></div><span>'+(!p.enabled?'無効':p.rate+'%')+'</span>'+
- '<button type="button" class="sortGrip" aria-label="'+E(p.name)+'を並び替え" aria-describedby="sortHint" aria-keyshortcuts="ArrowUp ArrowDown">'+icon('M3 6h18M3 12h18M3 18h18')+'</button></summary>'+
- '<div class="fields">'+txt(k+'name','等級名',8)+(p.miss?'':txt(k+'item','景品内容',24)+num(k+'balls','獲得球数',9999))+
- num(k+'rate','当選確率（%）',100,0,.01)+toggle(k+'limited','個数制限')+
- '<div class="initialField" '+(!p.limited?'hidden':'')+'>'+num(k+'initial','初期個数',9999999)+note(owns(ev.inventory,p.id)?'初期個数を変更しても残りは変わりません。反映するには保存後に「初期個数に戻す」を押します。':'初めて個数制限を保存すると、この個数から始まります。')+'</div>'+
- '<div class="prizeCount">当選済み '+(ev.counts[p.id]||0)+'個　'+(initial===Infinity?'無制限':'残り '+initial+'個')+'</div>'+
- fold('色・画像・表示順',field(k+'color','玉の色','color')+(p.miss?'':mediaRow(p.id,'景品画像'))+toggle(k+'enabled','抽選に使用')+'<div class="row steps">'+stepButtons(p,visible)+'</div>')+
- (p.miss?'':action('delete:'+i,'この等級を削除','red'))+'</div></details>'
+ const committed=savedEvent()?.c.prizes.find(row=>row.id===p.id)
+ const canSupply=committed?.limited&&!restored[ev.id]&&!restoringSettings
+ return '<article class="prizeEdit" data-pid="'+p.id+'">'+
+ '<div class="stockLine">'+
+ '<div class="gradeName"><b><i></i><span></span></b><small></small></div>'+
+ '<input type="number" class="initialCell" min="0" max="9999999" step="1" inputmode="numeric" data-field="'+k+'initial" value="'+p.initial+'">'+
+ '<span class="wins"></span><strong class="leftCell"></strong>'+
+ '<button class="editGrade" data-action="editPrize:'+p.id+'" aria-expanded="false" aria-controls="fields-'+p.id+'">編集</button>'+
+ '<button type="button" class="sortGrip" aria-keyshortcuts="ArrowUp ArrowDown">'+icon('M3 6h18M3 12h18M3 18h18')+'</button></div>'+
+ '<div hidden class="fields" id="fields-'+p.id+'">'+
+ txt(k+'name','等級名',8)+(p.miss?'':txt(k+'item','景品内容',24)+num(k+'balls','獲得球数',9999))+
+ num(k+'rate','当選確率（%）',100,0,.01)+field(k+'color','玉の色','color')+
+ toggle(k+'limited','個数制限')+num(k+'initial','初期在庫数',9999999)+
+ (canSupply?'<div class="individual"><div class="quick">'+[1,5,10].map(n=>action('supply:'+p.id+':'+n,'＋'+n)).join('')+action('custom:'+p.id,'個数指定')+'</div>'+
+ '<div class="customSupply" hidden><input inputmode="numeric" type="number" min="1" step="1" placeholder="個数" aria-label="'+E(p.name)+'の補充個数">'+action('supply:'+p.id,'補充する')+'</div>'+
+ action('resetStock:'+p.id,'初期個数に戻す','resetOne')+'</div>':'')+
+ fold('詳細設定',(p.miss?'':mediaRow(p.id,'景品画像'))+toggle(k+'enabled','抽選に使用')+'<div class="row steps">'+stepButtons(p,visible)+'</div>')+
+ (p.miss?'':action('delete:'+i,'この等級を削除','red'))+'</div></article>'
 }
 function prizePage(){
  const visible=ev.c.prizes.filter(showGrade)
- return '<div class="sectionHead"><h3>景品の在庫・補充</h3><span>在庫は自動保存</span></div>'+
- '<div id="inventory">'+stockList()+'</div>'+
- '<div class="sectionHead editorHead"><h3>景品・当選確率・個数制限</h3></div>'+
- '<div class="gradeInfo"><div id="prob"></div><small id="sortHint">≡ を長押しして並び替え</small></div>'+
- '<div id="gradeList">'+ev.c.prizes.map((p,i)=>showGrade(p)?prizeEditor(p,i,visible):'').join('')+'</div>'+
+ return '<div id="gradeList">'+ev.c.prizes.map((p,i)=>showGrade(p)?prizeEditor(p,i,visible):'').join('')+'</div>'+
  action('newPrize','＋ 等級を追加','newPrize')+
- fold('抽選の条件',num('max','抽選回数の上限',9999999)+note('0 は無制限です。')+toggle('prizes.'+ev.c.prizes.findIndex(p=>p.miss)+'.enabled','ハズレを使用'))
+ '<div class="gradeExtras">'+fold('抽選の条件',num('max','抽選回数の上限',9999999)+toggle('prizes.'+ev.c.prizes.findIndex(p=>p.miss)+'.enabled','ハズレを使用'))+action('previewStock','プレビュー')+'</div>'
+}
+function expandGrade(line,open){
+ const button=line.querySelector('.editGrade')
+ line.querySelector('.fields').hidden=!open
+ button.setAttribute('aria-expanded',String(open))
+ button.textContent=open?'完了':'編集'
+}
+function updateEditor(line,sourceInput){
+ const p=ev.c.prizes.find(p=>p.id===line.dataset.pid)
+ const left=remaining(ev,p),wins=displayWins(ev,p.id)
+ const name=line.querySelector('.gradeName')
+ name.querySelector('b span').textContent=p.name+(p.miss?'':' '+(Number.isFinite(p.balls)?p.balls:'―')+'球')
+ name.querySelector('i').style.background=p.color
+ name.querySelector('small').textContent=(p.enabled?'':'無効　')+p.item
+ line.querySelector('.sortGrip').setAttribute('aria-label',p.name+'を並び替え')
+ line.querySelector('.initialCell').setAttribute('aria-label',p.name+'の初期在庫数')
+ const supply=line.querySelector('.individual')
+ if(supply)supply.hidden=!p.limited
+ for(const input of line.querySelectorAll('[data-field$=".initial"]')){
+  if(input!==sourceInput)input.value=Number.isInteger(p.initial)?p.initial:''
+  input.classList.toggle('longNumber',input.value.length>4)
+ }
+ const count=line.querySelector('.wins'),balance=line.querySelector('.leftCell')
+ count.textContent=wins
+ balance.textContent=left===Infinity?'∞':Number.isFinite(left)?left:'―'
+ balance.dataset.level=!p.limited?'unlimited':left===0?'empty':left<=2?'low':'ok'
+ balance.setAttribute('aria-label',!p.limited?'無制限':'残り '+balance.textContent)
+ for(const cell of [count,balance]){
+  cell.classList.toggle('longNumber',cell.textContent.length>3)
+  cell.classList.toggle('wideNumber',cell.textContent.length>5)
+ }
+}
+function refreshStock(){
+ for(const line of panel.querySelectorAll('.prizeEdit'))updateEditor(line)
 }
 function eventPage(){
  const c=ev.c
@@ -1995,7 +2077,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.6.0 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.7.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -2157,28 +2239,29 @@ function probability(){
  const c=ev.c,sum=totalRate(c)
  const invalid=c.prizes.some(p=>p.enabled&&!validRate(p.rate))
  const bad=invalid||sum!==10000
- const total='確率合計 '+(sum/100).toFixed(2)+'%'
+ const total=(tab===0?'抽選確率 合計 ':'確率合計 ')+(tab===0?sum/100:(sum/100).toFixed(2))+'%'
  const warning=invalid?'確率は0〜100%で小数第2位までです。':'合計を100%にしてください。'
  const saveState=$('#saveState')
+ const saved=savedEvent(),canUpdate=saved&&!restoringSettings&&!restored[ev.id]&&!loading
+ $('#resetWins').disabled=!canUpdate||!!resets[ev.id]
+ $('#restock').disabled=!canUpdate||!saved.c.prizes.some(p=>p.limited)
  saveState.classList.toggle('red',bad)
- saveState.innerHTML=bad?'<b>'+total+'</b><small>'+warning+'</small>':(tab===0?'<b>'+total+'</b>':'')+'<small>'+(dirty?'未保存の変更があります':'設定は保存済みです')+'</small>'
+ saveState.innerHTML=(bad||tab===0?'<b>'+total+'</b>':'')+(bad?'<small>'+warning+'</small>':tab===0?'':'<small>'+(dirty?'未保存の変更があります':'設定は保存済みです')+'</small>')
  if(!validDelay(c.delay)){
   saveState.classList.add('red')
   saveState.innerHTML='<b>初期画面に戻るまでの待機時間</b><small>1〜60秒の整数で入力してください。</small>'
  }
  $('#save').disabled=loading||bad||!validDelay(c.delay)
- $('#cancel').textContent=dirty?'キャンセル':'閉じる'
- if($('#prob')){
-  $('#prob').classList.toggle('red',bad)
-  $('#prob').textContent=total+(bad?'　'+warning:'')
- }
+ $('#cancel').textContent=tab!==0&&dirty?'キャンセル':'閉じる'
 }
 function showTab(i){
  cancelGradeDrag()
  tab=i;stopSound()
+ admin.classList.toggle('inventoryMode',i===0)
+ admin.querySelector('header h2').textContent=i===0?'管理者設定':'設定'
  $('nav').innerHTML=tabs.map(([name,short,d],j)=>'<button data-tab="'+j+'" aria-label="'+name+'" aria-pressed="'+(j===i)+'">'+icon(d)+'<span>'+name+'</span><b>'+short+'</b></button>').join('')
  panel.innerHTML=[prizePage,eventPage,basicPage][i]()
- if(i===0)bindGradeHandles()
+ if(i===0){bindGradeHandles();refreshStock()}
  panel.scrollTop=0
  probability();stockNotice()
  if(i===1){
@@ -2189,12 +2272,12 @@ function showTab(i){
  if(i===2){quickStats();offlineStatus()}
 }
 function refresh(openId){
- const y=panel.scrollTop,opened=[...panel.querySelectorAll('details[open][data-pid]')].map(n=>n.dataset.pid)
+ const y=panel.scrollTop,opened=[...panel.querySelectorAll('.editGrade[aria-expanded=true]')].map(n=>n.closest('.prizeEdit').dataset.pid)
  const foldKey=n=>(n.closest('[data-pid]')?.dataset.pid||'')+'|'+n.querySelector('summary').textContent
  const openFolds=new Set([...panel.querySelectorAll('.fold[open]')].map(foldKey))
  showTab(tab)
  panel.querySelectorAll('.fold').forEach(n=>n.open=openFolds.has(foldKey(n)))
- panel.querySelectorAll('details[data-pid]').forEach(n=>n.open=n.dataset.pid===openId||opened.includes(n.dataset.pid))
+ panel.querySelectorAll('.prizeEdit').forEach(n=>expandGrade(n,n.dataset.pid===openId||opened.includes(n.dataset.pid)))
  panel.scrollTop=y
 }
 $('nav').onclick=e=>{
@@ -2212,37 +2295,18 @@ async function task(fn){
  setBusy(true)
  try{await fn()}catch(e){alert(e.message||'処理できませんでした。')}finally{setBusy(false)}
 }
-function refreshStock(){
- const current=$('#inventory')
- if(current)current.innerHTML=stockList()
-}
-function updateEditor(el){
- const line=el.closest('details[data-pid]')
- if(!line)return
- const p=ev.c.prizes.find(p=>p.id===line.dataset.pid)
- line.querySelector('summary b').textContent=p.name
- line.querySelector('.sortGrip').setAttribute('aria-label',p.name+'を並び替え')
- line.querySelector('summary small').innerHTML=description(p)
- line.querySelector('summary i').style.background=p.color
- line.querySelector('summary span').textContent=!p.enabled?'無効':Number.isFinite(p.rate)?p.rate+'%':'―'
- line.querySelector('.initialField').hidden=!p.limited
- const left=remaining(ev,p)
- line.querySelector('.prizeCount').textContent='当選済み '+(ev.counts[p.id]||0)+'個　'+(!p.limited?'無制限':'残り '+(Number.isFinite(left)?left:'―')+'個')
-}
 panel.oninput=e=>{
  const el=e.target,k=el.dataset.field
  if(!k)return
  const [obj,prop]=source(k)
  obj[prop]=el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?el.valueAsNumber:el.value
  dirty=true
- if(tab===0){
-  if(prop==='limited'||prop==='enabled')refreshStock()
-  updateEditor(el)
- }
+ const line=el.closest('.prizeEdit')
+ if(line)updateEditor(line,el)
  probability()
 }
 function supplyAction(cmd,id,amount,button){
- const card=button.closest('.stock')
+ const card=button.closest('.prizeEdit')
  if(cmd==='custom'){
   const extra=card.querySelector('.customSupply')
   extra.hidden=!extra.hidden
@@ -2261,20 +2325,21 @@ function supplyAction(cmd,id,amount,button){
  const stamp=performance.now(),operation=[cmd,id,amount].join(':')
  if(operation===lastOperation&&stamp-lastAt<420)return
  if(cmd==='resetStock'&&!confirm(prize.name+'の在庫を保存済みの初期個数（'+prize.initial+'個）に戻しますか？\n当選数と履歴は変わりません。'))return
+ if(cmd==='resetWins'&&!confirm('全等級の当選済み個数を0にしますか？\n残り在庫、抽選履歴、抽選回数は変わりません。'))return
  if(cmd==='resetAllStock'&&!confirm('全景品の在庫を保存済みの初期個数に戻しますか？\n無制限の景品、当選数、履歴は変わりません。'))return
  lastOperation=operation;lastAt=performance.now()
  task(async()=>{
   const message=await changeStock(ev.id,cmd,id,+amount,draft.rev)
-  // Rebase only the inventory onto the form. Unsaved settings and history edits remain local.
+  // Merge only the committed operation. Keep draft edits and pending history changes.
   const saved=savedEvent()
-  ev.inventory=copy(saved.inventory)
+  if(cmd==='resetWins')ev.winBaseline=copy(saved.winBaseline)
+  else ev.inventory=copy(saved.inventory)
   if(saved.undo)ev.undo=copy(saved.undo)
   else delete ev.undo
   draft.rev=state.rev
   refreshStock()
-  for(const input of panel.querySelectorAll('details[data-pid] input[data-field$=".limited"]'))updateEditor(input)
   stockNotice(message)
-  if(state.active===ev.id)render(game,config,pictures)
+  if(cmd!=='resetWins'&&state.active===ev.id)render(game,config,pictures)
  })
 }
 async function switchEvent(id){
@@ -2358,16 +2423,21 @@ $('#preview').onclick=()=>{
  $('#demo').showModal();render($('#demo .stage'),merged(draft),edit)
 }
 $('#demo').addEventListener('close',()=>{if(!locked)touchAdmin()})
-panel.onclick=$("#stockMessage").onclick=e=>{
+$('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").onclick=e=>{
  const button=e.target.closest('[data-action]')
  if(!button||loading)return
  const [cmd,arg,numText]=button.dataset.action.split(':'),i=Number(arg),c=ev.c,ps=c.prizes
  if(cmd==='theme')return previewSeason(arg)
  if(cmd==='resetTheme')return applySeason('standard',false)
- if(['supply','custom','undoStock','resetStock','resetAllStock'].includes(cmd))return supplyAction(cmd,arg,numText,button)
+ if(['supply','custom','undoStock','resetStock','resetAllStock','resetWins'].includes(cmd))return supplyAction(cmd,arg,numText,button)
+ if(cmd==='previewStock')return $('#preview').click()
  if(cmd==='editPrize'){
   const line=panel.querySelector('[data-pid="'+arg+'"]')
-  if(line){line.open=true;line.scrollIntoView({block:'start'})}
+  if(line){
+   const open=line.querySelector('.fields').hidden
+   expandGrade(line,open)
+   if(open)line.scrollIntoView({block:'start'})
+  }
   return
  }
  if(cmd==='viewHistory'){
@@ -2380,7 +2450,7 @@ panel.onclick=$("#stockMessage").onclick=e=>{
  if(cmd==='resetHistory'){
   if(!confirm('このイベントの抽選履歴と累計当選個数を消去しますか？\n在庫は変わりません。「設定を保存」で確定します。'))return
   resets[ev.id]=true;delete restored[ev.id]
-  ev.total=0;ev.counts={}
+  ev.total=0;ev.counts={};delete ev.winBaseline
  }
  if(cmd==='defaultCover'){c.defaultCover=true;c.showCover=true}
  if(cmd==='full')return toggleFullScreen()
@@ -2453,7 +2523,7 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.6.0')
+  const cache=await caches.open('garapon:'+reg.scope+':2.7.0')
   el.textContent=reg.active&&(await cache.keys()).length>=28?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
@@ -2535,7 +2605,7 @@ function stepGrade(row,step){
  const rows=[...row.parentElement.children],from=rows.indexOf(row)
  moveGrade(rows,from,from+step)
  row.querySelector('.sortGrip').focus({preventScroll:true})
- row.querySelector('summary').scrollIntoView({block:'nearest'})
+ row.querySelector('.stockLine').scrollIntoView({block:'nearest'})
 }
 
 let gradeDrag=null

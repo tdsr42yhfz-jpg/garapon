@@ -255,49 +255,19 @@ dialog.compat[open]{position:fixed;inset:0;margin:auto;z-index:12;box-shadow:0 0
 #admin nav b{display:none}
 #admin nav svg{flex:none;width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #panel{padding:24px var(--spacing) 48px;overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px}
-#admin .sectionHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:13px}
-#admin #panel .sectionHead h3,#panel>h3{font-size:1.18em;font-weight:700;margin:0;color:var(--ink)}
-#admin .sectionHead span{font-size:13px;color:var(--action);display:flex;align-items:center;gap:5px}
-.sectionHead span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#22ad7d}
+#panel>h3{font-size:1.18em;font-weight:700;margin:0;color:var(--ink)}
 #admin #panel>h3{margin:22px 0 12px}
 #admin #panel>h3:first-child{margin-top:0}
-.stockList{display:grid;gap:10px}
-.stock,.fold,.prizeEdit,.group{background:var(--paper);border:var(--border);border-radius:16px}
-.stock{display:grid;grid-template-columns:1fr minmax(118px,auto) minmax(286px,41%);grid-template-areas:"name left quick" "info left reset";align-items:center;column-gap:12px;row-gap:3px;padding:14px 17px 8px}
-.stockInfo{grid-area:name;min-width:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
-.stockInfo>div{display:flex;align-items:center;gap:9px}
-.stockInfo b{font-size:1.25em}
-.stockInfo>span{font-weight:550}
-.swatch{flex:none;display:inline-block;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002,inset 0 -3px 5px #0003,0 1px 3px #0001;background-image:radial-gradient(circle at 32% 23%,white,transparent 45%)!important}
-.inventoryMeta{grid-area:info;font-size:.93em;color:var(--low);padding:4px 0;overflow-wrap:anywhere}
-.balance{grid-area:left;text-align:center;color:var(--action);font-size:15px;overflow-wrap:anywhere;line-height:1.25}
-.balance strong{font-size:34px;letter-spacing:-.03em}
-.balance small{display:inline-block;border-radius:8px;padding:4px 9px;font-size:14px;font-weight:bold;margin-top:3px;background:var(--chip)}
-.low .balance{color:var(--orange,#b34c00)}
-.low .balance small{background:#fff0de;color:#ae4700}
-.out .balance{color:var(--alert)}
-.out .balance small{background:#ffebe9;color:#bf2925}
-.infinite .balance{color:var(--low);font-size:18px}
-:root[data-mode=dark] .low{--orange:#ffb06a}
-@media(prefers-color-scheme:dark){:root[data-mode=system] .low{--orange:#ffb06a}}
-.quick{grid-area:quick;display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:6px}
-#admin .quick button,#admin .toPrize,#admin .newPrize{border-radius:10px;background:var(--chip);color:var(--action);font-weight:700;font-size:18px;min-height:46px;padding:4px}
+.fold,.group{background:var(--paper);border:var(--border);border-radius:16px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:6px}
+#admin .quick button,#admin .newPrize{border-radius:10px;background:var(--chip);color:var(--action);font-weight:700;font-size:18px;min-height:46px;padding:4px}
 #admin .quick button:last-child{font-size:15px;color:var(--ink);background:var(--sheet)}
-#admin .resetOne{grid-area:reset;color:var(--low);font-size:14px;padding:3px 0;justify-self:end}
+#admin .resetOne{color:var(--low);font-size:14px;padding:3px 0;justify-self:end}
 #admin .resetOne:before{content:"↺ ";font-size:17px}
-#admin .toPrize{grid-column:3;grid-row:1/3;align-self:center;justify-self:end;background:none;font-size:15px}
-.toPrize:after{content:" ›";font-size:18px}
-#admin .resetAll,#admin .newPrize{width:100%;font-weight:600;border:var(--border);background:var(--paper);border-radius:13px;margin-top:12px;min-height:50px;font-size:16px;color:var(--action)}
-.customSupply{display:flex;grid-area:3/1/4/-1;border-top:var(--border);padding:10px 0 4px;gap:9px;justify-content:flex-end}
+#admin .newPrize{width:100%;font-weight:600;border:var(--border);background:var(--paper);border-radius:13px;margin-top:12px;min-height:50px;font-size:16px;color:var(--action)}
+.customSupply{display:flex;border-top:var(--border);padding:10px 0 4px;gap:9px;justify-content:flex-end}
 .customSupply input{background:var(--sheet);border:var(--border);border-radius:10px;min-width:0;width:130px;padding:8px 12px;font-size:18px}
 #admin .customSupply button{padding:10px 18px;border-radius:10px}
-.editorHead{margin-top:26px}
-#prob{background:none;padding:0 0 12px;font-size:16px;font-weight:600;color:var(--action)}
-#admin #prob.red{color:var(--alert)}
-.prizeEdit>summary{min-height:64px}
-.prizeEdit summary>div{flex:1;display:flex;align-items:baseline;gap:12px;overflow-wrap:anywhere}
-.prizeEdit summary>span{font-size:17px;color:var(--action);font-weight:600}
-.prizeEdit summary small{color:var(--low);font-size:15px}
 details[open]>summary:after{transform:rotate(90deg)}
 summary:after{margin-left:auto}
 .fold{padding:0 15px;margin-top:12px}
@@ -305,8 +275,6 @@ summary:after{margin-left:auto}
 .foldBody>button,.foldBody>.upload{display:block;width:100%;text-align:left}
 .foldBody>.upload{line-height:32px}
 .prizeEdit .fields{padding-bottom:10px;border-top:var(--border)}
-.prizeCount{color:var(--low);font-size:.95em;padding:10px 0 0}
-#admin .initialField{border-top:var(--border)}
 #admin .row input[type=number]{width:128px}
 #admin .timerRow input[type=number]{width:90px;text-align:center;font-weight:600}
 #admin .timerRow input:invalid{outline:2px solid var(--alert)}
@@ -337,55 +305,27 @@ summary:after{margin-left:auto}
  #admin nav svg{width:17px}
  #admin header{min-height:50px}
  #panel{padding:17px var(--spacing) 34px}
- #admin #panel .sectionHead h3{font-size:18px}
- #admin .sectionHead span{font-size:12px}
- .stock{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name left" "info left" "quick quick" "reset reset";padding:12px 13px 4px;gap:4px}
- .stockInfo{gap:4px 10px}
- .stockInfo b{font-size:19px}
- .stockInfo>span{font-size:15px}
- .inventoryMeta{font-size:14px}
- .balance{min-width:80px;max-width:120px;font-size:14px}
- .balance strong{font-size:30px}
- .balance small{font-size:13px}
  .quick{margin-top:6px}
- #admin .toPrize{grid-area:quick;min-height:40px;font-size:14px}
- .customSupply{grid-area:5/1/6/-1}
  #admin .resetOne{min-height:40px}
- #admin .infinite{grid-template-areas:"name left" "info link";padding-bottom:9px}
- #admin .infinite .toPrize{grid-area:link;padding:0}
- .infinite .balance{font-size:16px;text-align:right}
- .prizeEdit summary>div{flex-direction:column;gap:0}
  .prizeEdit .fields .fold{padding:0 8px}
- .swatch{width:19px;height:19px}
  #admin #save{font-size:17px;min-width:39%;min-height:49px}
  #saveState{font-size:14px}
  #saveBar{padding-block:10px}
  #admin #stockMessage:not(:empty){font-size:14px}
 }
-@media(max-width:390px){#admin nav svg{display:none}#admin .row{font-size:15px}.quick{gap:4px}#admin .quick button{font-size:16px}#admin .quick button:last-child{font-size:14px}.inventoryMeta{font-size:13px}}
+@media(max-width:390px){#admin nav svg{display:none}#admin .row{font-size:15px}.quick{gap:4px}#admin .quick button{font-size:16px}#admin .quick button:last-child{font-size:14px}}
 
 #pin .accessVersion{font-size:14px;font-weight:600;color:var(--action);margin:-6px 0 12px}
 
 /* 等級の並び替え */
-.gradeInfo{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-bottom:12px}
-.gradeInfo #prob{padding-bottom:0}
-#sortHint{font-size:13px;color:var(--low)}
 #gradeList{display:flow-root}
-.prizeEdit>summary:after{order:1}
-.prizeEdit>summary>div{min-width:0}
-#admin .sortGrip{order:2;display:grid;place-items:center;flex:none;align-self:stretch;width:48px;margin-right:-10px;margin-left:-6px;cursor:grab;color:var(--low);border-radius:10px;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#admin .sortGrip{order:2;display:grid;place-items:center;flex:none;align-self:stretch;cursor:grab;color:var(--low);border-radius:10px;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .sortGrip svg{pointer-events:none;width:24px;height:24px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #panel.sorting{overflow-anchor:none;user-select:none;-webkit-user-select:none;cursor:grabbing}
 .sorting .prizeEdit>.fields{display:none}
 .sorting .prizeEdit:not(.lifted){transition:transform .19s cubic-bezier(.2,.75,.25,1)}
 .sorting .prizeEdit.lifted{position:relative;z-index:3;box-shadow:0 9px 22px #00271f29,0 2px 6px #00271f14;border-color:var(--action);transition:box-shadow .15s,border-color .15s}
 #admin .lifted .sortGrip{cursor:grabbing;opacity:1;color:var(--action)}
-@media(max-width:370px){
- .prizeEdit>summary{gap:6px}
- .prizeEdit>summary>span{font-size:15px}
- #sortHint{font-size:12px}
- .gradeInfo #prob{font-size:14px}
-}
 @media(prefers-reduced-motion:reduce){
  #panel.sorting .prizeEdit{transition:none}
 }
@@ -515,3 +455,116 @@ summary:after{margin-left:auto}
 #historyPanel .stat>div{display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap}
 #historyPanel #records .row{overflow-wrap:anywhere}
 @media(min-width:720px){.periodChoices{grid-template-columns:repeat(6,1fr)}}
+
+/* Inventory shares the same six tracks for its fixed labels and scrolling rows. */
+#admin:not(.inventoryMode) :is(#resetWins,#restock,#stockColumns),#admin.inventoryMode #preview{display:none}
+#admin.inventoryMode{
+ --stockInk:#173d34;--stockGreen:#075e49;--stockLine:#d6e1dd;--stockEdge:clamp(7px,1.9vw,20px);
+ --columns:minmax(0,1fr) 14% 14.5% 17% 12.5% 12%;
+ --stockHeight:clamp(60px,8.2dvh,86px);
+ width:min(1040px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+ height:94vh;height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ max-height:1180px;padding:0;background:white;color:var(--stockInk);border-radius:20px;
+ overflow:hidden;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);color-scheme:light;
+ --ink:var(--stockInk);--paper:white;--sheet:#f3f7f5;--line:var(--stockLine);--low:#52685f;--alert:#b22d25;--action:var(--stockGreen);--chip:#e1f4eb;--blue:#06664d
+}
+#admin.inventoryMode::backdrop{background:#001f18d9;backdrop-filter:blur(10px)}
+#admin.inventoryMode header{grid-template-columns:1fr 28.5% 20% 16%;background:#064637;color:white;padding:12px 9px;gap:4px;min-height:0}
+#admin.inventoryMode header h2{white-space:nowrap;font-weight:700;font-size:clamp(14px,3.94vw,23px)}
+#admin.inventoryMode header button{border-radius:11px;background:white;font-size:clamp(13px,3.65vw,18px);font-weight:700;min-height:44px;color:var(--stockInk);line-height:1.18;text-align:center;white-space:nowrap}
+#admin.inventoryMode #resetWins{color:#8f2926}
+#admin.inventoryMode #restock{background:#ffe4aa}
+#admin.inventoryMode #cancel{order:1}
+#admin.inventoryMode nav{grid-template-columns:repeat(3,1fr);gap:0;padding:0;border:0;flex:none}
+#admin.inventoryMode nav button{color:var(--stockInk);background:white;border-radius:0;border-bottom:3px solid #eef3f1;padding:2px 0 0;min-height:51px;font-size:clamp(12px,3.7vw,18px);font-weight:700;white-space:nowrap}
+#admin.inventoryMode nav button[aria-pressed=true]{background:#f4f9f7;color:var(--stockGreen);border-color:#0b8063}
+#admin.inventoryMode nav b,#admin.inventoryMode nav svg{display:none}
+#admin.inventoryMode nav span{display:inline}
+#admin.inventoryMode #panel{padding:0 var(--stockEdge) 12px;scroll-padding-block:0;overflow-x:hidden}
+#stockColumns,.stockLine{display:grid;grid-template-columns:var(--columns);text-align:center;align-items:center}
+#stockColumns{margin:0 var(--stockEdge);flex:none;min-height:39px;background:#f3f7f5;border-bottom:1px solid #cddad6;font-size:clamp(12px,3.4vw,17px);color:#435d54;font-weight:bold}
+#stockColumns span:first-child{text-align:left;padding-left:6px}
+#gradeList .prizeEdit{padding:0;margin:0;border:none;border-bottom:1px solid var(--stockLine);border-radius:0;background:white}
+.stockLine{min-height:68px;min-height:var(--stockHeight);line-height:1.25}
+.gradeName{min-width:0;text-align:left;padding:5px 3px 5px 0}
+.gradeName b{display:flex;align-items:center;gap:5px;font-size:clamp(14px,4.1vw,21px)}
+.gradeName i{width:4px;height:1.2em;flex:none;box-shadow:inset 0 0 0 1px #163b301b}
+.gradeName small,.gradeName b span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gradeName small{color:#39514a;font-size:clamp(12px,3.4vw,16px);margin-top:1px}
+.gradeName small:empty{display:none}
+.initialCell,.leftCell,#admin .editGrade{height:clamp(44px,5.3dvh,57px);border-radius:9px}
+.initialCell,#admin .editGrade{background:white;border:1px solid #c6d6d1;min-width:0;padding:0;text-align:center;color:var(--stockInk)}
+.initialCell{width:100%;font-size:clamp(16px,5vw,24px);font-weight:700;appearance:textfield;-moz-appearance:textfield}
+.initialCell::-webkit-inner-spin-button,.initialCell::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.initialCell:focus{outline:2px solid var(--stockGreen);outline-offset:-2px}
+.initialCell:invalid{border-color:var(--alert)}
+.wins{font-size:clamp(17px,5vw,24px);font-weight:700;overflow-wrap:anywhere}
+.leftCell{display:grid;place-items:center;font-size:clamp(23px,7vw,33px);background:#e2f5e9;color:#086348;overflow-wrap:anywhere;line-height:1.05}
+.leftCell[data-level=low]{background:#fff0d6;color:#aa4800}
+.leftCell[data-level=empty]{background:#ffe8e6;color:#b52324}
+.leftCell[data-level=unlimited]{background:#edf5f2;color:#3b6257}
+.stockLine .longNumber{font-size:clamp(13px,3.55vw,19px)}
+.stockLine .wideNumber{font-size:clamp(11px,3vw,16px)}
+.stockLine input:focus{font-size:max(16px,1em)}
+#admin .editGrade{margin-left:3px;font-size:clamp(13px,3.55vw,17px);font-weight:bold;color:var(--stockGreen)}
+#admin .editGrade[aria-expanded=true]{background:#e1f4eb;border-color:#33816d}
+#admin .stockLine .sortGrip{width:100%;margin:0;padding:0;color:#375e54}
+.stockLine .sortGrip svg{width:19px;height:19px;stroke-width:3.6;stroke-linecap:butt}
+#gradeList .fields{padding:0 7px 8px}
+.individual{border-top:var(--border);padding-top:10px}
+#admin .individual .resetOne{color:var(--action)}
+#admin.inventoryMode .newPrize{background:white;border:1px solid #afc9bf;color:var(--stockInk);margin-top:9px;border-radius:10px;min-height:44px}
+.gradeExtras{display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;padding:0 3px}
+.gradeExtras .fold{padding:0;margin:0;border:0}
+#admin .gradeExtras summary,#admin .gradeExtras button{font-size:14px;color:var(--low);font-weight:500}
+.gradeExtras .fold[open]{flex:1}
+.gradeExtras .fold[open]+button{display:none}
+#admin.inventoryMode #saveBar{padding:10px 12px;background:#eff6f3;border:0}
+.inventoryMode #saveState{color:var(--stockInk);font-size:clamp(13px,3.73vw,18px)}
+#admin.inventoryMode #save{font-size:clamp(17px,4.75vw,21px);min-width:41%;min-height:54px;border-radius:12px}
+@media(min-width:600px){
+ #admin.inventoryMode{--columns:minmax(0,1fr) 15% 15% 17% 13% 9%;height:92dvh}
+ #admin.inventoryMode header{grid-template-columns:1fr 23% 18% 14%;padding:14px 18px;gap:9px}
+ #admin.inventoryMode header button{min-height:54px}
+ #admin.inventoryMode nav button{min-height:60px}
+ #admin.inventoryMode #saveBar{padding:14px 20px}
+ #admin.inventoryMode #save{min-height:60px}
+ #stockColumns{min-height:48px}
+ #admin .editGrade{margin-left:10px}
+ .stockLine .sortGrip svg{width:25px;height:25px}
+ #admin.inventoryMode .newPrize{min-height:56px;font-size:19px}
+}
+@media(max-width:360px){
+ #admin.inventoryMode{width:calc(100vw - 6px);--stockEdge:4px;border-radius:14px}
+ #admin.inventoryMode header{padding:7px 5px;gap:3px}
+ #admin.inventoryMode header h2{font-size:13px}
+ #admin.inventoryMode header button{font-size:12px}
+ #admin.inventoryMode #saveBar{padding:7px}
+ #admin .editGrade{margin-left:1px}
+}
+@media(max-height:720px){
+ #admin.inventoryMode{--stockHeight:clamp(50px,8.5dvh,60px);height:calc(100dvh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:13px}
+ #admin.inventoryMode header{padding-block:6px}
+ #admin.inventoryMode header button,#admin.inventoryMode nav button,#admin.inventoryMode #save{min-height:44px}
+ #stockColumns{min-height:32px}
+ #admin.inventoryMode #saveBar{padding-block:6px}
+}
+@media(max-height:480px){
+ #admin.inventoryMode header{padding-block:2px}
+ #admin.inventoryMode header button{font-size:14px}
+ #admin.inventoryMode header h2{font-size:18px}
+ #admin.inventoryMode nav button{font-size:15px;min-height:38px}
+ #stockColumns{min-height:27px}
+ #admin.inventoryMode #saveBar{padding-block:3px}
+ #admin.inventoryMode #stockMessage:not(:empty){padding-block:0;min-height:34px}
+ #admin #stockMessage button{min-height:34px}
+}
+@media(min-width:700px) and (max-height:480px){
+ #admin.inventoryMode{--stockHeight:43px}
+ .stockLine .gradeName{display:flex;align-items:center;gap:7px;padding-block:0}
+ .stockLine .gradeName b{font-size:16px;flex:none;max-width:100%}
+ .stockLine .gradeName small{font-size:13px}
+ #admin.inventoryMode .stockLine button,.stockLine .initialCell,.stockLine .leftCell{min-height:40px;height:40px;align-self:center}
+ .stockLine .leftCell:not(.longNumber){font-size:25px}
+ #admin.inventoryMode #stockColumns{min-height:26px}
+}

@@ -31,7 +31,7 @@ function stepGrade(row,step){
  const rows=[...row.parentElement.children],from=rows.indexOf(row)
  moveGrade(rows,from,from+step)
  row.querySelector('.sortGrip').focus({preventScroll:true})
- row.querySelector('summary').scrollIntoView({block:'nearest'})
+ row.querySelector('.stockLine').scrollIntoView({block:'nearest'})
 }
 
 let gradeDrag=null

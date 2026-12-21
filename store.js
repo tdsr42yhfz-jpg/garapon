@@ -129,7 +129,7 @@ function prepareInventory(event,legacy=false){
    event.inventory[p.id]=Math.max(0,p.initial-(legacy?event.counts[p.id]||0:0))
   }
  }
- if(event.undo&&!event.c.prizes.some(p=>p.limited&&p.enabled&&p.id===event.undo.id))delete event.undo
+ if(event.undo&&!event.c.prizes.some(p=>p.limited&&p.id===event.undo.id))delete event.undo
 }
 function remaining(event,p){
  return p.limited?(event.inventory?.[p.id]??p.initial):Infinity
@@ -145,6 +145,10 @@ function distribution(ev){
  for(const p of list)p.chance=total?p.weight/total:0
  return {list,total,mean:list.reduce((a,p)=>a+p.chance*p.balls,0)}
 }
+// Keep lifetime wins intact for backups, draw caps and historical reports.
+function displayWins(event,id){
+ return (event.counts[id]||0)-(event.winBaseline?.[id]||0)
+}
 // Only the committed record participates in stock actions. Never serialize the form here.
 async function changeStock(eventId,op,id,amount,rev){
  let message=''
@@ -153,9 +157,12 @@ async function changeStock(eventId,op,id,amount,rev){
   if(s.rev!==rev)throw Error('設定が更新されました。画面を開き直してください。')
   const event=s.events.find(e=>e.id===eventId)
   if(!event)throw Error('先にイベントを保存してください。')
-  const list=event.c.prizes.filter(p=>p.enabled&&p.limited)
+  const list=event.c.prizes.filter(p=>p.limited)
   const p=list.find(p=>p.id===id)
-  if(op==='resetAllStock'){
+  if(op==='resetWins'){
+   event.winBaseline={...event.counts}
+   message='当選済み個数をリセットしました'
+  }else if(op==='resetAllStock'){
    if(!list.length)throw Error('個数制限のある景品がありません。')
    for(const prize of list)event.inventory[prize.id]=prize.initial
    delete event.undo
