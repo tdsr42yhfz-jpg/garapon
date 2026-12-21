@@ -4,95 +4,182 @@ function releaseMask(x,y,angle,rx,ry){
  return '<clipPath id="release"><path transform="translate('+x+' '+y+') rotate('+angle+')" d="M-'+rx+' 0 A'+rx+' '+ry+' 0 0 1 '+rx+' 0 H180V180H-180V0Z"/></clipPath>'
 }
 const marbleLayer='<ellipse class="contact" cy="391" rx="22" ry="5" opacity="0"/><g clip-path="url(#release)"><g class="marble" visibility="hidden"></g></g>'
-function classic(){
- const metal=['#542500','#ad6318','#ffdc70','#fff7bb','#d29326','#8f4e0c','#ffe285','#a25a0d']
- const wood=['#481702','#87380d','#c57129','#f1ac5c','#aa5017','#612204']
- function grad(id,colors,x=1,y=1,rad=false){
-  let tag=rad?'radialGradient':'linearGradient'
-  return '<'+tag+' id="'+id+'" '+(rad?'cx="32%" cy="22%" r="80%"':'x2="'+x+'" y2="'+y+'"')+'>'+colors.map((s,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+s+'"/>').join('')+'</'+tag+'>'
- }
- const fill=c=>c.startsWith('#')||c==='none'?c:'url(#'+c+')'
- const shape=(s,f,b='#411800',w=1)=>'<'+s+' fill="'+fill(f)+'" stroke="'+fill(b)+'" stroke-width="'+w+'"/>'
+// Cabinet finishes: stain, opacity over oak, enamel band, velvet, hardware.
+const finishes={
+ standard:['#773312',.16,'#542008','#a51918','brass'],
+ christmas:['#840919',.81,'#063f30','#0b6040','gold'],
+ finale:['#080a10',.90,'#181719','#50121b','gold'],
+ newyear:['#9d0710',.90,'#fff1df','#af1118','gold'],
+ valentine:['#3d140c',.74,'#6b2d34','#c87185','rose'],
+ white:['#def2fb',.90,'#47789e','#71bada','silver'],
+ sakura:['#ffd4da',.82,'#ad526e','#df93ac','rose'],
+ golden:['#317830',.71,'#174d2b','#318a44','gold'],
+ summer:['#b6772e',.12,'#1c3865','#1d4376','brass'],
+ halloween:['#291037',.78,'#110e18','#a74514','copper'],
+ autumn:['#752110',.65,'#4e1b0f','#83231b','copper'],
+ golf:['#74481c',.15,'#004b38','#075b3d','brass']
+}
+const alloys={
+ brass:['#39220e','#804312','#bc8138','#e6b466','#ffebad','#fff9e1'],
+ gold:['#48270c','#945017','#d29426','#ffcc53','#fff1a4','#fffde8'],
+ silver:['#24303e','#485668','#7b94a8','#b3cfdf','#deefff','#fff'],
+ copper:['#401c14','#873819','#ba6134','#e79b6b','#ffdbb3','#fff3dc'],
+ rose:['#532926','#955143','#c78066','#f0b19a','#ffe2ce','#fff9ed']
+}
+function classic(t){
+ const [stain,opacity,band,velvet,alloy]=finishes[t.id]||finishes.standard
+ const [dark,low,mid,warm,light,white]=alloys[alloy]
+ const iron=[dark,low,warm,light,white,warm,mid,low,dark,mid,light,warm,low]
+ const rolled=[low,light,white,warm,mid,low,dark,mid,warm,low]
+ const grain=(name,angle,extra='')=>'<pattern id="'+name+'" width="460" height="460" patternUnits="userSpaceOnUse" x="-230" y="-230" patternTransform="rotate('+angle+')"><image href="oak.jpg" width="460" height="460"/><rect width="460" height="460" fill="'+stain+'" opacity="'+opacity+'"/>'+extra+'</pattern>'
+ const stops=colors=>colors.map((s,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+s+'"/>').join('')
+ const grad=(id,colors,x=1,y=1)=>'<linearGradient id="'+id+'" x2="'+x+'" y2="'+y+'">'+stops(colors)+'</linearGradient>'
+ const radial=(id,colors,cx=.35,cy=.25,r=.79)=>'<radialGradient id="'+id+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'">'+stops(colors)+'</radialGradient>'
+ const paint=c=>c==='none'||c.startsWith('#')?c:'url(#'+c+')'
+ const shape=(s,f,b='none',w=1)=>'<'+s+' fill="'+paint(f)+'" stroke="'+paint(b)+'" stroke-width="'+w+'"/>'
  const path=(d,...args)=>shape('path d="'+d+'"',...args)
  const rect=(x,y,w,h,r,...args)=>shape('rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"',...args)
  const disc=(x,y,r,...args)=>shape('circle cx="'+x+'" cy="'+y+'" r="'+r+'"',...args)
+ const oval=(x,y,w,h,...args)=>shape('ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'"',...args)
+ const group=(tr,body)=>'<g transform="'+tr+'">'+body+'</g>'
  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
- const bolt=(x,y)=>disc(x,y,5,'stud','#592900')+path('M'+(x-2)+' '+(y+2)+'l4 -4','none','#693609',1.3)
- const oct=(r)=>'M'+repeat(8,i=>{let a=(i+.5)*Math.PI/4;return [r*Math.cos(a),r*Math.sin(a)].join(',')+' '})+'Z'
- const stand='M289 416L310 201Q340 155 370 201L400 416Z'
- return `<svg data-x="168.16" data-y="313.16" viewBox="0 0 650 490" xmlns="http://www.w3.org/2000/svg" class="machine" aria-label="木製ガラポン抽選機">
- <defs>${grad('gold',metal)}${grad('brass',metal,1,0)}${grad('edge',metal,0,1)}${grad('wood',wood,1,0)}${grad('base',wood,0,1)}
- ${grad('stud',['#ffffee','#fff093','#d38a20','#703300','#f7b839'],0,0,true)}
- ${grad('knob',['#fff2c1','#ff7151','#e3240e','#a20e05','#510501','#220000','#922211'],0,0,true)}
- ${grad('shade',['#fff4b244','#ff9b1500','#7f270037','#5c1b00b0'],0,0,true)}
- <radialGradient id="shadow"><stop stop-color="#000" stop-opacity=".9"/><stop offset="1" stop-opacity="0"/></radialGradient>
- <pattern id="grain" width="400" height="400" patternUnits="userSpaceOnUse"><image href="oak.jpg" width="400" height="400"/></pattern>
- <pattern id="sideGrain" width="400" height="400" patternUnits="userSpaceOnUse"><image href="oak.jpg" width="400" height="400"/><rect width="400" height="400" fill="#4c1600" opacity=".55"/></pattern>
- ${grad('cutEdge',['#351201','#81340c','#cd742d','#ffda91'],0,1)}
- ${grad('endGrain',['#170900','#361601','#6e2b08','#ad591d','#5b2305'],0,1)}
- ${grad('cavity',['#0b0501','#160903','#3d1805'],0,1)}
- ${releaseMask(168.16,313.16,32.19,28.4,9.77)}
+ const oct=r=>'M'+repeat(8,i=>{const a=(i+.5)*Math.PI/4;return [r*Math.cos(a),r*Math.sin(a)].join(',')+' '})+'Z'
+ const use=(id,x,y,s=1,a=0)=>'<use href="#'+id+'" transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')"/>'
+ const screw=(x,y,s=1)=>use('screw',x,y,s,(x*11+y*3)%150)
+ const stripe=(x,y,w,h)=>rect(x,y,w,h,h/3,'rolled',dark,.6)
+ const ring=(r,f,s='none',w=1)=>disc(0,0,r,f,s,w)
+ const stand='M282 403Q301 354 304 208A36 36 0 0 1 376 208Q380 354 398 403Z'
+ const finish=({white:'.32',sakura:'.28',newyear:'.43',finale:'.40',christmas:'.29'})[t.id]||'.15'
+ const stamp=seasonalBand(t,band,light)
+ // Buffed radial machining on the spindle; tiny wedges approximate a polished annulus.
+ const turned=repeat(96,i=>{
+  const a=i*2*Math.PI/96,brilliance=Math.max(0,Math.sin(2*a+.68))**7
+  const color=brilliance>.1?white:dark
+  return '<path transform="rotate('+i*3.75+')" d="M0 0V-34L2.34 -34Z" fill="'+color+'" opacity="'+(.15+.68*brilliance+.06*Math.cos(a*16))+'"/>'
+ })
+ const foot=x=>rect(x,449,58,16,6,'#1c120f')+stripe(x+1,453,56,6)
+ const shoe=x=>rect(x,420,37,26,3,'metal',dark)+rect(x+2,422,33,22,2,'none',light,.7)+screw(x+18,433,.84)
+ const cheek=path('M-54 -163L-48 -171L48 -171L54 -163L46 -154L18 -150L10 -146H-10L-18 -150L-46 -154Z','metal',dark,1.2)+
+  path('M-51 -163L-46 -169H45L51 -163','none',white,.9)+path('M-34 -159H-12L0 -153L12 -159H34','none',low,.9)+screw(-40,-162,.82)+screw(40,-162,.82)+screw(0,-161,.92)
+ const cushion='M46 396L80 369H205L232 396Z'
+ return `<svg data-x="168.16" data-y="313.16" viewBox="0 0 650 490" xmlns="http://www.w3.org/2000/svg" class="machine" aria-label="八角木製ガラポン抽選機">
+ <defs>
+ ${grad('metal',iron,.93,.55)}${grad('cross',iron,1,0)}${grad('rolled',rolled,0,1)}
+ ${grad('reverse',iron.slice().reverse(),.35,.92)}${grad('rim',[dark,mid,white,light,mid,low,warm],.25,.89)}
+ ${grad('bronze',[dark,low,mid,light,low,dark],1,0)}
+ ${grad('velvet',[band,velvet,velvet],0,1)}${grad('cut',[dark,stain,low,light],0,1)}
+ ${grad('polish',['#ffefca55','#f6b68411','#3f170612','#210d055e','#16080588'],.64,1)}
+ ${grad('plinth',['#0e0404ab','#17060448','#14090815','#0f050776','#160602bf'],0,1)}
+ ${grad('upright',['#1f0902a6','#fff3ce28','#4a201200','#1d060761','#100204a2'],1,0)}
+ ${grad('glint',['#ffffff00','#ffffff66','#ffffff00','#ffffff00','#ffffff32','#ffffff00'],1,.32)}
+ ${radial('stud',[white,light,warm,low,dark,mid])}
+ ${radial('knob',['#fff9ec',t.grip,t.grip,t.grip,t.grip,band,t.grip],.31,.18,.92)}
+ ${radial('orbLight',['#fffffca0','#fffefb19','#4100000c','#14040470','#100403b3','#ffdbad4a'],.32,.25,.78)}
+ ${radial('shadow',['#100501da','#11050092','#00000000'],.5,.5,.5)}
+ ${radial('bevel',['#10050100','#13040100','#13040100','#1e07003d','#100501a6'],.5,.5,.52)}
+ ${radial('hole',['#030101','#0b0401','#241003','#502513'],.5,.55,.55)}
+ ${grain('grain',0)}${grain('sideGrain',90)}${grain('plank',90,rect(0,0,460,460,0,'#18070355'))}
+ <g id="screw">${ring(6,'#1a0d08')}${disc(.6,1,5.55,'rim')}${ring(4.7,'stud',low,.4)}${path('M-3.6 .7H3.6','none',light,.95)}${path('M-3.7 -.3H3.7','none',dark,1.35)}</g>
+ <g id="hex">${path('M-10 -6V6L0 12L10 6V-6L0 -12Z','metal',dark,.9)}${ring(7,'reverse',white,.6)}${ring(4.5,'stud',dark,.75)}</g>
+ <g id="keeper">${cheek}</g>
+ <clipPath id="face"><path d="${oct(176)}"/></clipPath>
  <clipPath id="bore"><circle r="24"/></clipPath>
- <clipPath id="face"><path d="${oct(175)}"/></clipPath>
- <clipPath id="support"><path d="${stand}"/></clipPath>
+ ${releaseMask(168.16,313.16,32.19,28.4,9.77)}
  </defs>
- <ellipse cx="320" cy="444" rx="320" ry="46" fill="url(#shadow)"/>
- ${rect(90,416,467,44,10,'base')}${rect(91,432,465,11,4,'edge')}
- ${path('M94 418L147 372H499L555 419Z','grain')}${path('M94 418L147 372H499L555 419Z','#5b190080')}
- ${rect(82,415,483,17,6,'base')}${rect(84,416,479,4,2,'#f7bb64','none')}
- ${rect(200,189,65,205,6,'wood')}${rect(186,375,97,18,5,'edge')}
+ ${oval(316,454,313,35,'shadow')}${foot(96)}${foot(514)}
+ ${rect(71,409,523,46,8,'plank','#190902',1.6)}${rect(71,409,523,46,8,'plinth')}
+ ${stripe(76,446,513,4)}${rect(79,439,506,3,1,'#170805')}
+ ${path('M65 413L128 371H529L596 413Z','plank','#321708',2)}
+ ${path('M65 413L128 371H529L596 413Z','polish')}
+ ${oval(310,405,226,20,'shadow')}${oval(144,413,122,27,'shadow')}
+ ${rect(63,410,535,13,4,'plank',dark)}${stripe(63,410,535,5)}${stripe(66,420,529,3)}
+ ${shoe(76)}${shoe(552)}${stripe(138,429,390,3)}
+ ${path('M205 387L220 202H283L294 387Z','grain',dark,2)}${stripe(201,382,93,8)}
  <g class="side"></g>
  <g class="port">
-  ${disc(0,0,28,'cutEdge','#542207',1.4)}
-  ${disc(0,0,24,'endGrain','#301000',1.1)}
-  <g clip-path="url(#bore)">
-   ${repeat(13,i=>path('M'+(i*4-24)+' 10l-1 16','none',i%2?'#ffba6655':'#40140088',.65))}
-   ${disc(0,-9,23.5,'cavity','#290d02',1)}
-  </g>
-  ${path('M-21 17Q0 38 21 17','none','#ffd391',1.2)}
+  ${ring(28,'cut','#241001',1.2)}${ring(25.5,'reverse',dark,.6)}
+  ${ring(24,'plank','#1c0803',1)}
+  <g clip-path="url(#bore)">${ring(25,'bevel')}${disc(0,-8,23.5,'hole','#130903',1.2)}</g>
+  ${path('M-22 15Q0 39 22 15','none',light,1.1)}
  </g>
  <g transform="translate(340 205) scale(.91 1)">
- <g class="rotor">
- ${path(oct(196),'base','#542300',3)}${path(oct(190),'gold','#ffd380',2)}
- ${path(oct(181),'wood')}${path(oct(175),'grain','#642400',3)}
- <g clip-path="url(#face)">${repeat(7,i=>rect(-175+i*50,-180,50,360,0,['#ffbe4722','#76240022','#e9700022'][i%3],'#843608',1)+path('M'+(-174+i*50)+' -175v350','none','#ffe9a0',1))}</g>
- ${path(oct(175),'shade','none')}
- ${disc(0,0,145,'none','#883909',3)}${disc(0,0,142,'none','#ffe598',1)}
- ${disc(0,0,135,'none','#a4591a',1)}
- ${repeat(8,i=>'<g transform="rotate('+45*i+')">'+path('M-33 -162L0 -176 33 -162 30 -149 0 -160 -30 -149Z','gold')+bolt(0,-167)+bolt(0,-151)+'</g>')}
- ${disc(0,0,70,'none','#9d5219',3)}${disc(0,0,65,'none','#ffcf70',2)}
- </g></g>
- ${path('M265 412L296 206H365L375 412Z','#4b1c07')}
- ${path(stand,'grain','#572407',4)}
- <g clip-path="url(#support)">${rect(288,173,115,250,0,'shade','none')}</g>
- ${path('M299 393L316 225M380 393L364 225','none','#ffd27a',3)}
- ${rect(283,388,115,23,5,'brass')}${rect(268,404,145,17,4,'base')}${rect(263,417,156,8,3,'edge')}
- ${bolt(299,398)}${bolt(382,398)}
- ${disc(340,208,52,'gold','#5b2b0b',3)}${disc(340,205,44,'wood')}${disc(340,205,40,'gold')}
- <g class="arm">
- ${path('M335 188L488 111Q521 109 504 142L352 232Z','#492000')}
- ${path('M327 183L487 103Q513 100 507 132L350 227Z','edge','#532702',2)}
- ${path('M343 185L492 107','none','#fff6b0',4)}
- ${path('M370 190L483 130','none','#99500a',3)}
- ${disc(495,119,24,'gold')}${disc(505,122,19,'brass')}${rect(501,107,33,31,7,'edge')}
- ${disc(543,125,36,'knob','#480b03',2)}
- <ellipse cx="531" cy="107" rx="10" ry="5" transform="rotate(-32 531 107)" fill="#fff" opacity=".72"/>
- <circle cx="543" cy="125" r="58" fill="transparent" class="handle"/>
+  <g class="rotor">
+   ${path(oct(196),'plank',dark,1.7)}${path(oct(192),'rim',light,.8)}
+   ${path(oct(187),'metal',dark,.9)}${path(oct(181),'plank',white,.66)}
+   ${path(oct(176),'grain',dark,1.5)}
+   <g clip-path="url(#face)">
+    ${repeat(7,i=>rect(-175+i*50,-180,50,360,0,['#ffeba30c','#33090112','#ffb78112'][i%3],'#24080440',1.1)+path('M'+(-174+i*50)+' -175v350','none','#fff4dc5e',.9))}
+   </g>
+   ${ring(151,'none',dark,2)}${ring(149,'none',light,.9)}${ring(143,'none',low,1.2)}
+   ${stamp}
+   ${repeat(8,i=>use('keeper',0,0,1,i*45))}
+   ${ring(74,'none',dark,1.5)}${ring(71,'none',light,.75)}
+   ${ring(65,'none','metal',3)}${ring(61,'none',dark,1)}
+   ${path(oct(192),'polish')}
+   <path d="${oct(184)}" fill="url(#glint)" opacity="${finish}"/>
+  </g>
+  ${ring(148,'bevel')}${oval(-6,28,96,112,'shadow')}
  </g>
- ${disc(340,205,32,'gold')}${disc(340,205,24,'stud')}${disc(340,205,13,'gold')}
- <g class="arrow" fill="#ffe295"><path d="M574 172Q601 226 568 284" stroke="#ffe295" stroke-width="5" stroke-dasharray="10 10" fill="none"/><path d="M553 300L560 261 590 280Z"/></g>
- ${rect(40,397,206,36,12,'brass')}
- ${rect(37,391,212,22,9,'base')}
- ${path('M40 392L74 360H220L247 392Q250 402 237 402H48Q35 402 40 392','gold')}
- ${path('M52 393L80 366H214L235 393Z','#690510')}
- ${path('M55 393L87 375H208L232 393Z','#ce1c21','none')}
+ ${path('M257 398Q279 335 280 203Q283 165 328 165L362 198L382 398Z','plank',dark,1.2)}
+ ${path('M257 398Q279 335 280 203Q283 165 328 165L362 198L382 398Z','#15070285')}
+ ${path(stand,'grain',dark,2)}${path(stand,'upright')}
+ ${path('M289 393Q307 318 311 207H369Q373 318 391 393','none','metal',3)}
+ ${path('M310 373L323 267H357L370 373Q340 365 310 373Z',band,'rim',2)}
+ ${path('M315 365L327 272H353L365 365Q340 359 315 365Z','none',light,.85)}
+ ${t.id==='standard'?path('M340 287L345 318L340 350L335 318Z','metal'):(t.id==='newyear'?disc(340,317,15,'#9c1413',warm,1):'')+themeArt.place(t.mark,340,317,.98)}
+ ${oval(340,404,101,17,'shadow')}${rect(278,381,124,27,4,'metal',dark)}${rect(291,385,98,15,3,'bronze',light,.8)}
+ ${screw(303,392)}${screw(377,392)}${stripe(269,402,142,11)}${stripe(266,412,148,6)}
+ ${oval(339,219,63,67,'shadow')}
+ ${disc(331,205,51,'bronze',dark,1.4)}${disc(340,205,51,'metal',dark,.85)}
+ ${disc(340,205,48,'reverse',light,1.2)}${disc(340,205,44,band,dark,1)}
+ ${repeat(6,i=>group('rotate('+i*60+' 340 205)',screw(340,166,.68)))}
+ ${disc(340,205,34,'#140904',light,1.5)}
+ ${oval(148,423,121,23,'shadow')}
+ ${rect(37,391,207,38,10,'plank',dark,1.5)}${rect(37,391,207,38,10,'plinth')}
+ ${stripe(37,418,207,7)}
+ ${path('M38 393L70 359Q74 355 82 355H203Q212 355 216 361L245 393Q246 402 237 402H46Q35 402 38 393','metal',dark,1.6)}
+ ${path('M50 393L77 362H208L233 393Z',dark,light,1)}
+ ${path(cushion,'velvet',low,.9)}
+ ${path('M54 390L79 365H207L227 390L208 376H79Z','#19020460')}
  ${marbleLayer}
- ${rect(38,396,210,9,4,'edge')}${rect(37,418,212,9,4,'base')}
+ ${stripe(35,394,211,10)}${rect(48,404,185,13,3,band,'rim',1)}
+ ${stripe(77,409,128,2)}${screw(59,410,.7)}${screw(222,410,.7)}
+ <g class="arm">
+  <g transform="translate(340 205) rotate(-29)">
+   ${rect(0,-11,187,36,15,'#16090369')}
+   ${path('M-7 -15L26 -23L145 -14L178 -22L192 -2L178 24L145 19L28 27L-7 20Z','bronze',dark,1.2)}
+   ${path('M-6 -20L22 -24Q93 -18 152 -17L179 -22V18L153 13L26 20L-6 17Z','rolled',mid,1)}
+   ${path('M15 -21L151 -15','none',white,1.6)}
+   ${path('M34 -12L149 -9Q155 -3 149 4L34 9Q27 0 34 -12','reverse',dark,.8)}
+   ${path('M37 -9L146 -7Q151 -2 146 1L37 6Q32 0 37 -9',band,white,.65)}
+   ${path('M47 -2H136','none',warm,1.3)}
+   ${disc(177,0,26,'metal',dark,1.2)}${disc(177,0,23,'reverse',light,1)}
+  </g>
+  ${rect(492,102,46,38,14,'rolled',dark,1.2)}
+  ${oval(501,120,11,21,'cross',low,.7)}${oval(510,122,9,20,'rolled',dark,.7)}
+  <g class="gripFinish">${disc(543,125,36,'knob','#220d07',1.7)}${disc(543,125,35.5,'orbLight')}
+  ${path('M516 108Q523 91 549 93Q523 99 523 116Z','#ffffff73')}
+  ${oval(528,104,6,3,'#ffffffd8')}${path('M538 157Q564 159 575 130Q570 160 538 157',light)}
+  </g><circle cx="543" cy="125" r="58" fill="transparent" class="handle"/>
+ </g>
+ <g transform="translate(340 205)">
+  ${ring(34,'metal',dark,1.1)}${turned}
+  ${ring(31,'none',white,.8)}${ring(29,'none',low,1.3)}
+  ${ring(22,'reverse',dark,1.2)}${ring(19,'metal',white,.7)}${use('hex',0,0,1.24,14)}
+ </g>
+ <g class="arrow" fill="${light}"><path d="M574 172Q601 226 568 284" stroke="${light}" stroke-width="4" stroke-dasharray="9 11" fill="none"/><path d="M553 300L560 261 590 280Z"/></g>
  </svg>`
 }
 function woodTurn(svg,deg){
  const side=svg.querySelector('.side')
- if(!side.childNodes.length) side.innerHTML='<path stroke="#612700" stroke-width="1"/>'.repeat(8*5)
+ if(!side.childNodes.length){
+  // Local coordinates on each wooden side keep the grain and bands attached as it turns.
+  const url=k=>'url(#'+svg.dataset.prefix+k+')'
+  const stripe=(x,w,fill)=>'<rect x="'+x+'" y="0" width="'+w+'" height="150" fill="'+url(fill)+'"/>'
+  side.innerHTML=('<g><rect width="80" height="150" fill="'+url('sideGrain')+'" stroke="#1c08038c" stroke-width="1.5"/>'+
+   stripe(0,80,'upright')+stripe(3,8,'cross')+stripe(15,1.6,'metal')+stripe(65,1.6,'metal')+stripe(70,8,'cross')+
+   '<path d="M0 1H80M0 148H80" stroke="#ffefce70" stroke-width="1.4"/><rect width="80" height="150" fill="#150903"/></g>').repeat(8)
+ }
  const points=Array.from({length:8},(_,i)=>{
   const a=(i+.5)*Math.PI/4+deg*Math.PI/180
   return [340+178*Math.cos(a),205+196*Math.sin(a)]
@@ -110,15 +197,13 @@ function woodTurn(svg,deg){
   port.setAttribute('transform','matrix('+[tx*a+.8*b,ty*a+.13*b,tx*b-.8*a,ty*b-.13*a,x,y].join(' ')+')')
  }
  points.forEach(([x,y],i)=>{
-  const [u,v]=points[(i+1)%8], offsets=[0,.16,.24,.83,.96,1]
-  const light=Math.max(0,(u-x)/150)
-  for(let j=0;j<5;j++){
-   const p=side.childNodes[5*i+j],a=offsets[j],b=offsets[j+1]
-   p.style.display=(v-y)*80-(u-x)*13<0?'':'none'
-   if(p.style.display==='none')continue
-   p.setAttribute("fill","url(#"+svg.dataset.prefix+(j%2?"gold":light>.46?"grain":"sideGrain")+")")
-   p.setAttribute('d','M'+[x-80*a,y-13*a]+'L'+[u-80*a,v-13*a]+' '+[u-80*b,v-13*b]+' '+[x-80*b,y-13*b]+'Z')
-  }
+  const [u,v]=points[(i+1)%8],panel=side.children[i]
+  const tx=(u-x)/150,ty=(v-y)/150
+  const visible=ty*80-tx*13<0
+  panel.style.display=visible?'':'none'
+  if(!visible)return
+  panel.setAttribute('transform','matrix(-1 -.1625 '+tx+' '+ty+' '+x+' '+y+')')
+  panel.lastElementChild.setAttribute('opacity',Math.max(0,.29-.31*tx+.09*ty))
  })
 }
 const models={wood:'木製クラシック',gold:'ゴールド高級',festival:'紅白お祭り',clear:'透明クリア',retro:'球体レトロ',future:'近未来デジタル'}
@@ -126,8 +211,9 @@ let serial=0
 const loop=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 function machine(c){
  const key='svg'+(++serial)+'_'
- const svg=c.model==='wood'?classic():modern(c)
- return svg.replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key).replace('<svg ','<svg data-prefix="'+key+'" data-model="'+c.model+'" ')
+ const t=themeFor(c)
+ const svg=c.model==='wood'?classic(t):seasonalMachine(modern(c),t)
+ return svg.replaceAll('href="#','href="#'+key).replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key).replace('<svg ','<svg data-prefix="'+key+'" data-model="'+c.model+'" ')
 }
 function modern(c){
  const type=c.model,g=type==='gold',f=type==='festival',cy=type==='future',r=type==='retro',glass=type==='clear'
@@ -218,6 +304,10 @@ function rotate(root,deg){
  const svg=root.querySelector('.machine')
  svg.querySelector('.rotor').setAttribute('transform','rotate('+deg+')')
  svg.querySelector('.arm').setAttribute('transform','rotate('+deg+' 340 205)')
- if(svg.dataset.model==='wood')woodTurn(svg,deg)
+ if(svg.dataset.model==='wood'){
+  // The round grip spins freely on its pin. Its highlight stays under the same light.
+  svg.querySelector('.gripFinish').setAttribute('transform','rotate('+(-deg)+' 543 125)')
+  woodTurn(svg,deg)
+ }
  else tumble(svg,deg)
 }

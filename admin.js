@@ -28,8 +28,22 @@ const num=(k,l,max,min=0,step=1)=>field(k,l,'number','min="'+min+'" max="'+max+'
 function upload(k,label,accept='image/*'){
  return '<label class="upload">'+E(label)+'<input type="file" accept="'+accept+'" data-upload="'+k+'"></label>'
 }
+function imageButtons(k){
+ return '<div class="imageButtons">'+upload(k,edit[k]?'画像を変更':'画像を選択')+
+  (edit[k]?action('clear:'+k,'画像を削除','red'):'')+'</div>'
+}
 function mediaRow(k,label){
- return '<div class="row">'+(edit[k]?'<img src="'+edit[k]+'" alt="">':'')+'<span>'+label+'</span>'+upload(k,edit[k]?'変更':'選択')+(edit[k]?action('clear:'+k,'削除','red'):'')+'</div>'
+ return '<div class="mediaEditor"><div class="row"><span>'+label+'</span>'+
+  (edit[k]?'<img src="'+edit[k]+'" alt="'+label+'">':'<small>未登録</small>')+'</div>'+imageButtons(k)+'</div>'
+}
+function coverEditor(c){
+ const theme=themeFor(c),custom=!!edit.cover
+ const src=edit.cover||(theme.id==='standard'&&c.defaultCover?'course.jpg':'')
+ const sample=src?photo('cover',src,c):theme.id==='standard'?'<div class="noCover">カバー画像なし</div>':themeArt.scene(theme,true)
+ return block('カバー画像','<div id="coverSample" style="aspect-ratio:'+innerWidth+'/'+Math.round(innerHeight*c.height/100)+'">'+sample+'</div>'+
+  imageButtons('cover')+(!custom&&!c.defaultCover&&theme.id==='standard'?action('defaultCover','初期画像を使う'):'')+
+  (src?toggle('showCover','カバー画像を表示'):'')+toggle('showTitle','イベント名を表示'),
+  custom?'削除して保存すると、テーマの標準デザインに戻ります。':'選択中のテーマの標準デザインを使用します。')
 }
 const tabs=[
  ['景品・当選確率・個数制限','景品・在庫','M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 8 6-3 12 8C18-3 22 8 12 8'],
@@ -104,11 +118,8 @@ function prizePage(){
 }
 function eventPage(){
  const c=ev.c
- const src=edit.cover||(c.defaultCover?'course.jpg':'')
- return block('イベント',txt('title','イベント名'))+
- block('カバー画像',(src?'<div id="coverSample" style="aspect-ratio:'+innerWidth+'/'+Math.round(innerHeight*c.height/100)+'">'+photo('cover',src,c)+'</div>':'<div class="noCover">カバー画像なし</div>')+
- '<div class="row">'+upload('cover',src?'画像を変更':'画像を選択')+(src?action('removeCover','削除','red'):action('defaultCover','初期画像を使う'))+'</div>'+
- (src?toggle('showCover','カバー画像を表示'):'')+toggle('showTitle','イベント名を表示'))+
+ return block('イベント',txt('title','イベント名'))+themePicker(c)+coverEditor(c)+
+ fold('背景画像',mediaRow('background','背景画像'))+
  fold('イベントの切り替え','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製')+note('新規・複製したイベントは初期個数から始まります。切り替えは保存後に反映します。'))+
  fold('開催期間・案内',field('start','開始日','date')+field('end','終了日','date')+txt('subtitle','サブタイトル',48)+txt('host','主催者・店舗名')+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
 }
@@ -125,7 +136,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+action('full','全画面表示を切り替える')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.3.0 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.5.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -135,6 +146,7 @@ function checkConfig(c){
  const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
  const str=(s,n)=>typeof s==='string'&&s.length<=n
  const color=s=>typeof s==='string'&&/^#[\da-f]{6}$/i.test(s)
+ if((c.designTheme!==undefined&&!owns(themes,c.designTheme))||(c.autoSeason!==undefined&&typeof c.autoSeason!=='boolean'))return 'デザインテーマを確認してください。'
  if(!Object.entries(defaults).every(([k,v])=>typeof c[k]===typeof v))return '設定が不足しています。'
  if(!str(c.title,32)||!c.title.trim()||!str(c.subtitle,48)||!str(c.label,12)||!c.label.trim()||!str(c.host,32)||!str(c.message,32)||!str(c.notice,600))return 'イベント名・抽選ボタンなどの文字を確認してください。'
  if([c.start,c.end].some(s=>s&&!/^\d{4}-\d\d-\d\d$/.test(s))||c.start&&c.end&&c.start>c.end)return '開催期間を確認してください。'
@@ -318,7 +330,10 @@ function showTab(i){
 }
 function refresh(openId){
  const y=panel.scrollTop,opened=[...panel.querySelectorAll('details[open][data-pid]')].map(n=>n.dataset.pid)
+ const foldKey=n=>(n.closest('[data-pid]')?.dataset.pid||'')+'|'+n.querySelector('summary').textContent
+ const openFolds=new Set([...panel.querySelectorAll('.fold[open]')].map(foldKey))
  showTab(tab)
+ panel.querySelectorAll('.fold').forEach(n=>n.open=openFolds.has(foldKey(n)))
  panel.querySelectorAll('details[data-pid]').forEach(n=>n.open=n.dataset.pid===openId||opened.includes(n.dataset.pid))
  panel.scrollTop=y
 }
@@ -408,6 +423,7 @@ async function switchEvent(id){
 }
 panel.onchange=e=>{
  const el=e.target,k=el.dataset.upload,file=el.files?.[0]
+ if(el.id==='seasonAuto')return applySeason(ev.c.designTheme||'standard',el.checked)
  if(el.id==='eventChoice')return task(()=>switchEvent(el.value))
  if(el.dataset.field?.endsWith('.enabled')){
   const [prize]=source(el.dataset.field)
@@ -429,12 +445,54 @@ panel.onchange=e=>{
    canvas.width=Math.max(1,img.naturalWidth*scale);canvas.height=Math.max(1,img.naturalHeight*scale)
    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
    edit[k]=canvas.toDataURL(k==='cover'?'image/jpeg':'image/png',.9)
+   if(k==='background')ev.c.background=copy(defaults.background)
    if(k==='cover'){ev.c.cover={x:50,y:50,z:100};ev.c.showCover=true}
   }finally{URL.revokeObjectURL(url)}
   dirty=true;refresh()
  })
  el.value=''
 }
+let candidateTheme=null
+function previewSeason(id){
+ candidateTheme=id
+ const demo=$('#demo')
+ $('#applySeason').hidden=false
+ $('#applySeason').textContent='このテーマを使う'
+ $('#endPreview').textContent='戻る'
+ demo.showModal()
+ render($('#demo .stage'),{...merged(draft),designTheme:id,autoSeason:false},edit)
+}
+function applySeason(id,auto){
+ if(loading||!owns(themes,id))return
+ const choice={designTheme:id,autoSeason:auto}
+ const immediate=savedEvent()&&!restoringSettings
+ task(async()=>{
+  try{
+   if(immediate){
+    await write(s=>{
+     checkRevision(s)
+     if(draft.rev!==s.rev)throw Error('別の画面で変更されています。設定を開き直してください。')
+     Object.assign(s.events.find(e=>e.id===ev.id).c,choice)
+     return s
+    })
+    draft.rev=state.rev
+   }else dirty=true
+   Object.assign(ev.c,choice)
+   if(immediate&&ev.id===state.active)render(game,config,pictures)
+   if($('#demo').open)$('#demo').close()
+   refresh()
+   stockNotice(immediate?'デザインテーマを保存しました':'イベントの保存時に反映します')
+  }catch(error){
+   if($('#seasonAuto'))$('#seasonAuto').checked=ev.c.autoSeason===true
+   throw error
+  }
+ })
+}
+$('#applySeason').onclick=()=>applySeason(candidateTheme,false)
+$('#demo').addEventListener('close',()=>{
+ candidateTheme=null;$('#applySeason').hidden=true;$('#endPreview').textContent='プレビューを閉じる'
+ $('#demo .stage').replaceChildren()
+})
 $('#preview').onclick=()=>{
  if(!valid())return
  $('#demo').showModal();render($('#demo .stage'),merged(draft),edit)
@@ -444,6 +502,8 @@ panel.onclick=$("#stockMessage").onclick=e=>{
  const button=e.target.closest('[data-action]')
  if(!button||loading)return
  const [cmd,arg,numText]=button.dataset.action.split(':'),i=Number(arg),c=ev.c,ps=c.prizes
+ if(cmd==='theme')return previewSeason(arg)
+ if(cmd==='resetTheme')return applySeason('standard',false)
  if(['supply','custom','undoStock','resetStock','resetAllStock'].includes(cmd))return supplyAction(cmd,arg,numText,button)
  if(cmd==='editPrize'){
   const line=panel.querySelector('[data-pid="'+arg+'"]')
@@ -461,10 +521,6 @@ panel.onclick=$("#stockMessage").onclick=e=>{
   if(!confirm('このイベントの抽選履歴と累計当選個数を消去しますか？\n在庫は変わりません。「設定を保存」で確定します。'))return
   resets[ev.id]=true;delete restored[ev.id]
   ev.total=0;ev.counts={}
- }
- if(cmd==='removeCover'){
-  if(!confirm('カバー画像を削除しますか？'))return
-  delete edit.cover;c.defaultCover=false;c.showCover=false
  }
  if(cmd==='defaultCover'){c.defaultCover=true;c.showCover=true}
  if(cmd==='full')return $('#full').click()
@@ -485,8 +541,14 @@ panel.onclick=$("#stockMessage").onclick=e=>{
   return task(()=>switchEvent(e.id))
  }
  if(cmd==='clear'){
-  if(!confirm('この素材を削除しますか？'))return
-  delete edit[arg];if(arg==='cover')c.defaultCover=false
+  if(!edit[arg])return
+  const name=({cover:'カバー画像',logo:'店舗ロゴ',background:'背景画像'})[arg]||'景品画像'
+  if(!confirm(name+'を削除しますか？'+(arg==='cover'?'テーマの標準デザインに戻ります。':'')+'「設定を保存」で端末から削除します。'))return
+  delete edit[arg]
+  if(arg==='cover'){c.defaultCover=true;c.showCover=true;c.cover=copy(defaults.cover)}
+  if(arg==='background')c.background=copy(defaults.background)
+  dirty=true;refresh();stockNotice('画像の削除は「設定を保存」で確定します')
+  return
  }
  if(cmd==='newPrize'){
   const p={...newPrize(),limited:false,initial:0}
@@ -510,7 +572,11 @@ $('#save').onclick=()=>{
    if(draft.rev!==s.rev)throw Error("抽選履歴が変更されました。もう一度設定を開いてください。")
    for(const e of draft.events){
     prepareInventory(e)
-    if(assets[e.id])media.put(assets[e.id],e.id)
+    if(assets[e.id]){
+     // Replace the event record instead of merging old image keys back in.
+     if(Object.keys(assets[e.id]).length)media.put(assets[e.id],e.id)
+     else media.delete(e.id)
+    }
     if(resets[e.id]||restored[e.id]){
      rows.delete(rangeFor(e.id));e.seq=0
      for(const r of restored[e.id]||[])rows.put(r,[e.id,++e.seq])
@@ -527,11 +593,52 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.3.0')
-  el.textContent=reg.active&&(await cache.keys()).length>=25?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
+  const cache=await caches.open('garapon:'+reg.scope+':2.5.0')
+  el.textContent=reg.active&&(await cache.keys()).length>=27?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
- if(reg.active&&!reg.installing&&!reg.waiting&&navigator.onLine)return reg.update()
-}).catch(console.error)
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ const sw=navigator.serviceWorker,release=document.querySelector('meta[name="app-version"]').content
+ let checking=false,pendingRelease='',timer,lastInteraction=0
+ const noteInteraction=()=>{lastInteraction=Date.now()}
+ for(const name of ['pointerdown','pointerup','keydown'])addEventListener(name,noteInteraction,true)
+ function applyUpdate(){
+  clearTimeout(timer)
+  if(!pendingRelease||document.hidden)return
+  if(busy||loading||admin.open||!pinDialog.hidden||!result.hidden||$('#demo').open||
+    document.querySelector(':active .handle')||Date.now()-lastInteraction<1500){
+   timer=setTimeout(applyUpdate,1000)
+   return
+  }
+  // A versioned navigation uses the newly installed release even offline.
+  const url=new URL(location.href)
+  url.searchParams.set('v',pendingRelease)
+  pendingRelease=''
+  location.replace(url.href)
+ }
+ function askVersion(){sw.controller?.postMessage('garapon:version')}
+ sw.addEventListener('message',e=>{
+  if(e.source!==sw.controller||e.data?.type!=='garapon:version')return
+  if(e.data.release.localeCompare(release,'en',{numeric:true})>0){
+   pendingRelease=e.data.release
+   applyUpdate()
+  }
+ })
+ sw.addEventListener('controllerchange',askVersion)
+ async function checkUpdate(){
+  if(checking||document.hidden)return
+  checking=true
+  try{
+   askVersion()
+   const reg=await sw.register('./sw.js',{updateViaCache:'none'})
+   if(reg.active&&!reg.installing&&!reg.waiting&&navigator.onLine)await reg.update()
+   askVersion()
+  }catch{}finally{checking=false}
+ }
+ addEventListener('online',checkUpdate)
+ addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();applyUpdate()}})
+ setInterval(checkUpdate,600000)
+ checkUpdate()
+}
 boot()

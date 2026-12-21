@@ -1,0 +1,2467 @@
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-version" content="2.5.0">
+<meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
+button,input,select{font:inherit}
+button{cursor:pointer;touch-action:manipulation;border:none;color:inherit;background:none}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+.stage,#result{position:fixed;inset:0;overflow:hidden;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:var(--fg);background:var(--bg);display:flex;align-items:center;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);--unit:min(1vw, .75vh);--unit:min(1vw,.75dvh)}
+.photo,.veil{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.photo img{position:absolute;min-width:100%;min-height:100%}
+.cover{height:45%;mask-image:linear-gradient(black 47%,transparent);-webkit-mask-image:linear-gradient(black 47%,transparent)}
+.veil{background:radial-gradient(ellipse at 50% 52%,#f6d57622,transparent 52%),linear-gradient(#001c18a6, #00191465 22%,transparent 42%,#00181155),linear-gradient(90deg,#00161144,transparent 35% 65%,#00161144)}
+.custom .veil{background:#0002}
+.tools{position:fixed;right:max(env(safe-area-inset-right),14px);top:calc(14px + env(safe-area-inset-top));display:flex;gap:8px}
+.tools button{background:#00251e78;color:#fffef0;border:1px solid #fff5;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.tools svg,.hint svg,.start svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#gear:active{background:#896521}
+.heading,.prizes,.start,.hint,.device,.test{position:relative}
+.heading{padding-top:3.6vh;max-width:96%;text-shadow:0 2px 6px #001913,0 1px 18px #00190c;line-height:1.25}
+.brand{display:flex;justify-content:center;align-items:center;color:#ffe7a1;font:600 calc(var(--unit)*2.05) Georgia,serif;letter-spacing:.24em;gap:1em}
+.brand:before,.brand:after{content:"";width:4em;height:1px;background:linear-gradient(90deg,transparent,#ffe7a1)}
+.brand:after{transform:rotate(180deg)}
+.brand svg{width:2.45em;filter:drop-shadow(0 1px 3px #302007)}
+h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;font-weight:800;letter-spacing:.055em;overflow-wrap:anywhere}
+.subtitle{font-size:calc(3.15 * var(--unit));letter-spacing:.09em;font-weight:600}
+.device{width:100%;min-height:0;flex:1;margin:.8vh 0;touch-action:none}
+.machine{width:100%;height:100%;display:block;overflow:visible}
+.handle{cursor:grab;pointer-events:all}
+.prizes{display:flex;width:min(95%,100 * var(--unit));justify-content:center;margin:1vh 0 3vh}
+.prize{flex:1;display:flex;justify-content:center;align-items:center;gap:calc(var(--unit)*1.3);font-size:calc(var(--unit)*2.65);font-weight:bold;line-height:1.3;position:relative}
+.prize+.prize:before{position:absolute;left:0;content:"";height:85%;width:1px;background:linear-gradient(transparent,#ffdf8580,transparent)}
+.prize strong{font:700 1.55em Georgia,serif;margin-right:.1em}
+.prize small{font-size:.94em;color:#ffe19b;display:block;letter-spacing:.12em}
+.ball{display:inline-block;width:calc(6.4*var(--unit));aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse 23% 16% at 32% 21%,#fffffff5,transparent),radial-gradient(at 37% 29%,#fff7,transparent 35%,#0002 47%,#0006 65%,#fff6 74%,#0009 85%),var(--ball);box-shadow:inset 0 1px 3px #fff9,0 3px 5px #0008}
+.start{flex:none;font-weight:800;line-height:1.2;letter-spacing:.09em;font-size:calc(4.6*var(--unit));display:flex;align-items:center;justify-content:center;gap:.55em;width:min(83%,78*var(--unit));height:min(10vh,14*var(--unit));background:linear-gradient(#ffffffa3,transparent 49%,#701e001f 75%,#fff3),var(--btn);border-radius:100px;border:2px solid #fff3be;box-shadow:inset 0 0 0 3px #71410061,inset 0 0 0 5px #fff6,0 5px 0 #94601c,0 8px 17px #0008;color:#073829;text-shadow:0 1px 1px #fff6}
+.start svg{width:1.15em;stroke-width:2.3}
+.start:active{transform:translateY(3px)}
+.hint{display:flex;align-items:center;gap:.55em;margin:2.2vh 0 2.7vh;font-size:calc(2.35*var(--unit));letter-spacing:.055em;opacity:.9}
+.hint svg{width:1.35em}
+.test{position:absolute;top:5px;left:5px;padding:5px;background:#b21e05;color:white;border-radius:5px}
+@media(max-aspect-ratio: 4/5){
+.heading{padding-top:6vh}.brand{font-size:2.45vw}.subtitle{font-size:3.8vw}
+.device{max-height:86vw;margin:auto 0}.machine{width:110%;margin-left:-5%}
+.prizes{margin:1vh 0 3.5vh}.prize{flex-direction:column;font-size:3.35vw}.ball{width:8.8vw}
+.start{font-size:5.7vw;height:16vw;width:86%}.hint{font-size:3.2vw;margin:2.5vh 0 4vh}
+}
+@media(max-width:600px){
+.tools{top:calc(env(safe-area-inset-top) + 8px);right:9px;gap:5px}.tools button{width:35px;height:35px}.tools svg{width:18px}
+.heading{padding-top: max(7vh,47px)}.brand{font-size:2.85vw}
+}
+@media(max-height:700px) and (orientation:portrait){
+.hint{margin-bottom:2vh}.prizes{margin-bottom:2.5vh}.device{margin:0}
+}
+#result{z-index:3;justify-content:center;background:radial-gradient(circle,var(--glow),#00261d 68%);color:white;text-shadow:0 3px 9px #0008;touch-action:none}
+#result article{position:relative;animation:pop .5s ease-out;font-size:calc(5*var(--unit));font-weight:bold}
+#result h2{font:900 calc(19*var(--unit)) "Noto Serif CJK JP",serif;margin:0;color:#ffedab}
+#result strong{font:bold calc(23*var(--unit)) Georgia}
+#result .ball{width:calc(23*var(--unit));display:block;margin:5vh auto 0;box-shadow:0 0 80px var(--ball)}
+#result p{font-size:calc(3.5*var(--unit))}
+#result i{position:absolute;top:-6%;width:10px;height:18px;animation:fall linear infinite}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+@keyframes fall{to{transform:translate(35px,112vh) rotate(680deg) rotateX(960deg)}}
+.machine{transform:translateX(2.5%)}
+@media(min-width:640px) and (orientation:portrait){
+ .prize{flex-direction:row;font-size:2.85vw}.ball{width:6.3vw}
+ .start{height:13vw;font-size:4.9vw}.hint{font-size:2.5vw;margin:2vh 0 2.5vh}.heading{padding-top:4vh}
+ .device{margin:.5vh 0}.prizes{margin-bottom:2.8vh}
+}
+.machine{transform:translateX(2.5%)}
+@media(min-width:640px) and (orientation:portrait){
+ .prize{flex-direction:row;font-size:2.85vw}.ball{width:6.3vw}
+ .start{height:13vw;font-size:4.9vw}.hint{font-size:2.5vw;margin:2vh 0 2.5vh}.heading{padding-top:4vh}
+ .device{margin:.5vh 0}.prizes{margin-bottom:2.8vh}
+}
+#demo{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;border-radius:0}
+#demo>button{position:fixed;right:5px;top:calc(env(safe-area-inset-top) + 5px);background:#000b;color:white}
+.banner .heading{min-height:21vh;display:flex;align-items:flex-end}
+.banner .veil{background:linear-gradient(transparent 18%,#00181133 52%,#00181155)}
+.start span{white-space:nowrap;min-width:0}
+.widePrizes .prize{flex-direction:column;font-size:calc(2.55*var(--unit))}
+#result.longRank h2{font-size:calc(14*var(--unit))}
+@media(max-height:740px) and (orientation:portrait){
+ .banner .heading{min-height:19vh}
+ .prizes{margin-top:0}.prize{gap:2px}
+ .hint{margin-top:2.3vh}
+}
+.stage .cover{height:var(--cover);border-radius:var(--corner);clip-path:inset(0 round var(--corner))}
+.stage h1{color:var(--title);font-weight:var(--bold)}
+.stage .brand,.stage .prize small{color:var(--accent)}
+.stage .start{border-radius:var(--buttonRadius)}
+.stage.reverse .arrow{transform:translateY(414px) scaleY(-1)}
+.heading{max-height:32%;flex-shrink:0}
+.org{height:4vh;display:flex;gap:10px;justify-content:center;align-items:center;font-weight:600;font-size:calc(2.8*var(--unit)*var(--text))}
+.org img{height:100%;max-width:30vw;object-fit:contain}
+.subtitle,.org{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:95vw}
+.subtitle{font-size:calc(3.3*var(--unit)*var(--text))}
+.hint{font-size:calc(2.65*var(--unit)*var(--text));min-height:1.4em}
+.notice{padding:3px 9px;border:1px solid #fff7;border-radius:20px}
+.prizeImg{width:calc(7*var(--unit));height:calc(7*var(--unit));object-fit:contain}
+.prize{min-width:0}.prize>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prizes.many{overflow:auto;justify-content:flex-start;padding-bottom:5px;flex-shrink:0}
+.many .prize{min-width:19%}
+#result{background:radial-gradient(circle,var(--glow),transparent 68%),var(--result)}
+#result h2{font-size:calc(var(--rank)*var(--unit))}
+#result strong{font-size:calc(var(--num)*var(--unit))}
+#result img{display:block;max-width:48vw;height:17vh;object-fit:contain;margin:2vh auto}
+#result article{max-width:95%;max-height:98%;overflow:auto;overflow-wrap:anywhere}
+#result.card article{padding:3vh 5vw;background:#111a;border:2px solid #fff7;border-radius:26px}
+#result.card{font-size:90%}
+.startup{margin:auto;color:white}
+.noMotion *{animation:none!important;transition:none!important}
+:root{--sheet:#f2f3f7;--paper:white;--ink:#17232e;--low:#677282;--line:#dfe3ea;--action:#007559;--chip:#e3f2ed;--alert:#cb312c;--blue:#0565d5;color-scheme:light}
+:root[data-mode=dark]{--sheet:#121418;--paper:#21252a;--ink:#fff;--low:#b0b8bf;--line:#3c414b;--action:#54ddb3;--chip:#204539;--alert:#ff837d;--blue:#70b3ff;color-scheme:dark}
+@media(prefers-color-scheme:dark){
+:root[data-mode=system]{--sheet:#121418;--paper:#21252a;--ink:#fff;--low:#b0b8bf;--line:#3c414b;--action:#54ddb3;--chip:#204539;--alert:#ff837d;--blue:#70b3ff;color-scheme:dark}
+}
+dialog{border:0;border-radius:22px;background:var(--sheet);color:var(--ink);padding:0;box-shadow:0 30px 100px #0005}
+dialog::backdrop{background:#001d19b0;backdrop-filter:blur(6px)}
+dialog[open]{animation:sheet .2s ease-out}
+@keyframes sheet{from{opacity:0;transform:translateY(12px)}}
+#pin{width:min(90vw,385px);padding:24px;text-align:center;background:var(--paper)}
+#pin h2{font-size:21px;margin:0 0 16px}
+#pin input{width:100%;padding:13px;text-align:center;background:var(--sheet);border:0;border-radius:12px;font-size:20px}
+#pin p{color:var(--alert)}
+#pin footer,#admin header,#bar,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#pin button,#admin button,.upload{min-height:44px;color:var(--blue);font-weight:500;padding:7px;cursor:pointer}
+#pin .primary{padding:9px 21px;border-radius:12px;background:#007559;color:white}
+#admin{width:min(1040px,97vw);height:92dvh;max-width:100%;max-height:100%;font-size:calc(16px * var(--ui,1))}
+#admin[open]{display:flex;flex-direction:column}
+#admin header{padding:5px 16px;background:var(--paper);border-bottom:1px solid var(--line);flex:none}
+#admin #save{font-weight:700;color:var(--action)}
+#admin.saving{pointer-events:none;opacity:.7}
+#admin button:disabled{opacity:.45}
+#panel h3{margin:18px 10px 8px;font-size:.91em;font-weight:600;color:var(--low)}
+#panel>h3:first-child{margin-top:0}
+.group,.prizeEdit,#prob,.metrics>div{border-radius:15px;background:var(--paper);padding:0 15px;overflow:hidden}
+.group>button,.group>.upload{display:block;text-align:left;width:100%}
+.note{color:var(--low);font-size:.84em;margin:8px 10px 14px;line-height:1.65}
+.group>.note{margin:0;padding:12px 0}
+.row{position:relative;min-height:53px;padding:6px 0;line-height:1.45}
+.row>span:first-child,.row>img+span{flex:1;overflow-wrap:anywhere}
+.row img{width:45px;height:45px;object-fit:contain;border-radius:7px}
+.row+.row,.group>button+button,.prizeEdit>.row,.group>.note+.note{border-top:1px solid var(--line)}
+.row input,.row select,textarea{font:inherit;min-width:0;border:0;background:var(--sheet);padding:9px;border-radius:8px;text-align:right;color:var(--ink);width:55%;font-size:16px;accent-color:var(--action)}
+.row input[type=number]{width:94px}
+.row input[type=color]{width:52px;height:38px;padding:2px}
+.row input[type=range]{background:none;width:42%;padding:0;height:34px}
+.row output,.row small,summary span,.stat span{color:var(--low);font-size:.86em}
+.row input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;width:50px;height:30px;border-radius:20px;background:#858b925c;transition:.16s;cursor:pointer}
+.row input[type=checkbox]:checked{background:#27bb69}
+.row input[type=checkbox]:before{content:"";position:absolute;inset:2px auto auto 2px;width:26px;height:26px;background:white;border-radius:50%;box-shadow:0 1px 4px #0003;transition:.16s}
+.row input:checked:before{transform:translateX(20px)}
+.stack{align-items:stretch;flex-direction:column}
+textarea{width:100%;text-align:left;resize:vertical}
+.upload{position:relative;display:inline-flex;align-items:center}
+.upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#admin .red{color:var(--alert)}
+.prizeEdit{margin-bottom:9px}
+summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'›';font-size:22px;color:var(--low)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metrics>div{padding:16px;color:var(--low);font-size:.87em}
+.metrics b{display:block;color:var(--action);font-size:1.5em}
+.stat{padding:9px 0;font-size:.9em}
+.stat span{float:right}progress{width:100%;height:12px}
+.periods{max-height:260px;overflow:auto}
+#demo>button{z-index:4}
+#admin button:active{opacity:.6}
+@media(max-width:900px){
+ #admin{width:100%;height:100dvh;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+}
+@media(max-width:680px){
+ .row{font-size:.92em;gap:5px}
+ .group,.prizeEdit{padding:0 11px}
+ .row select,.row input{max-width:59%}
+ .upload input{max-width:100%}
+}
+#panel{flex:1;min-height:0}
+#demo>button{padding:10px;border-radius:10px}
+#admin header{min-height:56px}
+#admin button:focus-visible{outline:2px solid var(--action);outline-offset:-2px}
+#panel .group>button{padding-inline:0}
+#panel .row>button{white-space:nowrap}
+#panel .upload{white-space:nowrap}
+#panel .row:first-child>span{min-width:0}
+#admin .group>.upload{line-height:32px;padding-inline:0}
+#admin .group>button+label.upload{border-top:1px solid var(--line)}
+#demo .stage{pointer-events:none}
+#result article{position:relative;text-shadow:0 2px 4px #0009,0 2px 16px #0007}
+#result.card article{background:#061510c4}
+#result article>div{line-height:1.18}
+#result article>img{border-radius:10px}
+#result .ball{box-shadow:inset 0 1px 4px #fff9,0 6px 18px #0004,0 0 80px var(--ball)}
+#result.noGlow .ball{box-shadow:0 3px 9px #0005}
+#result.noGlow{background:var(--result)}
+#result:not(.card) article{scrollbar-width:none}
+#result p{margin:2vh 0}
+#result .ball{margin-top:3vh}
+#result h2{line-height:1.28}
+#result .ball,#result img{margin-bottom:1vh}
+#result i{pointer-events:none}
+
+#result article{overflow:visible}
+#result article{max-height:none}
+@media(max-height:675px){
+ #result .ball{width:calc(17*var(--unit))}
+}
+#bar,#admin header{box-sizing:border-box}
+#admin nav button{line-height:1.3}
+#admin .prizeEdit summary{-webkit-user-select:none;user-select:none}
+#admin input[type=range]{touch-action:pan-y}
+@media(min-width:681px) and (max-width:830px){
+ #admin nav button{font-size:min(.94em,15px)}
+}
+.noSwitch dialog[open],.noSwitch #result article,.noSwitch #panel{animation:none}
+@media(max-width:480px){
+ .hint{font-size:calc(3.03*var(--unit)*var(--text))}
+}
+
+.tools svg{pointer-events:none}
+.tools button{width:44px;height:44px}
+#gear.holding{box-shadow:0 0 0 3px #ffdf84;background:#705523}
+@media(max-width:600px){.tools{top:calc(env(safe-area-inset-top) + 3px)}}
+/* Never leave a closed full-screen sheet in the touch hit area. */
+dialog:not([open]),#pin[hidden]{display:none!important;pointer-events:none!important}
+dialog.compat[open]{position:fixed;inset:0;margin:auto;z-index:12;box-shadow:0 0 0 150vmax #001611a6}
+#demo.compat[open]{z-index:13;display:block}
+@supports not (height:100dvh){#admin{height:96vh}}
+.tools{z-index:2}
+#pin{position:fixed;inset:0;z-index:15;width:100%;height:100%;overflow:auto;display:flex;align-items:flex-start;padding:12px;background:rgba(0,29,24,.85);color:var(--ink);overscroll-behavior:contain}
+#unlock{width:min(94vw,395px);margin:auto;background:var(--paper);padding:clamp(16px,3vh,28px);border-radius:24px;box-shadow:0 20px 60px #0005}
+.padlock{width:34px;height:34px;stroke:var(--action);stroke-width:1.7;stroke-linecap:round;fill:none;margin-bottom:8px}
+#pin h2{letter-spacing:.04em}
+#pin input{font-size:24px;letter-spacing:.18em;padding:12px;outline-color:var(--action);color:var(--ink)}
+#pin input::placeholder{font-size:18px;letter-spacing:.04em}
+#pin p{margin:10px 0;min-height:21px;font-size:13px;color:var(--low)}
+#digits{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 18px}
+#digits button{height:clamp(46px,7vh,60px);border-radius:13px;font-size:25px;font-weight:600;color:var(--ink);background:var(--sheet);-webkit-tap-highlight-color:transparent}
+#digits button[data-digit=clear],#digits button[data-digit=back]{font-size:14px;color:var(--action)}
+#digits button:active{background:var(--chip);transform:scale(.94)}
+#pin footer button{flex:1;font-size:16px}
+#pin .primary{font-weight:700}
+@media(max-height:655px){.padlock{display:none}#pin h2{margin-bottom:10px}#digits{margin-bottom:12px}}
+#result.quiet article{animation:none}
+#admin{--spacing:clamp(14px,3vw,32px);--border:1px solid var(--line);font-variant-numeric:tabular-nums}
+#admin header{display:grid;grid-template-columns:1fr auto 1fr;border:0;padding:5px var(--spacing)}
+#admin header h2{font-size:20px;margin:0}
+#admin header button{color:var(--action);font-size:16px;padding:0}
+#admin header button:first-child{text-align:left}
+#admin header button:last-child{text-align:right}
+#admin nav{display:grid;grid-template-columns:1.55fr 1fr 1fr;padding:6px var(--spacing) 14px;background:var(--paper);border-bottom:var(--border);gap:7px}
+#admin nav button{font-weight:650;display:flex;justify-content:center;align-items:center;gap:7px;min-height:46px;border-radius:12px;font-size:16px;color:var(--low);background:var(--sheet)}
+#admin nav button[aria-pressed=true],#admin #save,#admin .customSupply button{color:white;background:#00634d}
+#admin nav b{display:none}
+#admin nav svg{flex:none;width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#panel{padding:24px var(--spacing) 48px;overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px}
+#admin .sectionHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:13px}
+#admin #panel .sectionHead h3,#panel>h3{font-size:1.18em;font-weight:700;margin:0;color:var(--ink)}
+#admin .sectionHead span{font-size:13px;color:var(--action);display:flex;align-items:center;gap:5px}
+.sectionHead span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#22ad7d}
+#admin #panel>h3{margin:22px 0 12px}
+#admin #panel>h3:first-child{margin-top:0}
+.stockList{display:grid;gap:10px}
+.stock,.fold,.prizeEdit,.group{background:var(--paper);border:var(--border);border-radius:16px}
+.stock{display:grid;grid-template-columns:1fr minmax(118px,auto) minmax(286px,41%);grid-template-areas:"name left quick" "info left reset";align-items:center;column-gap:12px;row-gap:3px;padding:14px 17px 8px}
+.stockInfo{grid-area:name;min-width:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
+.stockInfo>div{display:flex;align-items:center;gap:9px}
+.stockInfo b{font-size:1.25em}
+.stockInfo>span{font-weight:550}
+.swatch{flex:none;display:inline-block;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002,inset 0 -3px 5px #0003,0 1px 3px #0001;background-image:radial-gradient(circle at 32% 23%,white,transparent 45%)!important}
+.inventoryMeta{grid-area:info;font-size:.93em;color:var(--low);padding:4px 0;overflow-wrap:anywhere}
+.balance{grid-area:left;text-align:center;color:var(--action);font-size:15px;overflow-wrap:anywhere;line-height:1.25}
+.balance strong{font-size:34px;letter-spacing:-.03em}
+.balance small{display:inline-block;border-radius:8px;padding:4px 9px;font-size:14px;font-weight:bold;margin-top:3px;background:var(--chip)}
+.low .balance{color:var(--orange,#b34c00)}
+.low .balance small{background:#fff0de;color:#ae4700}
+.out .balance{color:var(--alert)}
+.out .balance small{background:#ffebe9;color:#bf2925}
+.infinite .balance{color:var(--low);font-size:18px}
+:root[data-mode=dark] .low{--orange:#ffb06a}
+@media(prefers-color-scheme:dark){:root[data-mode=system] .low{--orange:#ffb06a}}
+.quick{grid-area:quick;display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:6px}
+#admin .quick button,#admin .toPrize,#admin .newPrize{border-radius:10px;background:var(--chip);color:var(--action);font-weight:700;font-size:18px;min-height:46px;padding:4px}
+#admin .quick button:last-child{font-size:15px;color:var(--ink);background:var(--sheet)}
+#admin .resetOne{grid-area:reset;color:var(--low);font-size:14px;padding:3px 0;justify-self:end}
+#admin .resetOne:before{content:"↺ ";font-size:17px}
+#admin .toPrize{grid-column:3;grid-row:1/3;align-self:center;justify-self:end;background:none;font-size:15px}
+.toPrize:after{content:" ›";font-size:18px}
+#admin .resetAll,#admin .newPrize{width:100%;font-weight:600;border:var(--border);background:var(--paper);border-radius:13px;margin-top:12px;min-height:50px;font-size:16px;color:var(--action)}
+.customSupply{display:flex;grid-area:3/1/4/-1;border-top:var(--border);padding:10px 0 4px;gap:9px;justify-content:flex-end}
+.customSupply input{background:var(--sheet);border:var(--border);border-radius:10px;min-width:0;width:130px;padding:8px 12px;font-size:18px}
+#admin .customSupply button{padding:10px 18px;border-radius:10px}
+.editorHead{margin-top:26px}
+#prob{background:none;padding:0 0 12px;font-size:16px;font-weight:600;color:var(--action)}
+#admin #prob.red{color:var(--alert)}
+.prizeEdit>summary{min-height:64px}
+.prizeEdit summary>div{flex:1;display:flex;align-items:baseline;gap:12px;overflow-wrap:anywhere}
+.prizeEdit summary>span{font-size:17px;color:var(--action);font-weight:600}
+.prizeEdit summary small{color:var(--low);font-size:15px}
+details[open]>summary:after{transform:rotate(90deg)}
+summary:after{margin-left:auto}
+.fold{padding:0 15px;margin-top:12px}
+.foldBody{border-top:var(--border);padding:8px 0 14px}
+.foldBody>button,.foldBody>.upload{display:block;width:100%;text-align:left}
+.foldBody>.upload{line-height:32px}
+.prizeEdit .fields{padding-bottom:10px;border-top:var(--border)}
+.prizeCount{color:var(--low);font-size:.95em;padding:10px 0 0}
+#admin .initialField{border-top:var(--border)}
+#admin .row input[type=number]{width:128px}
+#admin .timerRow input[type=number]{width:90px;text-align:center;font-weight:600}
+#admin .timerRow input:invalid{outline:2px solid var(--alert)}
+#admin .row{min-height:58px;font-size:16px}
+#admin .row input[type=checkbox]{margin:0}
+#admin .row input[type=checkbox]:checked{background:#04845d}
+#coverSample{position:relative;overflow:hidden;border-radius:12px;margin-top:14px}
+#coverSample .cover{height:100%;mask:none;-webkit-mask:none}
+.noCover{padding:45px;text-align:center;color:var(--low);background:var(--sheet);border-radius:12px;margin-top:14px}
+#quickStats{font-weight:600;padding:16px 0;border-bottom:var(--border)}
+#historyPanel .group{padding:0 9px}
+#historyPanel{padding-bottom:12px;border-bottom:var(--border)}
+.version{padding-top:24px;font-size:13px;text-align:center;color:var(--low)}
+#offline{display:block;padding:3px}
+#saveBar,#stockMessage:not(:empty){display:flex;align-items:center;justify-content:space-between;padding:13px var(--spacing);gap:8px;background:var(--paper);border-top:var(--border);flex:none}
+#saveState{font-size:16px;color:var(--action)}
+#saveState small{display:block;color:var(--low);margin-top:2px}
+#saveState.red small{color:inherit}
+#admin #save{font-size:18px;border-radius:14px;min-height:52px;font-weight:bold;min-width:42%}
+#admin #stockMessage:not(:empty){padding-block:5px;background:var(--chip);color:var(--action);font-size:15px;min-height:48px}
+#admin #stockMessage button{color:var(--action);font-weight:bold;text-decoration:underline;flex:none}
+@media(max-width:700px){
+ #admin{--spacing:13px;font-size:16px}
+ #admin nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding-block:1px 10px}
+ #admin nav button{padding:5px;font-size:14px;gap:4px}
+ #admin nav button span{display:none}
+ #admin nav b{display:block}
+ #admin nav svg{width:17px}
+ #admin header{min-height:50px}
+ #panel{padding:17px var(--spacing) 34px}
+ #admin #panel .sectionHead h3{font-size:18px}
+ #admin .sectionHead span{font-size:12px}
+ .stock{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name left" "info left" "quick quick" "reset reset";padding:12px 13px 4px;gap:4px}
+ .stockInfo{gap:4px 10px}
+ .stockInfo b{font-size:19px}
+ .stockInfo>span{font-size:15px}
+ .inventoryMeta{font-size:14px}
+ .balance{min-width:80px;max-width:120px;font-size:14px}
+ .balance strong{font-size:30px}
+ .balance small{font-size:13px}
+ .quick{margin-top:6px}
+ #admin .toPrize{grid-area:quick;min-height:40px;font-size:14px}
+ .customSupply{grid-area:5/1/6/-1}
+ #admin .resetOne{min-height:40px}
+ #admin .infinite{grid-template-areas:"name left" "info link";padding-bottom:9px}
+ #admin .infinite .toPrize{grid-area:link;padding:0}
+ .infinite .balance{font-size:16px;text-align:right}
+ .prizeEdit summary>div{flex-direction:column;gap:0}
+ .prizeEdit .fields .fold{padding:0 8px}
+ .swatch{width:19px;height:19px}
+ #admin #save{font-size:17px;min-width:39%;min-height:49px}
+ #saveState{font-size:14px}
+ #saveBar{padding-block:10px}
+ #admin #stockMessage:not(:empty){font-size:14px}
+}
+@media(max-width:390px){#admin nav svg{display:none}#admin .row{font-size:15px}.quick{gap:4px}#admin .quick button{font-size:16px}#admin .quick button:last-child{font-size:14px}.inventoryMeta{font-size:13px}}
+
+#pin .accessVersion{font-size:14px;font-weight:600;color:var(--action);margin:-6px 0 12px}
+
+/* 等級の並び替え */
+.gradeInfo{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-bottom:12px}
+.gradeInfo #prob{padding-bottom:0}
+#sortHint{font-size:13px;color:var(--low)}
+#gradeList{display:flow-root}
+.prizeEdit>summary:after{order:1}
+.prizeEdit>summary>div{min-width:0}
+#admin .sortGrip{order:2;display:grid;place-items:center;flex:none;align-self:stretch;width:48px;margin-right:-10px;margin-left:-6px;cursor:grab;color:var(--low);border-radius:10px;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sortGrip svg{pointer-events:none;width:24px;height:24px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#panel.sorting{overflow-anchor:none;user-select:none;-webkit-user-select:none;cursor:grabbing}
+.sorting .prizeEdit>.fields{display:none}
+.sorting .prizeEdit:not(.lifted){transition:transform .19s cubic-bezier(.2,.75,.25,1)}
+.sorting .prizeEdit.lifted{position:relative;z-index:3;box-shadow:0 9px 22px #00271f29,0 2px 6px #00271f14;border-color:var(--action);transition:box-shadow .15s,border-color .15s}
+#admin .lifted .sortGrip{cursor:grabbing;opacity:1;color:var(--action)}
+@media(max-width:370px){
+ .prizeEdit>summary{gap:6px}
+ .prizeEdit>summary>span{font-size:15px}
+ #sortHint{font-size:12px}
+ .gradeInfo #prob{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ #panel.sorting .prizeEdit{transition:none}
+}
+
+/* Theme illustrations remain below the machine and touch controls. */
+.themeScene,.seasonFX,.seasonShade,.seasonBurst{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.stage:not([data-season=standard]) .veil{background:linear-gradient(transparent 0%,#0e071f4d 15%,transparent 33%,transparent 51%,var(--ground) 82%,transparent 100%)}
+.stage:not([data-season=standard]) .heading{text-shadow:0 2px 3px #130a26,0 0 18px var(--ground)}
+.stage:not([data-season=standard]) .brand:before,.stage:not([data-season=standard]) .brand:after{background:linear-gradient(90deg,transparent,var(--trim))}
+.stage:not([data-season=standard]) .start{border-color:var(--trim);box-shadow:inset 0 0 0 3px #14061766,inset 0 0 0 5px #fff7,0 4px 0 var(--lacquer),0 9px 18px #0006;color:#30171c}
+.stage[data-season=summer] .start,.stage[data-season=christmas] .start{color:white;text-shadow:0 1px 4px #6e0d13}
+.stage[data-season=white] .start,.stage[data-season=golf] .start{color:#0b3048}
+.stage[data-season=valentine] h1,.stage[data-season=sakura] h1{letter-spacing:.025em;text-shadow:0 2px 0 var(--lacquer),0 4px 12px var(--ground)}
+.stage[data-season=newyear] h1,.stage[data-season=finale] h1{color:#fff7d3;text-shadow:0 1px 0 #cb8b2b,0 3px 5px var(--ground)}
+.stage[data-season=halloween] h1{color:#ffda87;text-shadow:0 2px 0 #ba5613,0 4px 4px #110010}
+.seasonFX svg,.seasonBurst svg{position:absolute;overflow:visible}
+.seasonFX svg{animation:drift linear infinite;opacity:.82;aspect-ratio:1}
+.seasonFX.rise svg,.seasonFX.drive svg{animation-name:rise}
+.seasonFX.glint svg,.seasonFX.fireworks svg{animation-name:twinkle}
+.seasonFX.foil svg:nth-child(odd){background:var(--trim);clip-path:polygon(10% 20%,70% 0,97% 67%,22% 90%);max-width:2.3%}
+.seasonFX.leaves svg:nth-child(3n){filter:hue-rotate(-24deg)}
+.seasonFX.snowfall svg:nth-child(even){border-radius:100%;background:#fff;max-width:1.3%}
+@keyframes drift{0%{transform:translate(-5vw,-100vh) rotate(-40deg);opacity:0}27%,70%{opacity:.92}100%{transform:translate(6vw,100vh) rotate(320deg);opacity:0}}
+@keyframes rise{0%{transform:translate(0,95vh) rotate(-24deg);opacity:0}30%,65%{opacity:.82}100%{transform:translate(-8vw,-95vh) rotate(42deg);opacity:0}}
+@keyframes twinkle{0%,100%{transform:scale(.36) rotate(-18deg);opacity:.12}50%{transform:scale(1.25) rotate(14deg);opacity:.98}}
+.firework{position:absolute;width:44%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(currentColor 0deg 1.2deg,transparent 2deg 12deg);-webkit-mask-image:radial-gradient(transparent 22%,#000 38%,transparent 40%,transparent 48%,#000 54%,transparent 61%);mask-image:radial-gradient(transparent 22%,#000 38%,transparent 40%,transparent 48%,#000 54%,transparent 61%);animation:skyFire 4s infinite}
+@keyframes skyFire{0%{transform:translate(-50%,-50%) scale(.02);opacity:0}14%{opacity:1}50%,100%{transform:translate(-50%,-40%) scale(1.45);opacity:0}}
+#result .themeScene{opacity:.64}
+.seasonShade{background:radial-gradient(ellipse at center,#10051574 20%,transparent 75%)}
+#result:not([data-season=standard]) h2{color:var(--trim)}
+#result .seasonBurst{animation:seasonShine .87s ease-out both}
+.seasonBurst svg{width:9%;left:45.5%;top:47%;transform:rotate(var(--angle)) translateY(-42vmin) rotate(calc(-1 * var(--angle)))}
+.seasonBurst.rise svg{transform:rotate(var(--angle)) translateY(-50vmin)}
+.seasonBurst.foil svg,.seasonBurst.drive svg{width:7%}
+@keyframes seasonShine{0%{opacity:0;transform:scale(.08) rotate(-25deg)}48%{opacity:1}100%{opacity:0;transform:scale(1.53) rotate(12deg)}}
+#result .seasonBurst.glint,#result .seasonBurst.fireworks{animation-name:prism}
+@keyframes prism{0%{opacity:0;transform:scale(.46)}28%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
+#result .seasonBurst.petals,#result .seasonBurst.leaves,#result .seasonBurst.snowfall{animation-name:shower}
+@keyframes shower{0%{opacity:0;transform:translateY(-30%) rotate(-32deg)}40%{opacity:1}100%{opacity:0;transform:translateY(25%) rotate(22deg)}}
+@media(prefers-reduced-motion:reduce){.seasonFX,.seasonBurst{display:none}}
+.themeStatus{font-size:.92em;padding:12px 12px 4px;color:var(--low)}
+.themeStatus strong{color:var(--action)}
+.themeGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 9px;padding:8px}
+#admin .themeTile{position:relative;padding:3px 3px 6px;font-weight:600;font-size:.84em;line-height:1.4;color:inherit;text-align:center;border:2px solid transparent;border-radius:13px;touch-action:manipulation}
+.themeTile>span{position:relative;display:block;aspect-ratio:1.48;overflow:hidden;border-radius:9px;margin-bottom:5px;background:#143c2b}
+.themeTile img,.themeTile .themeScene{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+.themeTile .themeScene{height:164%}
+.themeTile .seal{position:absolute;left:33%;top:26%;width:34%;filter:drop-shadow(0 2px 3px #0008)}
+#admin .themeTile[aria-pressed=true]{border-color:var(--action);color:var(--action)}
+.themeTile[aria-pressed=true]:after{content:"✓";background:var(--action);border:2px solid var(--paper);border-radius:50%;width:22px;line-height:22px;color:white;position:absolute;right:-3px;top:-4px}
+.calendar{padding:6px 12px 10px;line-height:1.8;color:var(--low);font-size:.9em}
+.calendar summary{cursor:pointer;color:var(--blue)}
+#demo #applySeason{left:50%;top:auto;right:auto;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);border-radius:24px;border:1px solid #fffb;padding:11px 22px;white-space:nowrap;font-weight:700;font-size:16px;min-height:46px;background:#005b46;box-shadow:0 3px 12px #0005}
+#demo #endPreview{min-height:42px;min-width:62px}
+#demo:has(#applySeason:not([hidden])) .hint{visibility:hidden}
+@media(max-width:610px){.themeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}#admin .themeTile{font-size:12px}.themeTile>span{aspect-ratio:1.22}}
+@media(max-height:740px){#demo #applySeason{bottom:auto;top:calc(env(safe-area-inset-top) + 4px);font-size:14px;padding:7px 16px;min-height:39px}}
+.stage:not([data-season=standard]) .arrow{filter:drop-shadow(0 1px 3px #331322)}
+#result .seasonFX{opacity:.7}
+#admin .themeTile{line-break:strict;text-wrap:balance}
+
+/* A file input occupies only its own grid cell, even on mobile Safari. */
+#admin .imageButtons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px;padding:9px 0 14px}
+#admin .imageButtons>*{min-width:0;min-height:46px;display:flex;align-items:center;justify-content:center;font-weight:600;padding:7px 3px;border-radius:12px;font-size:.94em;white-space:nowrap}
+#admin .imageButtons .upload{overflow:hidden;background:var(--chip);color:var(--action)}
+#admin .imageButtons .red{background:color-mix(in srgb,var(--alert) 9%,var(--paper));border:1px solid color-mix(in srgb,var(--alert) 30%,transparent)}
+#admin .imageButtons input{position:absolute;width:100%;height:100%;margin:0;min-width:0;inset:0}
+#admin .imageButtons .upload:focus-within{outline:2px solid var(--blue)}
+.mediaEditor small{color:var(--low)}
+.mediaEditor .row img{width:64px;height:50px;object-fit:contain;border-radius:7px}
+#coverSample .themeScene{height:220%}
+.stage:not([data-season=standard]) .device{isolation:isolate}
+</style>
+</head><body>
+<main id="game" class="stage"></main>
+<div class="tools">
+<button id="sound" aria-label="効果音"></button>
+<button id="full" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button>
+<button id="gear" aria-label="設定" aria-haspopup="dialog" aria-controls="pin"><svg viewBox="0 0 24 24"><path d="M10 2H14L15 5L17 6L20 5.5L22 9L20 11V13L22 15L20 18.5L17 18L15 19L14 22H10L9 19L7 18L4 18.5L2 15L4 13V11L2 9L4 5.5L7 6L9 5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+</div>
+<div id="result" role="status" hidden></div>
+<div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+<form id="unlock">
+<svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.5.0</div>
+<input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
+<p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
+<div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
+<footer><button type="button" id="pinCancel">キャンセル</button><button class="primary" type="submit" disabled>ログイン</button></footer>
+</form></div>
+<dialog id="admin">
+<header><button id="cancel">閉じる</button><h2>設定</h2><button id="preview">プレビュー</button></header>
+<nav aria-label="設定カテゴリー"></nav>
+<section id="panel"></section>
+<div id="stockMessage" role="status"></div>
+<footer id="saveBar"><div id="saveState" aria-live="polite"></div><button id="save">設定を保存</button></footer>
+</dialog>
+<dialog id="demo"><div class="stage"></div><button id="applySeason" hidden>このテーマを使う</button><button id="endPreview">プレビューを閉じる</button></dialog>
+<script>'use strict'
+// ID, display name, sky, horizon, ground, lacquer, trim, grip, button, particle, motion.
+// The same artwork is used in the picker, draw and result. No external fonts or requests.
+const themes=Object.fromEntries([
+ ['standard','スタンダード','#1d5746','#b99850','#003a2b','#bb6b27','#ffe19b','#cd2311','#f4c154','star','glint'],
+ ['christmas','クリスマス','#061d34','#1c6564','#062c28','#a31128','#ffe79c','#16826a','#dc2442','snow','snowfall'],
+ ['finale','年末・打ち納め','#0b0c0f','#63523b','#0e0e10','#161519','#ffdf83','#b6731e','#ffc765','bell','glint'],
+ ['newyear','お正月・初打ち','#880918','#f66743','#620616','#ac1519','#ffe394','#ebede4','#ffcd62','plum','foil'],
+ ['valentine','バレンタイン','#421d1a','#ae5b6c','#351917','#522218','#ffced7','#ee3062','#ff93af','heart','rise'],
+ ['white','ホワイトデー','#365c81','#9ed8f4','#14335f','#9acde5','#ddf8ff','#6ba5cc','#bceaff','gem','glint'],
+ ['sakura','春・桜','#6d355b','#ee90af','#512242','#ed9fb3','#ffe7d2','#a5355d','#ffd0db','blossom','petals'],
+ ['golden','ゴールデンウィーク','#0b462e','#8eaf42','#122f20','#577c29','#fff1ae','#207046','#ffdb59','carp','foil'],
+ ['summer','夏祭り','#081134','#194b94','#080e32','#142d66','#ffdf9a','#f32b24','#f54a2e','fan','fireworks'],
+ ['halloween','ハロウィン','#180831','#663882','#210b31','#291730','#ffcc75','#ef6c0d','#ffa23c','pumpkin','rise'],
+ ['autumn','秋・紅葉','#561317','#d15a24','#3e1511','#7b1e13','#ffdb87','#843721','#ffbd5d','maple','leaves'],
+ ['golf','ゴルフイベント','#002f38','#168f84','#00332e','#00594d','#fff0aa','#17604c','#c9ee77','flag','drive']
+].map(([id,name,sky,horizon,base,lacquer,trim,grip,button,mark,flow])=>[id,{id,name,sky,horizon,base,lacquer,trim,grip,button,mark,flow}]))
+const seasonRanges=[
+ [101,131,'newyear'],[201,214,'valentine'],[215,314,'white'],[315,426,'sakura'],
+ [427,506,'golden'],[507,630,'golf'],[701,831,'summer'],[901,930,'autumn'],
+ [1001,1031,'halloween'],[1101,1130,'autumn'],[1201,1225,'christmas'],[1226,1231,'finale']
+]
+function themeFor(c,date=new Date()){
+ const day=(date.getMonth()+1)*100+date.getDate()
+ const id=c.autoSeason===true?seasonRanges.find(([a,b])=>day>=a&&day<=b)?.[2]:c.designTheme
+ return owns(themes,id)?themes[id]:themes.standard
+}
+const themeArt=(()=>{
+ const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+ const group=(x,y,s,content,a=0)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')">'+content+'</g>'
+ const radiate=(n,content)=>times(n,i=>'<g transform="rotate('+360*i/n+')">'+content+'</g>')
+ const disk=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+ const path=(d,c,line='none',width=1)=>'<path d="'+d+'" fill="'+c+'" stroke="'+line+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round"/>'
+ const line=(d,c='#ffdb8d',w=1)=>path(d,'none',c,w)
+ const white='#fffade',gold='#ffe288',deep='#4d1b1b'
+ const star=path('M0 -12L3 -3L12 0L3 3L0 12L-3 3L-12 0L-3 -3Z',white)
+ const petal=path('M0 2Q-10 -7 -3 -14L0 -11L3 -14Q10 -7 0 2','#ffd8e6')+line('M0 1V-7','#ef729b',1.6)
+ const blossom=radiate(5,petal)+disk(0,0,3,gold)
+ const plum=radiate(5,disk(0,-7,6,'#fff1d4')+line('M0 0V-8','#db2d27',1.4))+disk(0,0,3,'#fa9e29')
+ const maple=path('M0 9L-10 10L-6 6L-15 -1L-10 -2L-11 -7L-4 -4L-3 -10L0 -16L4 -5L11 -9L9 -2L15 -2L7 5L10 9Z','#ff8535','#ffcd60',.8)+line('M0 15V-8M0 4L-8 -2M0 4L8 -3',deep,.8)
+ const lantern=path('M-8 -13H8V13H-8Z','#251533')+path('M-7 -11Q-15 0 -7 11H7Q15 0 7 -11Z','#ff4938',gold,.7)+line('M-8 -6H8M-10 0H10M-8 6H8',deep,.8)+line('M0 13V19',gold,2)
+ const heart=path('M0 12C-27 -5 -9 -21 0 -9C9 -21 27 -5 0 12','#ff86a0','#ffddc9',1.2)+line('M-10 -5Q-9 -10 -5 -9',white,2)
+ const ribbon=path('M0 0Q-24 -16 -20 -1Q-16 9 0 0Q16 9 20 -1Q24 -16 0 0M0 0L-9 18L-10 12L-15 14ZM0 0L9 18L10 12L15 14Z','#df2544',gold,.8)+disk(0,0,3,gold)
+ const bat=path('M-18 -7Q-11 -9 -3 -3L-2 -7L0 -4L2 -7L3 -3Q11 -9 18 -7Q10 -3 12 4Q3 2 0 10Q-3 2 -12 4Q-10 -3 -18 -7','#170c2d')
+ const marks={star,blossom,plum,maple,heart,lantern,petal,bat,
+  snow:radiate(6,line('M0 0V-14M-4 -11L0 -7L4 -11','#e5ffff',1.8))+disk(0,0,2,white),
+  bell:disk(0,8,4,gold)+path('M-12 7Q-8 4 -8 -3A8 8 0 0 1 8 -3Q8 4 12 7Z','#efb444',white,1.5)+line('M-5 -3Q-4 -8 -1 -8',white,2),
+  gem:path('M-14 -4L-7 -11H7L14 -4L0 12Z','#99defe',white,1.5)+line('M-14 -4H14M-7 -11L0 12L7 -11M-6 -4L0 -11L6 -4',white,1.2),
+  carp:path('M-16 -6Q-4 -10 10 -2L16 -7L14 0L16 7L10 2Q-4 10 -16 6Z','#fd5044',white,1)+disk(-10,0,4,white)+disk(-10,0,2,'#162444')+line('M-3 -5Q2 0 -3 5M3 -3Q7 0 3 3',gold,1.5),
+  fan:disk(0,-2,11,'#ff6251')+line('M0 14V7M-7 -1L0 7L7 -1M0 7V-3',gold,2)+path('M-9 -3Q0 -13 9 -3Z',white),
+  pumpkin:line('M0 0Q-4 -12 4 -13','#9abd36',3)+disk(-5,1,9,'#e86911')+disk(5,1,9,'#e86911')+disk(0,1,10,'#ff9c19')+path('M-9 1L-6 -5L-3 1ZM9 1L6 -5L3 1ZM-8 4L-1 6L1 4L8 4Q0 14 -8 4',deep),
+  flag:path('M-6 -13L11 -8L-6 -2Z','#ff4b48',white,.7)+line('M-6 -13V9',white,1.6)+path('M-14 10Q-6 4 11 9Q9 14 -14 10','#c2e673')+disk(7,6,3.6,'white')
+ }
+ const place=(m,x,y,s=1,a=0)=>group(x,y,s,marks[m],a)
+ const fir=path('M0 -70L-19 -32L-11 -32L-29 -6L-18 -7L-37 21H37L18 -7L29 -6L11 -32L19 -32Z','#065349')+path('M0 -70L-16 -39L-4 -46L0 -39L5 -46L15 -39ZM-9 -33L-23 -14L-10 -18L-2 -11L9 -19L21 -14L8 -32L1 -25Z','#b9e8df')+times(11,i=>disk((23-i*1.23)*Math.sin(i*4.78),13-i*4,1.7,i%2?gold:'#ff6154'))
+ const cloud=path('M-42 0Q-42 -10 -19 -9Q-2 -38 18 -12Q35 -11 40 0Z',white)
+ const waves=c=>times(5,j=>times(10,i=>group(50*i-25*(j%2),695+j*16,1,line('M-25 0A25 25 0 0 1 25 0M-19 0A19 19 0 0 1 19 0M-13 0A13 13 0 0 1 13 0',c,1.2))))
+ const landscape=(t,thumb)=>{
+  const {id,trim,mark,sky,horizon,base}=t
+  const hillside=path('M-10 270Q90 172 174 234T430 190V450H-10Z',sky+'99')+path('M-10 326Q148 207 228 282T421 236V550H-10Z',base+'99')
+  const branches=m=>times(2,i=>'<g transform="'+(i?'translate(400 0) scale(-1 1)':'')+'">'+
+   path('M-10 212Q4 112 43 64L95 16L49 47L39 71L25 84L53 0L1 92Z',deep)+
+   times(thumb?10:27,j=>place(m,6+Math.sin(j*2.15)*17+Math.max(0,84-j*4.7),j*6-4,.58+j%4*.36,j*37))+'</g>')
+  const cord=line('M-5 0Q200 52 405 0',gold,1.2)
+  const bunting=cord+times(12,i=>group(i*36,26*(1-((i-5.5)/5.5)**2),1,path('M-13 0H13L0 16Z',['#ff6759',white,'#ffcf50','#4ed0c5'][i%4]),17-3*i))
+  const moon=disk(326,186,53,'#ffefaf25')+disk(326,186,43,'#ffefaf48')+disk(326,186,36,'#ffe9a2')
+  switch(id){
+   case 'christmas':return hillside+cord+times(21,i=>{const y=26*(1-((i-10)/10)**2);return disk(i*20,y,7,'#ffe58e44')+disk(i*20,y,3,i%3?gold:'#ff6574')})+
+    times(6,i=>group([35,338,395,8,352,24][i],260+i*28,1+i*.22,fir))+times(4,i=>{const x=[23,57,339,377][i],y=[80,39,40,86][i];return line('M'+x+' 0V'+y,gold)+disk(x,y,11,i%2?gold:'#d21d32')+place('snow',x,y,.5)})
+   case 'finale':return moon+hillside+group(32,224,1.2,disk(0,0,61,'#1b1917')+radiate(60,line('M0 -54V-57',gold,1))+radiate(12,line('M0 -47V-57',gold,2.5))+line('M-14 -40L0 0V-48',white,3)+disk(0,0,4,gold))+place('bell',353,270,2.5,20)+place('bell',385,290,2.4,-18)+group(370,238,1.5,ribbon)
+   case 'newyear':return disk(284,190,52,'#ffd88c')+path('M0 320L138 164H177L400 331V520H0Z','#653451')+path('M65 246L138 164H177L277 239L193 207L197 222L158 194L134 215L140 196Z',white)+group(344,213,1.6,cloud)+group(15,167,1.4,cloud)+times(6,i=>line('M-10 '+(9+i*3)+'Q125 55 200 24C273 -10 256 70 200 24C143 -21 123 69 200 24Q320 47 410 '+(9+i*3),i%2?gold:white,1.8))+place('plum',200,24,1.25)+place('plum',26,69,1.6)+place('plum',368,63,1.3)
+   case 'valentine':return times(6,i=>group([32,350,7,386,21,339][i],183+i*59,1.3+i*.23,path('M0 12Q-7 28 0 41T-1 68','none',trim,.55)+heart,i%2?14:-18))+group(200,23,1.9,ribbon)+line('M0 0Q70 45 200 24Q320 50 400 0',trim,3)
+   case 'white':return times(12,i=>{const x=i*36,y=18+Math.sin(i*1.9)*14+(i%11===0?60:0);return line('M'+x+' 0V'+y,'#ceefff',.8)+place('gem',x,y,.69)})+times(6,i=>place('gem',i%2?366:25,208+i*62,2+(i%3)*.55,28*i))
+   case 'sakura':case 'autumn':return moon+hillside+branches(mark)+times(4,i=>place(mark,i%2?390:12,240+i*81,1.18,i*32))
+   case 'golden':return hillside+group(361,175,1.6,cloud)+group(31,291,1.4,cloud)+line('M16 153V525',gold,4)+disk(16,153,8,gold)+times(3,i=>place('carp',68-i*7,190+i*47,3.2-i*.45,-11+i*10))+bunting
+   case 'summer':return hillside+cord+times(9,i=>place('lantern',i*50,28-(i-4)**2*1.1,.77,i%2?6:-6))+times(3,i=>place('lantern',i%2?389:18,205+i*124,1.8,6-i*8))
+   case 'halloween':return moon+times(5,i=>place('bat',i%2?47:330,155+i*45,1+i*.16,i*19-34))+path('M0 390V260H12V236L3 242L29 184L51 249L41 242V304H69V250L86 211L102 251V419Z','#130d2d')+path('M19 259H29V274H19ZM22 289H32V305H22Z',gold)+place('pumpkin',44,463,3.3)+place('pumpkin',365,441,2.8)+place('pumpkin',392,455,1.9)
+   case 'golf':return hillside+path('M0 222Q111 175 217 240T420 219V540H0Z','#207d58')+path('M0 269Q94 230 181 281T400 262V426H0Z','#6dba56')+place('flag',353,208,5.3)+bunting+group(42,280,1,disk(0,0,31,white)+times(10,i=>disk(Math.sin(i*5)*19,17-i*4,2.4,'#a7cabe')))
+   default:return ''
+  }
+ }
+ let seq=0
+ function scene(t,thumb=false){
+  const id='sc'+(++seq),sky=id+'sky',halo=id+'light'
+  const motif=['newyear','summer','golden'].includes(t.id)?waves(t.trim):times(8,i=>place(t.mark,i*58,721+(i%2)*14,2,i*30))
+  return '<svg class="themeScene" aria-hidden="true" viewBox="0 0 400 740" preserveAspectRatio="none"><defs><linearGradient id="'+sky+'" x2="0" y2="1"><stop stop-color="'+t.sky+'"/><stop offset=".34" stop-color="'+t.horizon+'"/><stop offset=".79" stop-color="'+t.base+'"/></linearGradient><radialGradient id="'+halo+'"><stop stop-color="'+t.trim+'" stop-opacity=".66"/><stop offset="1" stop-color="'+t.trim+'" stop-opacity="0"/></radialGradient></defs><path d="M0 0H400V740H0Z" fill="url(#'+sky+')"/>'+landscape(t,thumb)+
+  '<path d="M0 0H400V740H0Z" fill="url(#'+sky+')" opacity=".2"/>'+disk(200,331,231,'url(#'+halo+')')+'<g opacity=".19">'+(thumb?'':motif)+'</g></svg>'
+ }
+ return {scene,place,marks}
+})()
+function themePaint(t){
+ return '--trim:'+t.trim+';--lacquer:'+t.lacquer+';--ground:'+t.base+';--sky:'+t.sky+';--horizon:'+t.horizon+';'
+}
+// One engraved sector is repeated around the inset, leaving the natural grain visible.
+function seasonalBand(t,band,metal){
+ const standard=t.id==='standard'
+ const ring=(r,stroke,w)=>'<circle r="'+r+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'"/>'
+ const line=(d,stroke=metal,w=1)=>'<path d="'+d+'" stroke="'+stroke+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'
+ const diamond='<path d="M0 -138L3.3 -131L0 -124L-3.3 -131Z" fill="url(#metal)"/>'
+ const fan=(r,d)=>line('M-'+r+' '+d+'a'+r+' '+r+' 0 0 1 '+(2*r)+' 0')
+ const patterns={
+  standard:line('M-14 -130H-6M6 -130H14')+diamond,
+  christmas:line('M-15 -132Q0 -120 15 -132M-2 -126L-12 -135M2 -126L12 -135M-6 -127L-14 -129M6 -127L14 -129')+'<circle cy="-132" r="2.9" fill="#cf2336" stroke="'+metal+'"/>',
+  finale:line('M-13 -129V-134M-7 -128V-135M0 -124V-139M7 -128V-135M13 -129V-134',metal,1.4),
+  newyear:line('M-15 -131L-7 -139L0 -131L8 -139L15 -131L8 -124L0 -131L-7 -124Z','#b62e1f',1.4)+diamond,
+  valentine:line('M-14 -130Q-9 -137 0 -130Q9 -123 14 -130Q9 -137 0 -130Q-9 -123 -14 -130','#f6acbd',1.4),
+  white:line('M-15 -135L0 -125L15 -135M-15 -126L0 -136L15 -126')+diamond,
+  sakura:line('M-16 -131Q-10 -139 0 -130Q6 -126 16 -132','#fff3dd')+themeArt.place('blossom',0,-132,.5),
+  golden:line('M-15 -133Q0 -123 15 -133M0 -128Q0 -137 11 -137Q9 -129 0 -128M0 -128Q0 -137 -11 -137Q-9 -129 0 -128'),
+  summer:fan(13,-125)+fan(10,-125)+fan(7,-125)+fan(4,-125),
+  halloween:line('M-15 -137Q-11 -129 0 -137Q11 -129 15 -137M-15 -130Q-11 -122 0 -130Q11 -122 15 -130M0 -139V-123','#ff974b'),
+  autumn:line('M-15 -132L0 -128L15 -132')+themeArt.place('maple',0,-131,.52),
+  golf:line('M-15 -131H-5M5 -131H15M-7 -125L7 -137M7 -125L-7 -137')+'<circle cy="-131" r="2" fill="'+metal+'"/>'
+ }
+ const count=24
+ const crest=standard?'':loop(4,i=>'<g transform="rotate('+90*i+')">'+(['sakura','white'].includes(t.id)?'<circle cy="-98" r="17" stroke="'+metal+'" fill="'+band+'"/>':'')+themeArt.place(t.mark,0,-98,1.05)+'</g>')
+ const leaf=t.id==='newyear'?loop(70,i=>'<rect x="'+(i*71%201-100)+'" y="'+(i*47%193-96)+'" width="'+(.7+i%3)+'" height="'+(1+i%2)+'" transform="rotate('+i*37+')" fill="'+metal+'" opacity=".68"/>'):''
+ return ring(131,band,20)+ring(142,'url(#metal)',2)+ring(139,metal,.8)+ring(122,metal,1.2)+ring(118,'url(#reverse)',2)+
+  loop(count,i=>'<g transform="rotate('+360*i/count+')">'+(patterns[t.id]||diamond)+'</g>')+leaf+crest
+}
+function seasonalMachine(svg,t){
+ if(t.id==='standard')return svg
+ return svg.replace('<g class="port">',seasonalBand(t,t.lacquer,t.trim)+'<g class="port">')
+  .replace('<circle class="handle"',themeArt.place(t.mark,535,125,1.1)+'<circle class="handle"')
+  .replace('</svg>','<path d="M71 409H219" stroke="'+t.lacquer+'" stroke-width="5" stroke-linecap="round"/></svg>')
+}
+function winAtmosphere(t){
+ const burst=t.flow==='fireworks'?loop(5,i=>'<b class="firework" style="left:'+ [17,83,55,7,91][i]+'%;top:'+ [26,39,13,65,73][i]+'%;animation-delay:-'+i*1.4+'s;color:'+['#ffc966','#ff72bd','#83fff8','#ff6b45','#fff1a2'][i]+'"></b>'):''
+ const pieces=loop(27,i=>{
+  const mark=t.flow==='petals'?'petal':t.flow==='foil'||t.flow==='fireworks'?'star':i%4===0&&t.mark==='pumpkin'?'bat':t.mark
+  return '<svg viewBox="-18 -18 36 36" style="left:'+(i*37+3)%100+'%;top:'+(i*23)%100+'%;width:'+(1.4+i%4*.73)+'%;animation-duration:'+(3+i%4)+'s;animation-delay:-'+(i*1.73)+'s">'+themeArt.marks[mark]+'</svg>'
+ })
+ return '<div class="seasonFX '+t.flow+'" aria-hidden="true">'+burst+pieces+'</div>'
+}
+function seasonalResult(t,animate){
+ const flash=animate?'<div class="seasonBurst '+t.flow+'">'+loop(12,i=>'<svg viewBox="-18 -18 36 36" style="--angle:'+i*30+'deg">'+themeArt.marks[t.mark]+'</svg>')+'</div>':''
+ return themeArt.scene(t)+'<div class="seasonShade"></div>'+(animate?winAtmosphere(t):'')+flash
+}
+function themePicker(c){
+ const current=themeFor(c)
+ const cards=Object.values(themes).map(t=>{
+  const img=t.id==='standard'?'<img src="course.jpg" alt="">':themeArt.scene(t,true)
+  const medal='<svg class="seal" viewBox="-27 -27 54 54" aria-hidden="true"><path d="M-10 -25H10L25 -10V10L10 25H-10L-25 10V-10Z" fill="'+t.lacquer+'" stroke="'+t.trim+'" stroke-width="2"/><circle r="20" fill="none" stroke="'+t.trim+'"/>'+themeArt.place(t.mark,0,0,1.12)+'</svg>'
+  return '<button class="themeTile" data-action="theme:'+t.id+'" aria-pressed="'+(current===t)+'"><span>'+img+medal+'</span>'+t.name+'</button>'
+ }).join('')
+ const schedule=seasonRanges.map(([a,b,id])=>Math.floor(a/100)+'/'+a%100+'〜'+Math.floor(b/100)+'/'+b%100+'　'+themes[id].name).join('<br>')
+ return block('デザインテーマ','<div class="themeStatus">適用中　<strong>'+current.name+'</strong></div><div class="themeGrid">'+cards+'</div>'+
+ '<label class="row"><span>季節に合わせて自動切り替え</span><input type="checkbox" role="switch" id="seasonAuto" '+(c.autoSeason===true?'checked':'')+'></label>'+
+ '<details class="calendar"><summary>切り替え日を確認</summary>'+schedule+'</details>'+action('resetTheme','スタンダードに戻す'),
+ '画像をタップしてプレビュー。「このテーマを使う」で自動保存し、季節の切り替えをオフにします。新規・復元中のイベントは「設定を保存」で確定します。')
+}
+</script><script>// The same opening defines the bore and the visible side of the ball path.
+// SVG units for the classic drum are measured on the projected octagon.
+function releaseMask(x,y,angle,rx,ry){
+ return '<clipPath id="release"><path transform="translate('+x+' '+y+') rotate('+angle+')" d="M-'+rx+' 0 A'+rx+' '+ry+' 0 0 1 '+rx+' 0 H180V180H-180V0Z"/></clipPath>'
+}
+const marbleLayer='<ellipse class="contact" cy="391" rx="22" ry="5" opacity="0"/><g clip-path="url(#release)"><g class="marble" visibility="hidden"></g></g>'
+// Cabinet finishes: stain, opacity over oak, enamel band, velvet, hardware.
+const finishes={
+ standard:['#773312',.16,'#542008','#a51918','brass'],
+ christmas:['#840919',.81,'#063f30','#0b6040','gold'],
+ finale:['#080a10',.90,'#181719','#50121b','gold'],
+ newyear:['#9d0710',.90,'#fff1df','#af1118','gold'],
+ valentine:['#3d140c',.74,'#6b2d34','#c87185','rose'],
+ white:['#def2fb',.90,'#47789e','#71bada','silver'],
+ sakura:['#ffd4da',.82,'#ad526e','#df93ac','rose'],
+ golden:['#317830',.71,'#174d2b','#318a44','gold'],
+ summer:['#b6772e',.12,'#1c3865','#1d4376','brass'],
+ halloween:['#291037',.78,'#110e18','#a74514','copper'],
+ autumn:['#752110',.65,'#4e1b0f','#83231b','copper'],
+ golf:['#74481c',.15,'#004b38','#075b3d','brass']
+}
+const alloys={
+ brass:['#39220e','#804312','#bc8138','#e6b466','#ffebad','#fff9e1'],
+ gold:['#48270c','#945017','#d29426','#ffcc53','#fff1a4','#fffde8'],
+ silver:['#24303e','#485668','#7b94a8','#b3cfdf','#deefff','#fff'],
+ copper:['#401c14','#873819','#ba6134','#e79b6b','#ffdbb3','#fff3dc'],
+ rose:['#532926','#955143','#c78066','#f0b19a','#ffe2ce','#fff9ed']
+}
+function classic(t){
+ const [stain,opacity,band,velvet,alloy]=finishes[t.id]||finishes.standard
+ const [dark,low,mid,warm,light,white]=alloys[alloy]
+ const iron=[dark,low,warm,light,white,warm,mid,low,dark,mid,light,warm,low]
+ const rolled=[low,light,white,warm,mid,low,dark,mid,warm,low]
+ const grain=(name,angle,extra='')=>'<pattern id="'+name+'" width="460" height="460" patternUnits="userSpaceOnUse" x="-230" y="-230" patternTransform="rotate('+angle+')"><image href="oak.jpg" width="460" height="460"/><rect width="460" height="460" fill="'+stain+'" opacity="'+opacity+'"/>'+extra+'</pattern>'
+ const stops=colors=>colors.map((s,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+s+'"/>').join('')
+ const grad=(id,colors,x=1,y=1)=>'<linearGradient id="'+id+'" x2="'+x+'" y2="'+y+'">'+stops(colors)+'</linearGradient>'
+ const radial=(id,colors,cx=.35,cy=.25,r=.79)=>'<radialGradient id="'+id+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'">'+stops(colors)+'</radialGradient>'
+ const paint=c=>c==='none'||c.startsWith('#')?c:'url(#'+c+')'
+ const shape=(s,f,b='none',w=1)=>'<'+s+' fill="'+paint(f)+'" stroke="'+paint(b)+'" stroke-width="'+w+'"/>'
+ const path=(d,...args)=>shape('path d="'+d+'"',...args)
+ const rect=(x,y,w,h,r,...args)=>shape('rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"',...args)
+ const disc=(x,y,r,...args)=>shape('circle cx="'+x+'" cy="'+y+'" r="'+r+'"',...args)
+ const oval=(x,y,w,h,...args)=>shape('ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'"',...args)
+ const group=(tr,body)=>'<g transform="'+tr+'">'+body+'</g>'
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+ const oct=r=>'M'+repeat(8,i=>{const a=(i+.5)*Math.PI/4;return [r*Math.cos(a),r*Math.sin(a)].join(',')+' '})+'Z'
+ const use=(id,x,y,s=1,a=0)=>'<use href="#'+id+'" transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')"/>'
+ const screw=(x,y,s=1)=>use('screw',x,y,s,(x*11+y*3)%150)
+ const stripe=(x,y,w,h)=>rect(x,y,w,h,h/3,'rolled',dark,.6)
+ const ring=(r,f,s='none',w=1)=>disc(0,0,r,f,s,w)
+ const stand='M282 403Q301 354 304 208A36 36 0 0 1 376 208Q380 354 398 403Z'
+ const finish=({white:'.32',sakura:'.28',newyear:'.43',finale:'.40',christmas:'.29'})[t.id]||'.15'
+ const stamp=seasonalBand(t,band,light)
+ // Buffed radial machining on the spindle; tiny wedges approximate a polished annulus.
+ const turned=repeat(96,i=>{
+  const a=i*2*Math.PI/96,brilliance=Math.max(0,Math.sin(2*a+.68))**7
+  const color=brilliance>.1?white:dark
+  return '<path transform="rotate('+i*3.75+')" d="M0 0V-34L2.34 -34Z" fill="'+color+'" opacity="'+(.15+.68*brilliance+.06*Math.cos(a*16))+'"/>'
+ })
+ const foot=x=>rect(x,449,58,16,6,'#1c120f')+stripe(x+1,453,56,6)
+ const shoe=x=>rect(x,420,37,26,3,'metal',dark)+rect(x+2,422,33,22,2,'none',light,.7)+screw(x+18,433,.84)
+ const cheek=path('M-54 -163L-48 -171L48 -171L54 -163L46 -154L18 -150L10 -146H-10L-18 -150L-46 -154Z','metal',dark,1.2)+
+  path('M-51 -163L-46 -169H45L51 -163','none',white,.9)+path('M-34 -159H-12L0 -153L12 -159H34','none',low,.9)+screw(-40,-162,.82)+screw(40,-162,.82)+screw(0,-161,.92)
+ const cushion='M46 396L80 369H205L232 396Z'
+ return `<svg data-x="168.16" data-y="313.16" viewBox="0 0 650 490" xmlns="http://www.w3.org/2000/svg" class="machine" aria-label="八角木製ガラポン抽選機">
+ <defs>
+ ${grad('metal',iron,.93,.55)}${grad('cross',iron,1,0)}${grad('rolled',rolled,0,1)}
+ ${grad('reverse',iron.slice().reverse(),.35,.92)}${grad('rim',[dark,mid,white,light,mid,low,warm],.25,.89)}
+ ${grad('bronze',[dark,low,mid,light,low,dark],1,0)}
+ ${grad('velvet',[band,velvet,velvet],0,1)}${grad('cut',[dark,stain,low,light],0,1)}
+ ${grad('polish',['#ffefca55','#f6b68411','#3f170612','#210d055e','#16080588'],.64,1)}
+ ${grad('plinth',['#0e0404ab','#17060448','#14090815','#0f050776','#160602bf'],0,1)}
+ ${grad('upright',['#1f0902a6','#fff3ce28','#4a201200','#1d060761','#100204a2'],1,0)}
+ ${grad('glint',['#ffffff00','#ffffff66','#ffffff00','#ffffff00','#ffffff32','#ffffff00'],1,.32)}
+ ${radial('stud',[white,light,warm,low,dark,mid])}
+ ${radial('knob',['#fff9ec',t.grip,t.grip,t.grip,t.grip,band,t.grip],.31,.18,.92)}
+ ${radial('orbLight',['#fffffca0','#fffefb19','#4100000c','#14040470','#100403b3','#ffdbad4a'],.32,.25,.78)}
+ ${radial('shadow',['#100501da','#11050092','#00000000'],.5,.5,.5)}
+ ${radial('bevel',['#10050100','#13040100','#13040100','#1e07003d','#100501a6'],.5,.5,.52)}
+ ${radial('hole',['#030101','#0b0401','#241003','#502513'],.5,.55,.55)}
+ ${grain('grain',0)}${grain('sideGrain',90)}${grain('plank',90,rect(0,0,460,460,0,'#18070355'))}
+ <g id="screw">${ring(6,'#1a0d08')}${disc(.6,1,5.55,'rim')}${ring(4.7,'stud',low,.4)}${path('M-3.6 .7H3.6','none',light,.95)}${path('M-3.7 -.3H3.7','none',dark,1.35)}</g>
+ <g id="hex">${path('M-10 -6V6L0 12L10 6V-6L0 -12Z','metal',dark,.9)}${ring(7,'reverse',white,.6)}${ring(4.5,'stud',dark,.75)}</g>
+ <g id="keeper">${cheek}</g>
+ <clipPath id="face"><path d="${oct(176)}"/></clipPath>
+ <clipPath id="bore"><circle r="24"/></clipPath>
+ ${releaseMask(168.16,313.16,32.19,28.4,9.77)}
+ </defs>
+ ${oval(316,454,313,35,'shadow')}${foot(96)}${foot(514)}
+ ${rect(71,409,523,46,8,'plank','#190902',1.6)}${rect(71,409,523,46,8,'plinth')}
+ ${stripe(76,446,513,4)}${rect(79,439,506,3,1,'#170805')}
+ ${path('M65 413L128 371H529L596 413Z','plank','#321708',2)}
+ ${path('M65 413L128 371H529L596 413Z','polish')}
+ ${oval(310,405,226,20,'shadow')}${oval(144,413,122,27,'shadow')}
+ ${rect(63,410,535,13,4,'plank',dark)}${stripe(63,410,535,5)}${stripe(66,420,529,3)}
+ ${shoe(76)}${shoe(552)}${stripe(138,429,390,3)}
+ ${path('M205 387L220 202H283L294 387Z','grain',dark,2)}${stripe(201,382,93,8)}
+ <g class="side"></g>
+ <g class="port">
+  ${ring(28,'cut','#241001',1.2)}${ring(25.5,'reverse',dark,.6)}
+  ${ring(24,'plank','#1c0803',1)}
+  <g clip-path="url(#bore)">${ring(25,'bevel')}${disc(0,-8,23.5,'hole','#130903',1.2)}</g>
+  ${path('M-22 15Q0 39 22 15','none',light,1.1)}
+ </g>
+ <g transform="translate(340 205) scale(.91 1)">
+  <g class="rotor">
+   ${path(oct(196),'plank',dark,1.7)}${path(oct(192),'rim',light,.8)}
+   ${path(oct(187),'metal',dark,.9)}${path(oct(181),'plank',white,.66)}
+   ${path(oct(176),'grain',dark,1.5)}
+   <g clip-path="url(#face)">
+    ${repeat(7,i=>rect(-175+i*50,-180,50,360,0,['#ffeba30c','#33090112','#ffb78112'][i%3],'#24080440',1.1)+path('M'+(-174+i*50)+' -175v350','none','#fff4dc5e',.9))}
+   </g>
+   ${ring(151,'none',dark,2)}${ring(149,'none',light,.9)}${ring(143,'none',low,1.2)}
+   ${stamp}
+   ${repeat(8,i=>use('keeper',0,0,1,i*45))}
+   ${ring(74,'none',dark,1.5)}${ring(71,'none',light,.75)}
+   ${ring(65,'none','metal',3)}${ring(61,'none',dark,1)}
+   ${path(oct(192),'polish')}
+   <path d="${oct(184)}" fill="url(#glint)" opacity="${finish}"/>
+  </g>
+  ${ring(148,'bevel')}${oval(-6,28,96,112,'shadow')}
+ </g>
+ ${path('M257 398Q279 335 280 203Q283 165 328 165L362 198L382 398Z','plank',dark,1.2)}
+ ${path('M257 398Q279 335 280 203Q283 165 328 165L362 198L382 398Z','#15070285')}
+ ${path(stand,'grain',dark,2)}${path(stand,'upright')}
+ ${path('M289 393Q307 318 311 207H369Q373 318 391 393','none','metal',3)}
+ ${path('M310 373L323 267H357L370 373Q340 365 310 373Z',band,'rim',2)}
+ ${path('M315 365L327 272H353L365 365Q340 359 315 365Z','none',light,.85)}
+ ${t.id==='standard'?path('M340 287L345 318L340 350L335 318Z','metal'):(t.id==='newyear'?disc(340,317,15,'#9c1413',warm,1):'')+themeArt.place(t.mark,340,317,.98)}
+ ${oval(340,404,101,17,'shadow')}${rect(278,381,124,27,4,'metal',dark)}${rect(291,385,98,15,3,'bronze',light,.8)}
+ ${screw(303,392)}${screw(377,392)}${stripe(269,402,142,11)}${stripe(266,412,148,6)}
+ ${oval(339,219,63,67,'shadow')}
+ ${disc(331,205,51,'bronze',dark,1.4)}${disc(340,205,51,'metal',dark,.85)}
+ ${disc(340,205,48,'reverse',light,1.2)}${disc(340,205,44,band,dark,1)}
+ ${repeat(6,i=>group('rotate('+i*60+' 340 205)',screw(340,166,.68)))}
+ ${disc(340,205,34,'#140904',light,1.5)}
+ ${oval(148,423,121,23,'shadow')}
+ ${rect(37,391,207,38,10,'plank',dark,1.5)}${rect(37,391,207,38,10,'plinth')}
+ ${stripe(37,418,207,7)}
+ ${path('M38 393L70 359Q74 355 82 355H203Q212 355 216 361L245 393Q246 402 237 402H46Q35 402 38 393','metal',dark,1.6)}
+ ${path('M50 393L77 362H208L233 393Z',dark,light,1)}
+ ${path(cushion,'velvet',low,.9)}
+ ${path('M54 390L79 365H207L227 390L208 376H79Z','#19020460')}
+ ${marbleLayer}
+ ${stripe(35,394,211,10)}${rect(48,404,185,13,3,band,'rim',1)}
+ ${stripe(77,409,128,2)}${screw(59,410,.7)}${screw(222,410,.7)}
+ <g class="arm">
+  <g transform="translate(340 205) rotate(-29)">
+   ${rect(0,-11,187,36,15,'#16090369')}
+   ${path('M-7 -15L26 -23L145 -14L178 -22L192 -2L178 24L145 19L28 27L-7 20Z','bronze',dark,1.2)}
+   ${path('M-6 -20L22 -24Q93 -18 152 -17L179 -22V18L153 13L26 20L-6 17Z','rolled',mid,1)}
+   ${path('M15 -21L151 -15','none',white,1.6)}
+   ${path('M34 -12L149 -9Q155 -3 149 4L34 9Q27 0 34 -12','reverse',dark,.8)}
+   ${path('M37 -9L146 -7Q151 -2 146 1L37 6Q32 0 37 -9',band,white,.65)}
+   ${path('M47 -2H136','none',warm,1.3)}
+   ${disc(177,0,26,'metal',dark,1.2)}${disc(177,0,23,'reverse',light,1)}
+  </g>
+  ${rect(492,102,46,38,14,'rolled',dark,1.2)}
+  ${oval(501,120,11,21,'cross',low,.7)}${oval(510,122,9,20,'rolled',dark,.7)}
+  <g class="gripFinish">${disc(543,125,36,'knob','#220d07',1.7)}${disc(543,125,35.5,'orbLight')}
+  ${path('M516 108Q523 91 549 93Q523 99 523 116Z','#ffffff73')}
+  ${oval(528,104,6,3,'#ffffffd8')}${path('M538 157Q564 159 575 130Q570 160 538 157',light)}
+  </g><circle cx="543" cy="125" r="58" fill="transparent" class="handle"/>
+ </g>
+ <g transform="translate(340 205)">
+  ${ring(34,'metal',dark,1.1)}${turned}
+  ${ring(31,'none',white,.8)}${ring(29,'none',low,1.3)}
+  ${ring(22,'reverse',dark,1.2)}${ring(19,'metal',white,.7)}${use('hex',0,0,1.24,14)}
+ </g>
+ <g class="arrow" fill="${light}"><path d="M574 172Q601 226 568 284" stroke="${light}" stroke-width="4" stroke-dasharray="9 11" fill="none"/><path d="M553 300L560 261 590 280Z"/></g>
+ </svg>`
+}
+function woodTurn(svg,deg){
+ const side=svg.querySelector('.side')
+ if(!side.childNodes.length){
+  // Local coordinates on each wooden side keep the grain and bands attached as it turns.
+  const url=k=>'url(#'+svg.dataset.prefix+k+')'
+  const stripe=(x,w,fill)=>'<rect x="'+x+'" y="0" width="'+w+'" height="150" fill="'+url(fill)+'"/>'
+  side.innerHTML=('<g><rect width="80" height="150" fill="'+url('sideGrain')+'" stroke="#1c08038c" stroke-width="1.5"/>'+
+   stripe(0,80,'upright')+stripe(3,8,'cross')+stripe(15,1.6,'metal')+stripe(65,1.6,'metal')+stripe(70,8,'cross')+
+   '<path d="M0 1H80M0 148H80" stroke="#ffefce70" stroke-width="1.4"/><rect width="80" height="150" fill="#150903"/></g>').repeat(8)
+ }
+ const points=Array.from({length:8},(_,i)=>{
+  const a=(i+.5)*Math.PI/4+deg*Math.PI/180
+  return [340+178*Math.cos(a),205+196*Math.sin(a)]
+ })
+ // Project the circular cut directly onto the panel between vertices 2 and 3.
+ // It foreshortens with the panel and disappears on the back of the drum.
+ const port=svg.querySelector('.port')
+ const [ax,ay]=points[2],[bx,by]=points[3]
+ const tx=(ax-bx)/150,ty=(ay-by)/150
+ const visible=ty*.8-tx*.13>0
+ port.style.display=visible?'':'none'
+ if(visible){
+  const x=bx+.38*(ax-bx)-44,y=by+.38*(ay-by)-7.15
+  const a=.776681,b=.629894
+  port.setAttribute('transform','matrix('+[tx*a+.8*b,ty*a+.13*b,tx*b-.8*a,ty*b-.13*a,x,y].join(' ')+')')
+ }
+ points.forEach(([x,y],i)=>{
+  const [u,v]=points[(i+1)%8],panel=side.children[i]
+  const tx=(u-x)/150,ty=(v-y)/150
+  const visible=ty*80-tx*13<0
+  panel.style.display=visible?'':'none'
+  if(!visible)return
+  panel.setAttribute('transform','matrix(-1 -.1625 '+tx+' '+ty+' '+x+' '+y+')')
+  panel.lastElementChild.setAttribute('opacity',Math.max(0,.29-.31*tx+.09*ty))
+ })
+}
+const models={wood:'木製クラシック',gold:'ゴールド高級',festival:'紅白お祭り',clear:'透明クリア',retro:'球体レトロ',future:'近未来デジタル'}
+let serial=0
+const loop=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+function machine(c){
+ const key='svg'+(++serial)+'_'
+ const t=themeFor(c)
+ const svg=c.model==='wood'?classic(t):seasonalMachine(modern(c),t)
+ return svg.replaceAll('href="#','href="#'+key).replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key).replace('<svg ','<svg data-prefix="'+key+'" data-model="'+c.model+'" ')
+}
+function modern(c){
+ const type=c.model,g=type==='gold',f=type==='festival',cy=type==='future',r=type==='retro',glass=type==='clear'
+ const accent=cy||glass?c.metal:f?'#e21e27':r?'#146755':'#77330c'
+ const metal=g||r||f?['#6d2901','#ffc141','#fff9bb','#b46308','#ffdb6e','#753900']:['#24344c','#94b5cd','#f7ffff','#63748c','#d0f6ff','#152539']
+ const url=k=>'url(#'+k+')'
+ const paint=k=>k[0]==='#'||k==='none'?k:url(k)
+ const group=(trans,body)=>'<g transform="'+trans+'">'+body+'</g>'
+ const spokes=(n,body)=>loop(n,i=>group('rotate('+360*i/n+')',body))
+ const path=(d,fill,stroke='none',width=1)=>'<path d="'+d+'" fill="'+paint(fill)+'" stroke="'+paint(stroke)+'" stroke-width="'+width+'"/>'
+ const oval=(x,y,w,h,fill,stroke='none',width=1)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+paint(fill)+'" stroke="'+paint(stroke)+'" stroke-width="'+width+'"/>'
+ const circle=(x,y,w,...args)=>oval(x,y,w,w,...args)
+ const ring=(w,stroke,width)=>circle(0,0,w,'none',stroke,width)
+ const bar=(x,y,w,h,rad,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+paint(fill)+'"/>'
+ const poly=(n,size)=>'M'+loop(n,i=>[size*Math.cos((i+.5)*2*Math.PI/n),size*Math.sin((i+.5)*2*Math.PI/n)].join(',')+' ')+'Z'
+ function grad(id,colors,kind='linearGradient',params='x2="0" y2="1"'){
+  return '<'+kind+' id="'+id+'" '+params+'>'+colors.map((color,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+color+'"/>').join('')+'</'+kind+'>'
+ }
+ const radial=(id,colors)=>grad(id,colors,'radialGradient','cx=".33" cy=".24" r=".78"')
+ const defs=grad('edge',metal)+grad('tube',metal,'linearGradient','x2="1" y2="0"')+grad('satin',['#fff9cc','#ab5311','#fffbb6','#ffc93a','#fffde3','#a15b10'],'linearGradient','x2="1" y2=".5"')+
+ grad('lacquer',['#540306','#ec2a22','#ff9280','#cf1616','#6e0006'])+grad('dark',['#0d1723','#39475a','#090e14','#455563','#0a0b11'])+
+ radial('hub',metal.slice().reverse())+radial('orb',['#ffffff','#edffff65','#9ccde81a','#09213677','#bcf7ff9a'])+
+ radial('knob',['#fff',accent,accent,'#121117','#8e9195'])+loop(5,i=>radial('ball'+i,['#fff',colors[i],colors[i],'#27212a']))+
+ '<radialGradient id="floor"><stop stop-opacity=".8"/><stop offset="1" stop-opacity="0"/></radialGradient>'
+ const base=g?bar(102,398,460,62,13,'dark')+bar(87,417,490,21,8,'edge')+bar(121,447,420,8,3,'satin'):
+ f?bar(86,394,476,65,8,'lacquer')+loop(12,i=>bar(97+i*39,400,17,49,1,'#fff7ee'))+bar(74,384,503,20,5,'edge')+bar(78,448,493,13,3,'edge'):
+ r?oval(330,434,213,31,'edge')+oval(330,421,207,27,'dark','edge',5)+path('M246 423Q310 410 315 350H365Q365 405 434 423Z','tube'):
+ glass?bar(83,409,480,43,20,'edge')+bar(90,419,465,7,3,accent)+bar(138,389,385,25,12,'tube'):
+ path('M69 429L158 384H506L593 429 554 456H103Z','dark','edge',5)+path('M87 429H550L570 418','none',accent,6)+bar(293,440,86,5,2,accent)
+ const stand=r?path('M135 204A205 205 0 0 0 545 204','none','tube',21)+bar(108,182,460,41,16,'edge'):
+ cy?path('M175 402L109 232 144 185M475 402L551 232 531 185','none','edge',34)+path('M175 402L109 232 144 185M475 402L551 232 531 185','none',accent,7):
+ path('M212 410L301 193H380L463 410Z',f?'lacquer':'tube','edge',7)
+ const inside=!f&&!g?'<g class="inside">'+loop(27,i=>circle(0,0,16,'ball'+(i*3%5)))+'</g>':''
+ let surface
+ if(g)surface=path(poly(12,193),'satin','#7d4103',5)+path(poly(12,176),'dark','edge',7)+spokes(12,path('M0 -165L37 -135 0 -56 -37 -135Z','satin','#a06617',2)+circle(0,-171,6,'hub'))+ring(125,'edge',8)+ring(85,'edge',4)+circle(0,0,63,'satin','edge',9)
+ if(f)surface=path(poly(8,200),'lacquer','edge',8)+circle(0,0,171,'#fff9df','edge',6)+spokes(12,path('M0 0L-22 -165Q0 -169 22 -165Z','#da111e')+circle(0,-160,5,'hub'))+ring(138,'edge',5)+circle(0,0,70,'lacquer','edge',5)+spokes(5,oval(0,-39,16,23,'#fff1d3'))
+ if(glass)surface=ring(180,'edge',13)+ring(166,accent,4)+spokes(8,path('M0 -165L-13 -119 7 -124 10 -165Z','#ebffff7a','#dfffff',2)+circle(0,-178,7,'hub'))+spokes(4,path('M0 -164V-30','none','#ffffff66',6))
+ if(r)surface=ring(181,'tube',10)+loop(8,i=>oval(0,0,(i+1)*22,180,'none','tube',4))+loop(9,i=>{const y=(i-4)*36,x=Math.sqrt(180**2-y*y);return path('M-'+x+' '+y+'q'+x+' 39 '+2*x+' 0','none','edge',4)})+spokes(12,circle(0,-181,5,'hub'))
+ if(cy)surface=path(poly(6,205),'#07183245','edge',14)+ring(164,'dark',21)+ring(165,accent,4)+spokes(6,path('M-87 -153L-44 -153 -24 -136H36L52 -153H85','none',accent,5)+path('M-10 -150L0 -91 10 -150Z','edge'))+spokes(36,bar(-2,-163,4,10,1,'#faffff'))+ring(78,accent,3)
+ const sx=r?1:.94,exitX=340-131*sx,exitY=298
+ const outlet='<g class="port">'+circle(-131,93,25,f?'lacquer':g?'satin':r?'tube':'dark',cy?accent:'edge',2)+
+  circle(-131,93,21,'dark','#230e08',1)+oval(-131,90,19,17,'#0d0908')+
+  path('M-147 106Q-131 121 -115 106','none',f?'#ffaaa2':'#ffffff80',1.6)+'</g>'
+ const body=group('translate(340 205) scale('+sx+' 1)',(!r?circle(0,0,179,'orb'):circle(0,0,178,'#17363277'))+inside+'<g class="rotor">'+surface+outlet+'</g>'+(!r?path('M-134 -52Q-95 -177 36 -146Q-78 -140 -134 -52','#ffffff56'):''))
+ const support=g?path('M268 414L319 199H361L411 414Z','tube','#804505',4)+bar(256,394,169,20,6,'edge'):f?path('M287 389L320 205H360L393 389Z','lacquer','edge',6):glass?path('M305 406L328 204H352L375 406Z','#b0faff66','tube',8):''
+ const armShape=r?'M340 205H453V124H531':f?'M340 205Q436 228 464 130H531':cy?'M340 205L424 205 474 126H535':g?'M340 205Q415 94 537 126':'M340 205L535 125'
+ const arm='<g class="arm">'+path(armShape,'none','#172026',32)+path(armShape,'none',f?'lacquer':'edge',27)+path(armShape,'none',cy?accent:'#ffffff77',4)+(r?bar(512,68,42,113,18,'tube'):cy?group('translate(536 125)',path(poly(6,37),'dark',accent,6)):glass?circle(535,125,34,'orb',accent,5):g?circle(535,125,37,'hub','edge',6):bar(486,98,88,55,24,'lacquer')+bar(521,98,15,55,0,'edge'))+'<circle class="handle" cx="535" cy="125" r="55" fill="transparent"/></g>'
+ const tray=cy?path('M59 381H256L226 429H88Z','dark',accent,5):r?path('M46 385Q130 508 237 385Z','tube','edge',5):bar(44,377,202,52,f?6:g?15:25,f?'lacquer':'edge')
+ const rim=oval(145,382,96,19,cy?accent:f?'#fff5e8':r?'#241000':glass?'#1c5868':'#7b0b1a','edge',6)
+ return '<svg class="machine" data-x="'+exitX+'" data-y="'+exitY+'" viewBox="0 0 650 490" aria-label="'+models[type]+'"><defs>'+defs+releaseMask(exitX,exitY,16,19.5,20)+'</defs>'+oval(324,447,319,43,'floor')+base+stand+body+support+circle(340,205,43,'tube')+arm+circle(340,205,32,'hub','edge',5)+circle(340,205,14,'knob')+tray+rim+marbleLayer+path('M52 387Q150 418 238 386','none',cy?accent:'edge',7)+'<g class="arrow" fill="#ffe295"><path d="M574 172Q601 226 568 284" stroke="#ffe295" stroke-width="5" stroke-dasharray="10 10" fill="none"/><path d="M553 300L560 261 590 280Z"/></g></svg>'
+}
+// Gravity, pair collisions and friction against the turning inner wall.
+function tumble(svg,deg){
+ const group=svg.querySelector('.inside')
+ if(!group)return
+ if(!svg.bodies){
+  svg.bodies=Array.from(group.children,(el,i)=>({el,x:(i%7-3)*32,y:Math.floor(i/7)*-33,vx:0,vy:0}))
+  svg.last=deg
+ }
+ const steps=svg.time?Math.max(1,Math.min(6,Math.round((performance.now()-svg.time)/8))):100
+ svg.time=performance.now()
+ const spin=(deg-svg.last)/steps*Math.PI/180
+ svg.last=deg
+ const bodies=svg.bodies
+ for(let j=0;j<steps;j++){
+  for(const a of bodies){
+   a.vy+=.21;a.x+=a.vx;a.y+=a.vy
+   const d=Math.hypot(a.x,a.y),nx=a.x/d,ny=a.y/d
+   if(d>141){
+    const v=Math.max(0,a.vx*nx+a.vy*ny)
+    const drag=(spin*68+a.vx*ny-a.vy*nx)*.28
+    a.x=141*nx;a.y=141*ny
+    a.vx-=v*1.53*nx+drag*ny;a.vy+=drag*nx-v*1.53*ny
+   }
+  }
+  for(let i=1;i<bodies.length;i++)for(let k=0;k<i;k++){
+   const a=bodies[i],b=bodies[k],dx=a.x-b.x,dy=a.y-b.y
+   if(dx*dx+dy*dy>=1024)continue
+   const d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d,push=(32-d)/2
+   const v=Math.min(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny)*.78
+   a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push
+   a.vx-=nx*v;a.vy-=ny*v;b.vx+=nx*v;b.vy+=ny*v
+  }
+ }
+ for(const a of bodies)a.el.setAttribute('transform','translate('+a.x+' '+a.y+')')
+}
+function rotate(root,deg){
+ const svg=root.querySelector('.machine')
+ svg.querySelector('.rotor').setAttribute('transform','rotate('+deg+')')
+ svg.querySelector('.arm').setAttribute('transform','rotate('+deg+' 340 205)')
+ if(svg.dataset.model==='wood'){
+  // The round grip spins freely on its pin. Its highlight stays under the same light.
+  svg.querySelector('.gripFinish').setAttribute('transform','rotate('+(-deg)+' 543 125)')
+  woodTurn(svg,deg)
+ }
+ else tumble(svg,deg)
+}
+</script><script>'use strict'
+const $=s=>document.querySelector(s),game=$('#game'),result=$('#result')
+const owns=(obj,name)=>Object.prototype.hasOwnProperty.call(obj,name)
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const colors=['#ffc31a','#c8d0db','#ff2718','#2282ff','#ffffff']
+const defaults={
+ title:'ガラポン抽選会',subtitle:'ハズレなし！ 練習球プレゼント',size:100,showTitle:true,showCover:true,
+ bg:'#004434',fg:'#fffdf2',btn:'#f4c154',label:'抽選スタート',
+ cover:{x:72,y:50,z:100},background:{x:50,y:50,z:100},
+ prizes:colors.map((color,i)=>({color,name:i+1+'等',balls:[50,30,20,10,5][i],rate:[2,8,15,25,50][i],limit:0})),
+ sound:true,volume:65,duration:3,delay:10,pin:'1234',test:false
+}
+const key='golf-lottery-v1:'+location.pathname.replace(/(?:index|settings|inventory|grades|lottery|start)\.html$/,'')
+const copy=window.structuredClone||(value=>JSON.parse(JSON.stringify(value))), uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')
+const general={pin:'1234',mode:'system',text:100,awake:false,animate:true,transition:true,guide:true,confirmations:true,lock:5,icon:true,test:false}
+const designKeys=['showTitle','size','showCover','cover','background','bg','fg','btn','theme','titleColor','weight','radius','height','shape','list','defaultCover','model','scale','dx','dy','metal','handle']
+Object.assign(defaults,{
+ start:'',end:'',host:'',store:true,notice:'',theme:'#ffe19b',titleColor:'#fffdf2',weight:'800',radius:0,height:45,shape:'pill',list:true,defaultCover:true,
+ model:'wood',scale:100,dx:0,dy:0,metal:'#19d8ff',handle:true,drag:true,tap:true,speed:100,direction:'cw',
+ method:'chance',max:0,paused:false,ended:false,drop:100,layout:'full',resultSize:100,confetti:true,glow:true,special:true,resultBg:'#00261d',message:'おめでとうございます！',back:'tap',spinSound:true,winSound:true,clickSound:true
+})
+delete defaults.pin
+delete defaults.test
+const newPrize=(name='新等級',color='#43c896')=>({id:uid(),name,color,balls:1,rate:0,limit:0,stock:1,item:'',enabled:true,miss:false})
+const validDelay=n=>Number.isInteger(n)&&n>=1&&n<=60
+function migrateDelay(c){
+ // Earlier releases allowed 0–120 seconds. Preserve valid staff settings.
+ if(c.delay===undefined)c.delay=defaults.delay
+ if(Number.isInteger(c.delay)&&c.delay>=0&&c.delay<=120)c.delay=Math.min(60,Math.max(1,c.delay))
+}
+function upgrade(old={}){
+ const c={...copy(defaults),titleColor:old.fg||defaults.fg,...old}
+ migrateDelay(c)
+ delete c.pin;delete c.test
+ c.prizes=c.prizes.map((p,i)=>({...newPrize(),...p,id:'old'+i,stock:p.limit||Math.max(1,Math.round(p.rate))}))
+ c.prizes.push({...newPrize('ハズレ','#555555'),balls:0,miss:true,enabled:false})
+ return c
+}
+const fresh=(c=upgrade())=>({id:uid(),c,counts:{},total:0,seq:0})
+const active=s=>s.events.find(e=>e.id===s.active)
+const merged=s=>({...active(s).c,...Object.fromEntries(Object.keys(general).map(k=>[k,s.general[k]]))})
+let db,state,config,pictures={},busy=true,muted=false
+const sql=(store,method,...args)=>new Promise((resolve,reject)=>{
+ const q=store[method](...args)
+ q.onsuccess=()=>resolve(q.result)
+ q.onerror=()=>reject(q.error)
+})
+function openDB(name,version){
+ return new Promise((resolve,reject)=>{
+  const q=indexedDB.open(name,version)
+  q.onupgradeneeded=()=>{
+   for(const k of version===1?['images']:['meta','media','rows'])q.result.createObjectStore(k)
+  }
+  q.onblocked=()=>reject(Error('ほかの画面を閉じてください。'))
+  q.onerror=()=>reject(q.error);q.onsuccess=()=>resolve(q.result)
+ })
+}
+function readStore(k,id){return sql(db.transaction(k).objectStore(k),'get',id)}
+const rangeFor=id=>IDBKeyRange.bound([id,0],[id,Number.MAX_SAFE_INTEGER])
+function getRows(id){return sql(db.transaction('rows').objectStore('rows'),'getAll',rangeFor(id))}
+// All draws and admin saves compete for one serialized read/write transaction.
+function write(fn){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(['meta','rows','media'],'readwrite')
+  const meta=tx.objectStore('meta'),q=meta.get('state')
+  let next,reason
+  q.onsuccess=()=>{
+   try{
+    next=fn(q.result,tx.objectStore('rows'),tx.objectStore('media'))
+    if(!next)return
+    next.rev=(q.result?.rev||0)+1
+    meta.put(next,'state')
+   }catch(e){reason=e;tx.abort()}
+  }
+  tx.onabort=()=>reject(reason||Error('保存できません。空き容量を確認してください。'))
+  tx.oncomplete=()=>{
+   if(next){
+    state=next;config=merged(state)
+    try{localStorage.setItem(key+'v2',JSON.stringify({rev:state.rev,general:state.general,active:state.active,events:state.events.map(({id,c})=>({id,c}))}))}catch{}
+   }
+   resolve(next)
+  }
+ })
+}
+async function initStorage(){
+ db=await openDB(key+'business',2)
+ db.onversionchange=()=>db.close()
+ state=await readStore('meta','state')
+ if(!state){
+  const old=JSON.parse(localStorage.getItem(key+'settings')||'{}'),history=JSON.parse(localStorage.getItem(key+'history')||'[]')
+  const legacy=await openDB(key,1)
+  const data=await sql(legacy.transaction('images').objectStore('images'),'get','current')
+  legacy.close()
+  await write((existing,rows,media)=>{
+   if(existing)return
+   const ev=fresh(upgrade(old))
+   for(const [time,i,name,balls] of history){
+    const id='old'+i
+    ev.counts[id]=(ev.counts[id]||0)+1;ev.total++
+    rows.put({time,id,name,balls,item:''},[ev.id,++ev.seq])
+   }
+   media.put(data||{},ev.id)
+   return {active:ev.id,events:[ev],general:{...general,pin:old.pin||'1234',test:!!old.test}}
+  })
+  state=await readStore('meta','state')
+ }
+ if(state.events.some(e=>!e.inventory||!validDelay(e.c.delay))){
+  await write(s=>{
+   for(const event of s.events){
+    if(!event.inventory)prepareInventory(event,true)
+    migrateDelay(event.c)
+   }
+   return s
+  })
+ }
+ config=merged(state);pictures=await readStore('media',state.active)||{}
+ muted=!config.sound
+}
+// Legacy limits and fixed quantities are used once, when importing pre-inventory data.
+function prepareInventory(event,legacy=false){
+ event.inventory??={}
+ for(const p of event.c.prizes){
+  if(typeof p.limited!=='boolean'){
+   const fixed=event.c.method==='fixed'
+   p.limited=fixed||p.limit>0
+   p.initial=fixed?p.stock:p.limit
+  }
+  if(p.limited&&!owns(event.inventory,p.id)){
+   event.inventory[p.id]=Math.max(0,p.initial-(legacy?event.counts[p.id]||0:0))
+  }
+ }
+ if(event.undo&&!event.c.prizes.some(p=>p.limited&&p.enabled&&p.id===event.undo.id))delete event.undo
+}
+function remaining(event,p){
+ return p.limited?(event.inventory?.[p.id]??p.initial):Infinity
+}
+function distribution(ev){
+ const c=ev.c,done=c.max>0&&ev.total>=c.max
+ const list=c.prizes.map(p=>{
+  const left=remaining(ev,p)
+  const weight=done||!p.enabled||!(left>0)||!(p.rate>0)?0:Math.round(100*p.rate)
+  return {...p,left,weight}
+ })
+ const total=list.reduce((a,p)=>a+p.weight,0)
+ for(const p of list)p.chance=total?p.weight/total:0
+ return {list,total,mean:list.reduce((a,p)=>a+p.chance*p.balls,0)}
+}
+// Only the committed record participates in stock actions. Never serialize the form here.
+async function changeStock(eventId,op,id,amount,rev){
+ let message=''
+ await write(s=>{
+  checkRevision(s)
+  if(s.rev!==rev)throw Error('設定が更新されました。画面を開き直してください。')
+  const event=s.events.find(e=>e.id===eventId)
+  if(!event)throw Error('先にイベントを保存してください。')
+  const list=event.c.prizes.filter(p=>p.enabled&&p.limited)
+  const p=list.find(p=>p.id===id)
+  if(op==='resetAllStock'){
+   if(!list.length)throw Error('個数制限のある景品がありません。')
+   for(const prize of list)event.inventory[prize.id]=prize.initial
+   delete event.undo
+   message='全景品を初期個数に戻しました'
+  }else{
+   if(!p)throw Error('保存済みの景品を確認してください。')
+   const current=event.inventory[id]
+   if(op==='supply'){
+    if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(current+amount))throw Error('補充する個数は1以上の整数で入力してください。')
+    event.inventory[id]=current+amount
+    event.undo={id,amount,after:current+amount}
+    message=p.name+'に'+amount+'個補充しました'
+   }else if(op==='undoStock'){
+    const last=event.undo
+    if(!last||last.id!==id||last.after!==current||current<last.amount)throw Error('この補充は取り消せません。')
+    event.inventory[id]=current-last.amount
+    delete event.undo
+    message=p.name+'の補充を取り消しました'
+   }else if(op==='resetStock'){
+    event.inventory[id]=p.initial
+    delete event.undo
+    message=p.name+'を初期個数に戻しました'
+   }else throw Error('在庫を更新できませんでした。')
+  }
+  return s
+ })
+ return message
+}
+function choose(ev){
+ const {list,total}=distribution(ev)
+ let n=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*total
+ return list.find(p=>(n-=p.weight)<0)
+}
+function today(t=Date.now()){
+ const d=new Date(t)
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+}
+function stopped(ev){
+ const c=ev.c
+ return c.ended||c.end&&today()>c.end?'イベント終了':c.paused?'一時停止中':c.start&&today()<c.start?'開催前':!distribution(ev).total?'抽選終了':''
+}
+function checkRevision(s){
+ if(s.rev!==state.rev||s.pending)throw Error('別の画面で更新されています。再読み込みしてください。')
+}
+async function commitDraw(){
+ await write((s,rows)=>{
+  checkRevision(s)
+  const ev=active(s),stop=stopped(ev)
+  if(stop)throw Error(stop)
+  const p=choose(ev),time=Date.now()
+  if(!p)throw Error('抽選終了')
+  if(p.limited){
+   if(!(ev.inventory[p.id]>0))throw Error('在庫切れ')
+   ev.inventory[p.id]--
+  }
+  delete ev.undo
+  ev.counts[p.id]=(ev.counts[p.id]||0)+1;ev.total++
+  rows.add({time,id:p.id,name:p.name,balls:p.balls,item:p.item},[ev.id,++ev.seq])
+  s.pending={p,token:uid(),until:null}
+  return s
+ })
+ return state.pending.p
+}
+async function startCountdown(deadline){
+ const token=state.pending.token
+ await write(s=>{
+  if(s.pending?.token!==token)throw Error('結果が更新されました。再読み込みしてください。')
+  // A second tab may have started this same countdown already.
+  s.pending.until??=deadline
+  return s
+ })
+ return state.pending.until
+}
+async function acknowledge(){
+ await write(s=>{
+  if(!s.pending||s.pending.token!==state.pending.token)throw Error('結果が更新されました。再読み込みしてください。')
+  delete s.pending;return s
+ })
+}
+</script><script>const sounds={spin:'ドラムの回転',fall:'玉の落下',tray:'受け皿の着地',win:'当選チャイム',jackpot:'鐘とファンファーレ',click:'ボタン操作'}
+const sources=Object.fromEntries(Object.keys(sounds).map(k=>[k,k+'.mp3']))
+let audio,epoch=0
+const clips=new Map(),playing=new Set()
+function audioReady(){
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)()
+  if(audio.state!=='running')audio.resume().catch(()=>{})
+  const silent=audio.createBufferSource()
+  silent.buffer=audio.createBuffer(1,1,audio.sampleRate);silent.connect(audio.destination);silent.start()
+ }catch{}
+}
+function stopSound(){
+ epoch++
+ for(const node of playing)try{node.stop()}catch{}
+ playing.clear()
+}
+function decode(src){
+ if(!clips.has(src))clips.set(src,fetch(src).then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b)).catch(e=>{clips.delete(src);throw e}))
+ return clips.get(src)
+}
+function prepareAudio(){
+ audioReady()
+ if(audio&&!muted)for(const k of Object.keys(sounds))decode(pictures['snd'+k]||sources[k]).catch(()=>{})
+}
+async function play(k,length=0,c=config,data=pictures,preview=false){
+ if(!preview&&(muted||!(k==='click'?c.clickSound:k==='win'||k==='jackpot'?c.winSound:c.spinSound)))return
+ const ticket=epoch
+ try{
+  const clip=await decode(data['snd'+k]||sources[k])
+  if(epoch!==ticket)return
+  const node=audio.createBufferSource(),amp=audio.createGain()
+  node.buffer=clip;node.loop=k==='spin'
+  const v=c.volume/100*(k==='click'?.24:k==='spin'?.57:.8)
+  amp.gain.value=v
+  if(node.loop)node.playbackRate.value=Math.sqrt(c.speed/100)
+  node.connect(amp).connect(audio.destination)
+  playing.add(node);node.onended=()=>playing.delete(node)
+  node.start()
+  if(k==='win'||k==='jackpot'){
+   // Safari may suspend Web Audio on backgrounding without firing ended.
+   return new Promise(resolve=>{
+    const timeout=setTimeout(resolve,clip.duration*1000+250)
+    node.onended=()=>{playing.delete(node);clearTimeout(timeout);resolve()}
+   })
+  }
+  if(length){
+   const t=audio.currentTime+length
+   amp.gain.setValueAtTime(v,t-.08);amp.gain.linearRampToValueAtTime(0,t)
+   node.stop(t)
+  }
+ }catch{if(preview)alert('この音声を再生できません。MP3またはWAVをお試しください。')}
+}
+</script><script>function photo(type,src,c){
+ const {x,y,z}=c[type]
+ return src?'<div class="photo '+type+'"><img alt="" src="'+src+'" style="left:'+x+'%;top:'+y+'%;transform:translate(-'+x+'%,-'+y+'%) scale('+z/100+');transform-origin:'+x+'% '+y+'%"></div>':''
+}
+function fit(root){
+ root.querySelectorAll('.photo img').forEach(img=>{
+  const frame=img.parentElement
+  const scale=Math.max(frame.clientWidth/img.naturalWidth,frame.clientHeight/img.naturalHeight)
+  if(isFinite(scale)){img.style.width=img.naturalWidth*scale+'px';img.style.height=img.naturalHeight*scale+'px'}
+ })
+ const button=root.querySelector('.start span')
+ if(button){
+  button.style.fontSize=''
+  const max=root.querySelector('.start').clientWidth*.76
+  if(button.scrollWidth>max)button.style.fontSize=(max/button.scrollWidth)+'em'
+ }
+ const title=root.querySelector('h1')
+ if(title){
+  title.style.fontSize='calc(var(--unit)*'+root.dataset.size+')'
+  const size=parseFloat(getComputedStyle(title).fontSize)
+  if(title.offsetHeight>size*1.5)title.style.fontSize=Math.min(size,root.clientWidth*1.7/title.textContent.length,root.clientHeight*.069)+'px'
+ }
+}
+const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
+function render(root,c,imgs){
+ const t=themeFor(c),seasonal=t.id!=='standard'
+ root.dataset.season=t.id
+ if(seasonal)c={...c,theme:t.trim,btn:t.button,bg:t.base,titleColor:'#fffdf3',fg:'#ffffff'}
+ const prizes=c.prizes.filter(p=>p.enabled)
+ root.style.cssText=themePaint(t)+'--fg:'+c.fg+';--bg:'+c.bg+';--btn:'+c.btn+';--accent:'+c.theme+';--title:'+c.titleColor+';--bold:'+c.weight+';--cover:'+c.height+'%;--corner:'+c.radius+'px;--buttonRadius:'+({pill:'100px',round:'18px',square:'3px'})[c.shape]+';--text:'+c.text/100
+ root.classList.toggle('custom',!!imgs.background)
+ root.classList.toggle('banner',c.showCover&&!c.showTitle)
+ root.classList.toggle('widePrizes',prizes.some(p=>p.name.length>3||p.balls>99))
+ root.classList.toggle('reverse',c.direction==='ccw')
+ root.dataset.size=c.size*.092*c.text/100
+ const logo=c.store&&imgs.logo?'<img class="logo" alt="" src="'+imgs.logo+'">':''
+ const host=c.store?escapeText(c.host):''
+ const showCover=c.showCover&&(imgs.cover||c.defaultCover)
+ const crest='<svg viewBox="-18 -18 36 36" aria-hidden="true">'+themeArt.marks[t.mark]+'</svg>'
+ const themedBrand=seasonal?brand.replace(/<svg.*<\/svg>/,crest):brand
+ const org=logo||host?'<div class="org">'+logo+host+'</div>':c.showTitle?themedBrand:''
+ root.innerHTML=(seasonal?themeArt.scene(t):'')+photo('background',imgs.background,c)+(showCover&&(!seasonal||imgs.cover)?photo('cover',imgs.cover||'course.jpg',c):'')+
+ '<div class="veil"></div><div class="heading">'+org+(c.showTitle?'<h1>'+escapeText(c.title)+'</h1>':'')+
+ '<div class="subtitle">'+escapeText(c.subtitle)+'</div></div><div class="device" style="transform:translate('+c.dx+'%,'+c.dy+'%) scale('+c.scale/100+')">'+machine(c)+'</div>'+
+ (c.list?'<div class="prizes '+(prizes.length>5?'many':'')+'">'+prizes.map(p=>
+ '<div class="prize">'+(imgs[p.id]?'<img class="prizeImg" src="'+imgs[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<div><small>'+escapeText(p.name)+'</small>'+(p.miss?'―':p.item?escapeText(p.item):'<strong>'+p.balls+'</strong>球')+'</div></div>').join('')+'</div>':'')+
+ '<button class="start"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.8M20 5v6h-6"/></svg><span></span></button>'+
+ '<div class="hint">'+(c.notice?'<button class="notice">注意事項</button>':'')+(c.guide?(c.drag&&c.handle?'<svg viewBox="0 0 24 24"><path d="M9 13V5a1.6 1.6 0 0 1 3.2 0v6-2q2-2 3 1 2-2 3 1 3-1 3 2l-1 6-2 3H10l-7-8q-.5-3 3-1l3 2ZM5 8a6 6 0 1 1 11-2"/></svg>ハンドルを回して'+(c.tap?'も抽選できます':'ください'):'ボタンをタップして抽選'):'')+'</div>'+(c.test?'<div class="test">テスト中</div>':'')
+ if(c.notice)root.querySelector('.notice').onclick=()=>{if(!busy)alert(c.notice)}
+ const handle=root.querySelector('.handle')
+ if(!c.handle)root.querySelector('.arm').style.display='none'
+ if(!c.handle||!c.drag)root.querySelector('.arrow').style.display='none'
+ rotate(root,0)
+ root.querySelectorAll('img').forEach(img=>img.onload=()=>fit(root))
+ fit(root)
+ const btn=root.querySelector('.start')
+ const stop=root===game?stopped(active(state)):''
+ btn.disabled=!!stop||!c.tap
+ btn.querySelector('span').textContent=stop||(c.tap?c.label:'ハンドルを回してください')
+ const rgb=c.btn.slice(1).match(/../g).map(n=>parseInt(n,16))
+ if(rgb[0]*.3+rgb[1]*.6+rgb[2]*.1<130)btn.style.color='white'
+ fit(root);if(root!==game)return
+ btn.onclick=()=>draw(0)
+ if(!c.drag||!c.handle)return
+ let initial
+ function angle(e){
+  const r=game.querySelector('.arm').ownerSVGElement.getScreenCTM().inverse()
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(r)
+  return Math.atan2(p.y-205,p.x-340)*180/Math.PI
+ }
+ handle.onpointerdown=e=>{
+  if(busy||stop||!e.isPrimary)return
+  prepareAudio()
+  initial=angle(e);handle.setPointerCapture(e.pointerId)
+ }
+ handle.onpointermove=e=>{
+  if(!handle.hasPointerCapture(e.pointerId)||busy||initial==null)return
+  const delta=(angle(e)-initial+540)%360-180
+  if(c.animate)rotate(root,delta)
+  if(Math.abs(delta)>22){initial=null;draw(delta)}
+ }
+ handle.onlostpointercapture=()=>{if(!busy)rotate(root,0);initial=null}
+}
+// Roll along the bore normal, then leave the drum tangentially. All positions
+// use the machine's SVG coordinates, including the shadow on the felt.
+function marbleMotion(svg,color){
+ const ball=svg.querySelector('.marble'),shadow=svg.querySelector('.contact')
+ const wood=svg.dataset.model==='wood',x=+svg.dataset.x,y=+svg.dataset.y
+ const angle=(wood?32.19:16)*Math.PI/180,dx=-Math.sin(angle),dy=Math.cos(angle)
+ const prefix=svg.dataset.prefix,paint=prefix+'marble'
+ ball.innerHTML='<defs><radialGradient id="'+paint+'" cx=".32" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="'+color+'"/><stop offset=".77" stop-color="'+color+'"/><stop offset="1" stop-color="#462611"/></radialGradient></defs>'+
+  '<circle r="15" fill="url(#'+paint+')"/><circle r="15" fill="#180901" class="shadeBall"/>'
+ const shade=ball.querySelector('.shadeBall')
+ shadow.setAttribute('fill','url(#'+prefix+(wood?'shadow':'floor')+')')
+ const depth=wood?29:37,exit=15,travel=depth+exit,release=.26,impact=.44
+ const speed=travel*1.35/release,flight=impact-release
+ const ground=wood?376:377
+ const gravity=2*(ground-y-exit*dy-speed*dy*flight)/(flight*flight)
+ const hitX=x+dx*(exit+speed*flight)
+ return function place(t){
+  let cx,cy,dim=0
+  if(t<release){
+   const u=t/release,q=travel*(.65*u+.35*u*u)-depth
+   cx=x+dx*q;cy=y+dy*q
+   dim=Math.min(1,Math.max(0,(exit-q)/travel))**1.4
+  }else if(t<impact){
+   const dt=t-release,dist=exit+speed*dt
+   cx=x+dx*dist;cy=y+dy*dist+gravity*dt*dt/2
+  }else{
+   const dt=t-impact,roll=Math.min(dt,.51)
+   cx=hitX+dx*speed*.79*roll*(1-roll/1.02)
+   const hop=dt<.19?dt:dt-.19,span=dt<.19?.19:.08
+   cy=ground-.5*gravity*hop*Math.max(0,span-hop)
+  }
+  shade.setAttribute('opacity',dim)
+  ball.setAttribute('transform','translate('+cx+' '+cy+')')
+  ball.setAttribute('visibility','visible')
+  shadow.setAttribute('cx',cx)
+  shadow.setAttribute('opacity',.83*Math.exp(-Math.max(0,ground-cy)/18))
+  return t>=impact
+ }
+}
+let audition=false
+async function draw(from=0,forced=null){
+ if(busy||!$('#pin').hidden||$('#admin').open)return
+ busy=true;stopGearPress()
+ prepareAudio();play('click')
+ let p
+ try{
+  p=forced||(config.test?choose(active(state)):await commitDraw())
+  if(!p)throw Error('抽選終了')
+ }catch(e){busy=false;alert(e.message);location.reload();return}
+ if(!config.animate){celebrate(p);return}
+ const d=config.duration,fall=100/config.drop
+ game.querySelector('.arrow').style.visibility='hidden'
+ game.querySelector('.start').disabled=true
+ game.querySelector('.start span').textContent='抽選中…'
+ const place=marbleMotion(game.querySelector('.machine'),p.color)
+ play('spin',d)
+ let fallingAt=null,landed=false
+ const start=performance.now(),end=(config.direction==='ccw'?-1:1)*360*Math.max(1,Math.round(d*config.speed/100))
+ function frame(now){
+  const t=Math.max(0,(now-start)/1000),s=Math.min(1,t/d)
+  rotate(game,from+(end-from)*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)))
+  if(t>=d){
+   // Always start inside the bore, even after a delayed frame at spin-down.
+   if(fallingAt===null){fallingAt=now;play('fall')}
+   if(place((now-fallingAt)/(1000*fall))&&!landed){play('tray');landed=true}
+  }
+  if(fallingAt===null||now-fallingAt<1050*fall)requestAnimationFrame(frame)
+  else celebrate(p)
+ }
+ requestAnimationFrame(frame)
+}
+function specialPrize(c){
+ const eligible=p=>p.enabled&&!p.miss
+ return c.prizes.find(p=>p.id===c.specialPrizeId&&eligible(p))||c.prizes.find(eligible)
+}
+async function celebrate(p,resumed=false){
+ const c=config,t=themeFor(c),seasonal=t.id!=='standard',effects=c.winEffects!==false,top=effects&&c.special&&!p.miss&&p.id===specialPrize(c)?.id
+ const chime=!resumed&&!p.miss?play(top?'jackpot':'win'):null
+ result.hidden=false;result.className=c.layout+(effects&&c.glow?"":" noGlow")+(effects?"":" quiet")
+ result.dataset.season=t.id
+ result.style.cssText=themePaint(t)+'--result:'+(seasonal?t.base:c.resultBg)+';--glow:'+(c.glow?(top?'#ffbd11':p.color+'bb'):c.resultBg)+';--rank:'+Math.min(19*c.resultSize/100,83/p.name.length)+';--num:'+Math.min(23*c.resultSize/100,63/String(p.balls).length)+';'
+ const confetti=effects&&c.confetti&&!p.miss&&c.animate?loop(top?105:32,i=>'<i style="left:'+Math.random()*100+'%;background:'+(top?colors[i%5]:i%2?p.color:'#ffde85')+';animation-duration:'+(1.6+Math.random()*3)+'s;animation-delay:-'+Math.random()*4+'s"></i>'):''
+ result.innerHTML=(seasonal?seasonalResult(t,effects&&c.animate&&!resumed):'')+confetti+'<article>'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+(pictures[p.id]?'<img src="'+pictures[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<h2>'+escapeText(p.name)+'</h2>'+escapeText(p.item)+(p.miss?'':'<div><strong>'+p.balls+'</strong> 球 獲得！</div>')+'<p></p></article>'
+ const article=result.querySelector('article')
+ function fitResult(){
+  article.style.transform=''
+  const factor=Math.min(1,(innerHeight-75)/article.offsetHeight)
+  article.style.transform='scale('+factor+')'
+ }
+ const prompt=article.querySelector('p')
+ prompt.textContent='\u00a0'
+ if(resumed)article.style.animation='none'
+ fitResult()
+ // Only the one-shot reveal and chime end. Confetti loops behind the result.
+ const reveal=article.getAnimations?.().find(a=>a.animationName==='pop')
+ const intro=reveal?.finished?.catch(()=>{})??(getComputedStyle(article).animationName==='pop'
+  ?new Promise(resolve=>{
+   const fallback=setTimeout(resolve,600)
+   article.addEventListener('animationend',()=>{clearTimeout(fallback);resolve()},{once:true})
+  }):null)
+ const burst=result.querySelector('.seasonBurst')?.getAnimations?.()[0]
+ if(intro||chime||burst)await Promise.all([intro,chime,burst?.finished?.catch(()=>{})])
+ let deadline=resumed?state.pending.until:null
+ if(deadline==null){
+  deadline=Date.now()+c.delay*1000
+  if(!c.test)try{deadline=await startCountdown(deadline)}
+  catch(e){alert(e.message);location.reload();return}
+ }
+ let done=false
+ async function finish(){
+  if(done||Date.now()<deadline)return
+  done=true
+  if(!c.test)try{await acknowledge()}catch(e){alert(e.message);location.reload();return}
+  result.hidden=true;result.innerHTML='';result.onclick=null
+  stopSound();busy=false
+  if(audition){
+   audition=false;config=merged(state);pictures=savedMedia;muted=!config.sound
+   admin.showModal();touchAdmin()
+  }
+  render(game,config,pictures)
+  if(directLogin)showPin()
+ }
+ function count(){
+  if(done)return
+  const left=Math.ceil((deadline-Date.now())/1000)
+  if(left<=0&&c.back==='auto'){finish();return}
+  prompt.textContent=left>0?left+(c.back==='auto'?' 秒後に戻ります':' 秒後にタップできます'):'画面をタップして戻る'
+  if(!article.dataset.fitted||left<=0){fitResult();article.dataset.fitted='1'}
+  if(left>0)setTimeout(count,Math.max(1,deadline-Date.now()-(left-1)*1000))
+ }
+ result.onclick=c.back==='tap'?finish:null
+ count()
+}
+function soundIcon(){
+ $('#sound').innerHTML='<svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z'+(muted?' M16 9l6 6m-6 0 6-6':' M16 8q4 4 0 8M19 5q7 7 0 14')+'"/></svg>'
+ $('#sound').ariaLabel=muted?'音をオン':'音をオフ'
+}
+$('#sound').onclick=()=>{if(!busy){muted=!muted;soundIcon();audioReady();play('click')}}
+$('#full').onclick=async()=>{
+ try{
+  if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  else {const el=document.documentElement;await (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}
+ }catch{alert('Safariの共有メニューから「ホーム画面に追加」を選択し、ホーム画面から開いてください。')}
+}
+addEventListener('resize',()=>{fit(game);if($('#demo').open)fit($('#demo .stage'));if($('#live'))live()})
+let wake
+async function preventSleep(){
+ try{
+  if(!config?.awake){await wake?.release();wake=null}
+  else if(document.visibilityState==='visible'&&(!wake||wake.released))wake=await navigator.wakeLock?.request('screen')
+ }catch{}
+}
+function apply(){
+ document.documentElement.dataset.mode=config.mode
+ document.documentElement.style.setProperty('--ui',config.text/100)
+ document.body.classList.toggle('noMotion',!config.animate)
+ document.body.classList.toggle('noSwitch',!config.transition)
+ $('#gear').style.opacity=config.icon?1:0
+ render(game,config,pictures);soundIcon();preventSleep()
+}
+document.addEventListener('visibilitychange',preventSleep)
+setInterval(()=>{
+ if(!busy&&!admin.open&&config&&$('#game .start')){
+  const stop=stopped(active(state))
+  if(game.dataset.season!==themeFor(config).id||(stop||(!config.tap?'ハンドルを回してください':config.label))!==$('#game .start span').textContent)render(game,config,pictures)
+ }
+},15000)
+async function boot(){
+ try{
+  await initStorage()
+  apply()
+  if(state.pending){
+   hidePin()
+   celebrate(state.pending.p,true)
+  }else{
+   busy=false
+   if(directLogin)showPin()
+  }
+ }catch(e){
+  console.error(e)
+  hidePin()
+  game.innerHTML='<div class="startup">データを開けませんでした。ブラウザの保存設定と空き容量をご確認ください。<br><button onclick="location.reload()">再読み込み</button></div>'
+ }
+}
+
+// Refresh idle customer displays after staff save stock in another tab.
+let syncNeeded=false
+async function syncIdle(){
+ if(!syncNeeded||busy||admin.open||!pinDialog.hidden||!state)return
+ syncNeeded=false
+ busy=true
+ try{
+  const newer=await readStore('meta','state')
+  if(newer.rev===state.rev)return
+  if(newer.pending){syncNeeded=true;return}
+  const data=await readStore('media',newer.active)
+  const soundChanged=config.sound!==active(newer).c.sound
+  state=newer;config=merged(state);pictures=data||{}
+  if(soundChanged)muted=!config.sound
+  apply()
+ }catch{syncNeeded=true}finally{busy=false}
+}
+addEventListener('storage',e=>{if(e.key===key+'v2'){syncNeeded=true;syncIdle()}})
+addEventListener('pageshow',e=>{if(e.persisted){syncNeeded=true;syncIdle()}})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncNeeded=true;syncIdle()}})
+</script><script>function download(data,type,name){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([data],{type}));link.download=name
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+}
+async function backup(kind){
+ if(!valid())return
+ const settings=kind==='backup'
+ const doc={version:2,kind,active:draft.active,events:[]}
+ if(settings){
+  doc.general={...draft.general};delete doc.general.pin
+ }
+ for(const e of draft.events){
+  const id=e.id
+  if(settings)doc.events.push({id,c:e.c,images:assets[id]||await readStore('media',id)||{}})
+  else doc.events.push({id,title:e.c.title,counts:e.counts,total:e.total,inventory:e.inventory,rows:await historyOf(id)})
+ }
+ download(JSON.stringify(doc),'application/json','ガラポン'+(settings?'設定':'履歴')+today()+'.json')
+}
+async function restore(data){
+ const invalid=()=>{throw Error('バックアップの内容を確認してください。履歴は同じイベントの設定を復元した後に読み込めます。')}
+ if(data.version===1)data={version:2,kind:'backup',active:ev.id,general:draft.general,events:[{id:ev.id,c:upgrade(data.settings),images:data.images}]}
+ if(data.version!==2||!Array.isArray(data.events)||!data.events.length||!['backup','history'].includes(data.kind))invalid()
+ const next=copy(draft),updates={},records={}
+ for(const item of data.events){
+  const id=item.id
+  if(!safeId(id))invalid()
+  let e=next.events.find(x=>x.id===id)
+  if(data.kind==='backup'){
+   if(!e){e=fresh();e.id=id;next.events.push(e)}
+   e.c=item.c
+   migrateDelay(e.c)
+   prepareInventory(e)
+   if(checkConfig(e.c)||!item.images||Array.isArray(item.images))invalid()
+   for(const [k,v] of Object.entries(item.images)){
+    if(typeof v!=='string')invalid()
+    if(k.startsWith('snd')&&owns(sounds,k.slice(3))){
+     if(!/^data:(audio\/[\w.+-]+|application\/octet-stream);base64,[A-Za-z0-9+/=]+$/.test(v))invalid()
+    }else{
+     if(!['logo','background','cover'].includes(k)&&!safeId(k))invalid()
+     if(!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v))invalid()
+    }
+   }
+   updates[id]=item.images
+  }else{
+   if(!e||!Array.isArray(item.rows)||!item.counts||Array.isArray(item.counts)||typeof item.counts!=='object')invalid()
+   let sum=0
+   for(const [k,v] of Object.entries(item.counts)){
+    if(!safeId(k)||!Number.isSafeInteger(v)||v<0)invalid()
+    sum+=v
+   }
+   if(sum!==item.total||!item.rows.every(r=>safeId(r.id)&&Number.isSafeInteger(r.time)&&r.time>=0&&r.time<8640000000000000&&typeof r.name==='string'&&typeof r.item==='string'&&Number.isInteger(r.balls)&&r.balls>=0&&r.balls<=9999))invalid()
+   e.counts=item.counts;e.total=sum;records[id]=item.rows
+   if(item.inventory!==undefined){
+    if(!item.inventory||typeof item.inventory!=='object'||Array.isArray(item.inventory)||Object.entries(item.inventory).some(([k,v])=>!safeId(k)||!Number.isSafeInteger(v)||v<0))invalid()
+    e.inventory=item.inventory;prepareInventory(e)
+   }else{
+    e.inventory={};prepareInventory(e,true)
+   }
+   delete e.undo
+  }
+ }
+ if(data.kind==='backup'){
+  next.active=data.active;next.general={...data.general,pin:draft.general.pin}
+ }
+ if(validate(next))invalid()
+ if(!confirm((data.kind==='backup'?'設定と素材':'履歴・当選数・在庫')+'を復元しますか？ 同じイベントのデータを上書きします。'))return
+ if(data.kind==='backup')restoringSettings=true
+ draft=next;Object.assign(assets,updates);Object.assign(restored,records)
+ ev=active(draft);edit=assets[ev.id];dirty=true
+ alert('復元内容を確認し、保存してください。')
+}
+const historyOf=id=>restored[id]||(resets[id]?[]:getRows(id))
+const dateTime=t=>today(t)+' '+new Date(t).toTimeString().slice(0,8)
+const sumBalls=rows=>rows.reduce((s,r)=>s+r.balls,0)
+let filtered=[],offset=0
+function statsPage(){
+ return '<div id="totals"></div>'+block('集計対象','<label class="row"><span>開始日</span><input type="date" id="since"></label><label class="row"><span>終了日</span><input type="date" id="until"></label><label class="row"><span>検索</span><input type="search" id="search" placeholder="等級・景品名・日時"></label><label class="row"><span>集計単位</span><select id="interval"><option value="10">日別</option><option value="7">月別</option></select></label>')+'<div id="report">履歴を読み込み中…</div>'
+}
+async function loadStats(){
+ const report=$('#report')
+ const rows=await historyOf(ev.id)
+ if(!report.isConnected)return
+ logRows=rows.slice().reverse()
+ const now=today(),day=logRows.filter(r=>today(r.time)===now)
+ $('#totals').innerHTML='<div class="metrics">'+[['累計抽選',rows.length,'回'],['本日の抽選',day.length,'回'],['累計配布',sumBalls(rows),'球'],['本日の配布',sumBalls(day),'球']].map(([t,n,u])=>'<div>'+t+'<b>'+n.toLocaleString()+' '+u+'</b></div>').join('')+'</div>'
+ panel.querySelectorAll('#since,#until,#search,#interval').forEach(el=>el.addEventListener('input',reportStats))
+ reportStats()
+}
+function reportStats(){
+ const start=$('#since').value,end=$('#until').value,q=$('#search').value.trim().toLowerCase(),len=+$('#interval').value
+ filtered=logRows.filter(r=>{
+  const date=today(r.time)
+  return (!start||date>=start)&&(!end||date<=end)&&(!q||[r.name,r.item,dateTime(r.time)].join(' ').toLowerCase().includes(q))
+ })
+ const map=new Map(),periods=new Map()
+ for(const p of distribution(ev).list)map.set(p.id,{p,n:0})
+ for(const r of filtered){
+  if(!map.has(r.id))map.set(r.id,{p:{...r,color:'#888',left:'—'},n:0})
+  map.get(r.id).n++
+  const date=today(r.time).slice(0,len)
+  if(!periods.has(date))periods.set(date,{n:0,balls:0})
+  const v=periods.get(date);v.n++;v.balls+=r.balls
+ }
+ $('#report').innerHTML=block('対象期間　'+filtered.length+' 回 ・ '+sumBalls(filtered)+' 球',[...map.values()].map(({p,n})=>{
+  const percentage=n*100/(filtered.length||1)
+  return '<div class="stat"><div>'+E(p.name)+'　'+n+'回（'+percentage.toFixed(2)+'%）<span>残 '+(p.left===Infinity?'∞':p.left)+'</span></div><progress max="100" value="'+percentage+'" style="accent-color:'+p.color+'"></progress></div>'
+ }).join(''),'当選率は対象期間の実績です。残数は現在の本数です。')+
+ block(len===10?'日別集計':'月別集計','<div class="periods">'+([...periods].map(([date,v])=>'<div class="row"><span>'+date+'</span>'+v.n+' 回　'+v.balls+' 球</div>').join('')||note('該当データなし'))+'</div>')+
+ block('抽選履歴',action('csv','CSV出力')+'<div id="records"></div>'+action('more','さらに表示'))
+ offset=0;moreRows()
+}
+function moreRows(){
+ $('#records').insertAdjacentHTML('beforeend',filtered.slice(offset,offset+60).map(r=>'<div class="row"><span>'+E(r.name)+' '+E(r.item)+'<br><small>'+dateTime(r.time)+'</small></span>'+r.balls+' 球</div>').join(''))
+ offset+=60
+ $('[data-action=more]').hidden=offset>=filtered.length
+}
+function csv(){
+ const quote=s=>'"'+(/^[\s=+@-]/.test(s)?"'":"")+s.replaceAll('"','""')+'"'
+ download('\ufeff日時,等級,景品,球数\r\n'+filtered.map(r=>[dateTime(r.time),quote(r.name),quote(r.item),r.balls].join(',')).join('\r\n'),'text/csv;charset=utf-8','抽選履歴'+today()+'.csv')
+}
+</script><script>'use strict'
+const admin=$('#admin'),panel=$('#panel'),gear=$('#gear'),pinDialog=$('#pin')
+let draft,ev,assets,edit,tab=0,timer,dirty=false,loading=false,lockAt,lockTimer,savedMedia,logRows=[],reviewFrame
+const E=escapeText
+const action=(id,label,cls='')=>'<button type="button" data-action="'+id+'" class="'+cls+'">'+E(label)+'</button>'
+const note=t=>'<p class="note">'+E(t)+'</p>'
+const block=(label,content,hint='')=>'<h3>'+E(label)+'</h3><div class="group">'+content+'</div>'+(hint?note(hint):'')
+function source(path){
+ let target=ev.c
+ const parts=path.split('.')
+ if(parts[0]==='general'){target=draft.general;parts.shift()}
+ const k=parts.pop()
+ for(const n of parts)target=target[n]
+ return [target,k]
+}
+function field(path,label,type='text',opts=''){
+ const [obj,k]=source(path),val=k==='winEffects'?obj[k]!==false:obj[k],attr=' aria-label="'+label+'" data-field="'+path+'"'
+ let html
+ if(typeof type==='object'){
+  html='<select'+attr+'>'+Object.entries(type).map(([v,t])=>'<option value="'+E(v)+'" '+(val==v?'selected':'')+'>'+E(t)+'</option>').join('')+'</select>'
+ }else if(type==='textarea')html='<textarea rows="3" maxlength="600"'+attr+'>'+E(val)+'</textarea>'
+ else if(type==='checkbox')html='<input type="checkbox" role="switch" '+attr+(val?' checked':'')+'>'
+ else html=(type==='range'?'<output>'+val+'</output>':'')+'<input type="'+type+'" '+attr+' value="'+E(val)+'" '+opts+'>'
+ return '<label class="row '+(type==='textarea'?'stack':'')+'"><span>'+label+'</span>'+html+'</label>'
+}
+const toggle=(k,l)=>field(k,l,'checkbox'),txt=(k,l,n=32)=>field(k,l,'text','maxlength="'+n+'"')
+const num=(k,l,max,min=0,step=1)=>field(k,l,'number','min="'+min+'" max="'+max+'" step="'+step+'" inputmode="'+(step===1?'numeric':'decimal')+'"')
+function upload(k,label,accept='image/*'){
+ return '<label class="upload">'+E(label)+'<input type="file" accept="'+accept+'" data-upload="'+k+'"></label>'
+}
+function imageButtons(k){
+ return '<div class="imageButtons">'+upload(k,edit[k]?'画像を変更':'画像を選択')+
+  (edit[k]?action('clear:'+k,'画像を削除','red'):'')+'</div>'
+}
+function mediaRow(k,label){
+ return '<div class="mediaEditor"><div class="row"><span>'+label+'</span>'+
+  (edit[k]?'<img src="'+edit[k]+'" alt="'+label+'">':'<small>未登録</small>')+'</div>'+imageButtons(k)+'</div>'
+}
+function coverEditor(c){
+ const theme=themeFor(c),custom=!!edit.cover
+ const src=edit.cover||(theme.id==='standard'&&c.defaultCover?'course.jpg':'')
+ const sample=src?photo('cover',src,c):theme.id==='standard'?'<div class="noCover">カバー画像なし</div>':themeArt.scene(theme,true)
+ return block('カバー画像','<div id="coverSample" style="aspect-ratio:'+innerWidth+'/'+Math.round(innerHeight*c.height/100)+'">'+sample+'</div>'+
+  imageButtons('cover')+(!custom&&!c.defaultCover&&theme.id==='standard'?action('defaultCover','初期画像を使う'):'')+
+  (src?toggle('showCover','カバー画像を表示'):'')+toggle('showTitle','イベント名を表示'),
+  custom?'削除して保存すると、テーマの標準デザインに戻ります。':'選択中のテーマの標準デザインを使用します。')
+}
+const tabs=[
+ ['景品・当選確率・個数制限','景品・在庫','M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 8 6-3 12 8C18-3 22 8 12 8'],
+ ['イベント設定','イベント設定','M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M9 14h6'],
+ ['基本設定','基本設定','M3 7h18M3 17h18M9 4v6M15 14v6']
+]
+const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
+const totalRate=c=>c.prizes.reduce((sum,p)=>sum+(p.enabled&&Number.isFinite(p.rate)?Math.round(p.rate*100):0),0)
+const validRate=n=>Number.isFinite(n)&&n>=0&&n<=100&&Math.abs(n*100-Math.round(n*100))<1e-7
+const dot=p=>'<i class="swatch" style="background:'+p.color+'"></i>'
+const description=p=>E([p.item,p.balls?p.balls+'球':''].filter(Boolean).join(' ・ ')||'―')
+const savedEvent=()=>state.events.find(e=>e.id===ev.id)
+const fold=(title,html)=>'<details class="fold"><summary>'+title+'</summary><div class="foldBody">'+html+'</div></details>'
+function stockRow(p,event){
+ const count=event.counts[p.id]||0,left=remaining(event,p)
+ const style=left===0?'out':left<=3?'low':p.limited?'normal':'infinite'
+ const badge=left===0?'在庫切れ':left<=3?'残りわずか':''
+ const canEdit=ev.c.prizes.some(row=>row.id===p.id&&row.limited&&row.enabled)
+ const actions=p.limited&&canEdit?
+  '<div class="quick">'+[1,5,10].map(n=>action('supply:'+p.id+':'+n,'＋'+n)).join('')+action('custom:'+p.id,'個数指定')+'</div>'+
+  '<div class="customSupply" hidden><input inputmode="numeric" type="number" min="1" step="1" placeholder="個数" aria-label="'+E(p.name)+'の補充個数">'+action('supply:'+p.id,'補充する')+'</div>'+
+  action('resetStock:'+p.id,'初期個数に戻す','resetOne'):''
+ return '<article class="stock '+style+'" data-stock="'+p.id+'"><div class="stockInfo"><div>'+dot(p)+'<b>'+E(p.name)+'</b></div><span>'+description(p)+'</span></div>'+
+ '<div class="balance">'+(p.limited?'<div>残り <strong>'+left+'</strong> 個</div>'+(badge?'<small>'+badge+'</small>':''):'<b>無制限</b>')+'</div>'+
+ '<div class="inventoryMeta">'+(p.limited?'初期 '+p.initial+'個　':'')+'当選済み '+count+'個</div>'+actions+
+ (!p.limited?action('editPrize:'+p.id,'個数制限を設定','toPrize'):'')+'</article>'
+}
+function stockList(){
+ const event=savedEvent()
+ if(!event||restored[ev.id]||restoringSettings)return note('新規登録・復元の内容を保存すると在庫を操作できます。')
+ const enabled=event.c.prizes.filter(p=>p.enabled)
+ const limited=enabled.some(p=>p.limited)
+ return '<div class="stockList">'+enabled.map(p=>stockRow(p,event)).join('')+'</div>'+
+ (limited?action('resetAllStock','全景品を初期個数に戻す','resetAll'):note('個数制限をオンにして初期個数を保存すると、ここから補充できます。'))
+}
+function stockNotice(text=''){
+ const last=savedEvent()?.undo
+ const p=last&&savedEvent().c.prizes.find(p=>p.id===last.id)
+ const undo=tab===0&&p&&p.limited&&p.enabled&&!restored[ev.id]&&!restoringSettings
+ const bar=$('#stockMessage')
+ bar.innerHTML=(text||undo?'<span>'+E(text||(p.name+'に'+last.amount+'個補充済み'))+'</span>':'')+
+  (undo?action('undoStock:'+p.id,'補充を取り消す'):'')
+ clearTimeout(messageTimer)
+ if(text)messageTimer=setTimeout(()=>stockNotice(),3200)
+}
+const showGrade=p=>!p.miss||p.enabled
+function stepButtons(p,visible){
+ const pos=visible.indexOf(p)
+ return (pos>0?action('up','↑ 上へ'):'')+(pos<visible.length-1?action('down','↓ 下へ'):'')
+}
+function prizeEditor(p,i,visible){
+ const k='prizes.'+i+'.'
+ const initial=remaining(ev,p)
+ return '<details class="prizeEdit" data-pid="'+p.id+'"><summary>'+dot(p)+'<div><b>'+E(p.name)+'</b><small>'+description(p)+'</small></div><span>'+(!p.enabled?'無効':p.rate+'%')+'</span>'+
+ '<button type="button" class="sortGrip" aria-label="'+E(p.name)+'を並び替え" aria-describedby="sortHint" aria-keyshortcuts="ArrowUp ArrowDown">'+icon('M3 6h18M3 12h18M3 18h18')+'</button></summary>'+
+ '<div class="fields">'+txt(k+'name','等級名',8)+(p.miss?'':txt(k+'item','景品内容',24)+num(k+'balls','獲得球数',9999))+
+ num(k+'rate','当選確率（%）',100,0,.01)+toggle(k+'limited','個数制限')+
+ '<div class="initialField" '+(!p.limited?'hidden':'')+'>'+num(k+'initial','初期個数',9999999)+note(owns(ev.inventory,p.id)?'初期個数を変更しても残りは変わりません。反映するには保存後に「初期個数に戻す」を押します。':'初めて個数制限を保存すると、この個数から始まります。')+'</div>'+
+ '<div class="prizeCount">当選済み '+(ev.counts[p.id]||0)+'個　'+(initial===Infinity?'無制限':'残り '+initial+'個')+'</div>'+
+ fold('色・画像・表示順',field(k+'color','玉の色','color')+(p.miss?'':mediaRow(p.id,'景品画像'))+toggle(k+'enabled','抽選に使用')+'<div class="row steps">'+stepButtons(p,visible)+'</div>')+
+ (p.miss?'':action('delete:'+i,'この等級を削除','red'))+'</div></details>'
+}
+function prizePage(){
+ const visible=ev.c.prizes.filter(showGrade)
+ return '<div class="sectionHead"><h3>景品の在庫・補充</h3><span>在庫は自動保存</span></div>'+
+ '<div id="inventory">'+stockList()+'</div>'+
+ '<div class="sectionHead editorHead"><h3>景品・当選確率・個数制限</h3></div>'+
+ '<div class="gradeInfo"><div id="prob"></div><small id="sortHint">≡ を長押しして並び替え</small></div>'+
+ '<div id="gradeList">'+ev.c.prizes.map((p,i)=>showGrade(p)?prizeEditor(p,i,visible):'').join('')+'</div>'+
+ action('newPrize','＋ 等級を追加','newPrize')+
+ fold('抽選の条件',num('max','抽選回数の上限',9999999)+note('0 は無制限です。')+toggle('prizes.'+ev.c.prizes.findIndex(p=>p.miss)+'.enabled','ハズレを使用'))
+}
+function eventPage(){
+ const c=ev.c
+ return block('イベント',txt('title','イベント名'))+themePicker(c)+coverEditor(c)+
+ fold('背景画像',mediaRow('background','背景画像'))+
+ fold('イベントの切り替え','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製')+note('新規・複製したイベントは初期個数から始まります。切り替えは保存後に反映します。'))+
+ fold('開催期間・案内',field('start','開始日','date')+field('end','終了日','date')+txt('subtitle','サブタイトル',48)+txt('host','主催者・店舗名')+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
+}
+function basicPage(){
+ return block('音と演出',toggle('sound','効果音')+toggle('winEffects','当選演出'))+
+ block('抽選結果の表示時間',
+ '<label class="row timerRow"><span>表示時間</span><input type="number" data-field="delay" aria-label="抽選結果の表示時間" min="1" max="60" step="1" inputmode="numeric" value="'+ev.c.delay+'">秒</label>'+
+ '<label class="row"><span>自動で初期画面に戻る</span><input type="checkbox" role="switch" data-field="back" '+(ev.c.back==='auto'?'checked':'')+'></label>',
+ '当選演出が終わってから数えます（1〜60秒）。自動で戻らない場合は、設定時間が過ぎたら画面をタップしてください。')+
+ block('抽選履歴','<div id="quickStats"></div>'+action('viewHistory','抽選履歴を確認','historyLink')+
+ '<div id="historyPanel" hidden></div>'+action('resetHistory','抽選履歴・累計当選個数をリセット','red')+
+ (resets[ev.id]?note('保存すると履歴と累計が消えます。キャンセルで取り消せます。'):''),'在庫と初期個数は変わりません。')+
+ fold('スタッフ用の操作',toggle('paused','抽選を一時停止')+toggle('ended','イベント終了')+toggle('general.test','テストモード')+note('テスト中は在庫、履歴、当選数を変更しません。')+
+ field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+action('full','全画面表示を切り替える')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
+ fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
+ fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
+ '<div class="version">ガラポン抽選会 2.5.0 <span id="offline"></span></div>'
+}
+async function quickStats(){
+ const node=$('#quickStats'),rows=await historyOf(ev.id)
+ if(node.isConnected)node.textContent='抽選 '+rows.length.toLocaleString()+' 回　配布 '+sumBalls(rows).toLocaleString()+' 球'
+}
+function checkConfig(c){
+ const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
+ const str=(s,n)=>typeof s==='string'&&s.length<=n
+ const color=s=>typeof s==='string'&&/^#[\da-f]{6}$/i.test(s)
+ if((c.designTheme!==undefined&&!owns(themes,c.designTheme))||(c.autoSeason!==undefined&&typeof c.autoSeason!=='boolean'))return 'デザインテーマを確認してください。'
+ if(!Object.entries(defaults).every(([k,v])=>typeof c[k]===typeof v))return '設定が不足しています。'
+ if(!str(c.title,32)||!c.title.trim()||!str(c.subtitle,48)||!str(c.label,12)||!c.label.trim()||!str(c.host,32)||!str(c.message,32)||!str(c.notice,600))return 'イベント名・抽選ボタンなどの文字を確認してください。'
+ if([c.start,c.end].some(s=>s&&!/^\d{4}-\d\d-\d\d$/.test(s))||c.start&&c.end&&c.start>c.end)return '開催期間を確認してください。'
+ if(![c.theme,c.titleColor,c.bg,c.btn,c.fg,c.metal,c.resultBg].every(color)||![c.cover,c.background].every(a=>a&&int(a.z,100,500)&&int(a.x,0,100)&&int(a.y,0,100)))return '画像・色の設定を確認してください。'
+ if(!validDelay(c.delay))return '抽選結果の表示時間は1〜60秒の整数にしてください。'
+ for(const [k,a,b] of [['volume',0,100],['size',40,180],['radius',0,60],['height',15,80],['scale',65,115],['dx',-10,10],['dy',-12,12],['speed',50,200],['max',0,9999999],['drop',50,200],['resultSize',65,145]])if(!int(c[k],a,b))return '数値の範囲を確認してください。'
+ if(!owns(models,c.model)||!['800','600','400'].includes(c.weight)||!['pill','round','square'].includes(c.shape)||!['cw','ccw'].includes(c.direction)||!['full','card'].includes(c.layout)||!['tap','auto'].includes(c.back)||!['chance','fixed'].includes(c.method))return '選択項目を確認してください。'
+ if(!c.tap&&!(c.handle&&c.drag))return '抽選ボタン、またはハンドルの表示と操作を有効にしてください。'
+ if(!Number.isFinite(c.duration)||c.duration<1||c.duration>15)return '回転時間は1〜15秒です。'
+ if(!Array.isArray(c.prizes)||new Set(c.prizes.map(p=>p.id)).size!==c.prizes.length||c.prizes.filter(p=>p.miss).length!==1||!c.prizes.some(p=>!p.miss&&p.enabled))return 'ハズレ以外の景品を有効にしてください。'
+ for(const p of c.prizes){
+  if(typeof p.limited!=='boolean'||!int(p.initial,0,9999999)||!safeId(p.id)||!str(p.name,8)||!p.name.trim()||!str(p.item,24)||!color(p.color)||typeof p.enabled!=='boolean'||typeof p.miss!=='boolean'||(p.miss&&p.balls!==0)||!int(p.balls,0,9999)||!int(p.limit,0,9999999)||!int(p.stock,0,9999999)||!validRate(p.rate))return '等級名・初期個数・獲得球数・確率（小数第2位まで）を確認してください。'
+ }
+ if(totalRate(c)!==10000)return '有効な景品の確率合計を100%にしてください。'
+
+}
+function safeId(id){return typeof id==='string'&&/^(?:old\d+|[a-z0-9]{10,30})$/.test(id)&&!owns(Object.prototype,id)}
+function validate(s=draft){
+ const g=s.general
+ if(!g||Object.keys(g).some(k=>!owns(general,k))||!/^\d{4,12}$/.test(g.pin)||typeof g.pin!=='string'||!Number.isInteger(g.lock)||g.lock<1||g.lock>120||!Number.isInteger(g.text)||g.text<80||g.text>125||!['dark','light','system'].includes(g.mode)||!Object.keys(general).every(k=>typeof g[k]===typeof general[k]))return 'PIN・自動ロック時間・一般設定を確認してください。'
+ if(!Array.isArray(s.events)||!active(s)||new Set(s.events.map(e=>e.id)).size!==s.events.length)return 'イベントが不正です。'
+ for(const e of s.events){
+  if(!safeId(e.id))return 'イベントが不正です。'
+  if(e.id!==ev.id&&!restoringSettings&&state.events.some(old=>old.id===e.id&&JSON.stringify(old.c)===JSON.stringify(e.c)))continue
+  const error=checkConfig(e.c)
+  if(error)return (e.c.title||'イベント')+'：'+error
+ }
+}
+function valid(){
+ const error=validate()
+ if(error)alert(error)
+ return !error
+}
+function touchAdmin(){
+ if(!admin.open||!config)return
+ lockAt=Date.now()+config.lock*60000
+ clearTimeout(lockTimer);lockTimer=setTimeout(checkLock,config.lock*60000+30)
+}
+let locked=false
+function checkLock(){
+ if(admin.open&&Date.now()>=lockAt){
+  $('#demo').close();admin.close();locked=true;stopSound();showPin()
+ }
+}
+document.addEventListener('visibilitychange',checkLock)
+for(const kind of ['pointerdown','keydown','input','scroll'])admin.addEventListener(kind,touchAdmin,true)
+// The PIN page does not rely on native dialog support or a software keyboard.
+let directLogin=/\/(?:inventory|settings|grades)\.html$/.test(location.pathname)||location.hash==='#settings'
+const pinInput=$('#unlock input'),pinNote=$('#unlock p')
+const pinHint='数字キーでPINコードを入力してください'
+function hidePin(){
+ pinInput.value=''
+ pinDialog.hidden=true
+ game.inert=false;$('.tools').inert=false
+ gear.focus({preventScroll:true})
+}
+function cancelPin(){
+ if(locked&&dirty&&!confirm('未保存の変更を破棄しますか？'))return
+ locked=false;hidePin()
+}
+$('#pinCancel').onclick=cancelPin
+function showPin(){
+ if(admin.open||!result.hidden||!config)return
+ directLogin=false
+ pinInput.value=''
+ pinNote.textContent=pinHint
+ $('#unlock .primary').disabled=false
+ pinDialog.hidden=false
+ game.inert=true;$('.tools').inert=true
+ pinInput.focus({preventScroll:true})
+}
+$('#digits').onclick=e=>{
+ const digit=e.target.closest('[data-digit]')?.dataset.digit
+ if(digit==null||busy)return
+ if(digit==='clear')pinInput.value=''
+ else if(digit==='back')pinInput.value=pinInput.value.slice(0,-1)
+ else if(pinInput.value.length<12)pinInput.value+=digit
+ pinNote.textContent=pinHint
+}
+pinInput.oninput=()=>{pinInput.value=pinInput.value.replace(/[^0-9]/g,'');pinNote.textContent=pinHint}
+pinInput.oninvalid=e=>{e.preventDefault();pinNote.textContent='4〜12桁の数字を入力してください'}
+document.addEventListener('keydown',e=>{
+ if(pinDialog.hidden)return
+ if(e.key==='Escape'){e.preventDefault();cancelPin()}
+ if(e.key==='Tab'){
+  const first=pinInput,last=$('#unlock .primary')
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ }
+})
+// Older browsers can treat a closed dialog as a normal full-screen element.
+for(const sheet of [admin,$('#demo')]){
+ if(typeof sheet.showModal==='function')continue
+ if(!('open' in sheet))Object.defineProperty(sheet,'open',{get(){return this.hasAttribute('open')}})
+ sheet.classList.add('compat')
+ sheet.showModal=()=>{sheet.setAttribute('open','');sheet.querySelector('button')?.focus()}
+ sheet.close=()=>{
+  if(!sheet.open)return
+  sheet.removeAttribute('open');sheet.dispatchEvent(new Event('close'))
+ }
+}
+$('#endPreview').onclick=()=>$('#demo').close()
+function stopGearPress(){
+ clearTimeout(timer)
+ gear.classList.remove('holding')
+}
+gear.oncontextmenu=e=>e.preventDefault()
+gear.onpointerdown=e=>{
+ if(busy||!e.isPrimary||e.button!==0)return
+ stopGearPress()
+ if(gear.hasPointerCapture&&!gear.hasPointerCapture(e.pointerId)){
+  try{gear.setPointerCapture(e.pointerId)}catch{}
+ }
+ gear.classList.add('holding')
+ timer=setTimeout(()=>{
+  stopGearPress()
+  if(!busy)showPin()
+ },3000)
+}
+gear.onpointerup=gear.onpointercancel=gear.onlostpointercapture=stopGearPress
+window.addEventListener('blur',stopGearPress)
+gear.onclick=()=>{
+ stopGearPress()
+ if(config?.icon&&!busy)showPin()
+}
+$('#unlock').onsubmit=async e=>{
+ e.preventDefault()
+ if(busy||!config||pinDialog.hidden)return
+ if(pinInput.value!==config.pin){pinNote.textContent='PINコードが違います';pinInput.value='';pinInput.focus();return}
+ hidePin()
+ if(locked){locked=false;admin.showModal();touchAdmin();return}
+ if(busy)return
+ busy=true
+ try{
+  draft=copy(state);ev=active(draft);assets={[ev.id]:{...pictures}};edit=assets[ev.id]
+  dirty=false;resets={};restored={};restoringSettings=false;lastOperation=''
+  admin.showModal();showTab(0);touchAdmin()
+ }finally{busy=false}
+}
+function discard(){
+ if(loading||dirty&&!confirm('未保存の変更を破棄しますか？'))return
+ stopSound();admin.close();dirty=false;syncIdle();document.documentElement.dataset.mode=config.mode
+ document.documentElement.style.setProperty('--ui',config.text/100)
+}
+$('#cancel').onclick=discard
+admin.oncancel=e=>{e.preventDefault();discard()}
+let messageTimer,lastOperation='',lastAt=0,restoringSettings=false
+function probability(){
+ const c=ev.c,sum=totalRate(c)
+ const invalid=c.prizes.some(p=>p.enabled&&!validRate(p.rate))
+ const bad=invalid||sum!==10000
+ const total='確率合計 '+(sum/100).toFixed(2)+'%'
+ const warning=invalid?'確率は0〜100%で小数第2位までです。':'合計を100%にしてください。'
+ const saveState=$('#saveState')
+ saveState.classList.toggle('red',bad)
+ saveState.innerHTML=bad?'<b>'+total+'</b><small>'+warning+'</small>':(tab===0?'<b>'+total+'</b>':'')+'<small>'+(dirty?'未保存の変更があります':'設定は保存済みです')+'</small>'
+ if(!validDelay(c.delay)){
+  saveState.classList.add('red')
+  saveState.innerHTML='<b>抽選結果の表示時間</b><small>1〜60秒の整数で入力してください。</small>'
+ }
+ $('#save').disabled=loading||bad||!validDelay(c.delay)
+ $('#cancel').textContent=dirty?'キャンセル':'閉じる'
+ if($('#prob')){
+  $('#prob').classList.toggle('red',bad)
+  $('#prob').textContent=total+(bad?'　'+warning:'')
+ }
+}
+function showTab(i){
+ cancelGradeDrag()
+ tab=i;stopSound()
+ $('nav').innerHTML=tabs.map(([name,short,d],j)=>'<button data-tab="'+j+'" aria-label="'+name+'" aria-pressed="'+(j===i)+'">'+icon(d)+'<span>'+name+'</span><b>'+short+'</b></button>').join('')
+ panel.innerHTML=[prizePage,eventPage,basicPage][i]()
+ if(i===0)bindGradeHandles()
+ panel.scrollTop=0
+ probability();stockNotice()
+ if(i===1){
+  const img=$('#coverSample img')
+  if(img){img.onload=()=>fit(panel);fit(panel)}
+ }
+ if(i===2){quickStats();offlineStatus()}
+}
+function refresh(openId){
+ const y=panel.scrollTop,opened=[...panel.querySelectorAll('details[open][data-pid]')].map(n=>n.dataset.pid)
+ const foldKey=n=>(n.closest('[data-pid]')?.dataset.pid||'')+'|'+n.querySelector('summary').textContent
+ const openFolds=new Set([...panel.querySelectorAll('.fold[open]')].map(foldKey))
+ showTab(tab)
+ panel.querySelectorAll('.fold').forEach(n=>n.open=openFolds.has(foldKey(n)))
+ panel.querySelectorAll('details[data-pid]').forEach(n=>n.open=n.dataset.pid===openId||opened.includes(n.dataset.pid))
+ panel.scrollTop=y
+}
+$('nav').onclick=e=>{
+ const b=e.target.closest('button')
+ if(b&&!loading)showTab(+b.dataset.tab)
+}
+function setBusy(value){
+ loading=value
+ admin.classList.toggle('saving',value)
+ admin.setAttribute('aria-busy',String(value))
+ probability()
+}
+async function task(fn){
+ if(loading)return
+ setBusy(true)
+ try{await fn()}catch(e){alert(e.message||'処理できませんでした。')}finally{setBusy(false)}
+}
+function refreshStock(){
+ const current=$('#inventory')
+ if(current)current.innerHTML=stockList()
+}
+function updateEditor(el){
+ const line=el.closest('details[data-pid]')
+ if(!line)return
+ const p=ev.c.prizes.find(p=>p.id===line.dataset.pid)
+ line.querySelector('summary b').textContent=p.name
+ line.querySelector('.sortGrip').setAttribute('aria-label',p.name+'を並び替え')
+ line.querySelector('summary small').innerHTML=description(p)
+ line.querySelector('summary i').style.background=p.color
+ line.querySelector('summary span').textContent=!p.enabled?'無効':Number.isFinite(p.rate)?p.rate+'%':'―'
+ line.querySelector('.initialField').hidden=!p.limited
+ const left=remaining(ev,p)
+ line.querySelector('.prizeCount').textContent='当選済み '+(ev.counts[p.id]||0)+'個　'+(!p.limited?'無制限':'残り '+(Number.isFinite(left)?left:'―')+'個')
+}
+panel.oninput=e=>{
+ const el=e.target,k=el.dataset.field
+ if(!k)return
+ const [obj,prop]=source(k)
+ obj[prop]=k==='back'?(el.checked?'auto':'tap'):el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?el.valueAsNumber:el.value
+ dirty=true
+ if(tab===0){
+  if(prop==='limited'||prop==='enabled')refreshStock()
+  updateEditor(el)
+ }
+ probability()
+}
+function supplyAction(cmd,id,amount,button){
+ const card=button.closest('.stock')
+ if(cmd==='custom'){
+  const extra=card.querySelector('.customSupply')
+  extra.hidden=!extra.hidden
+  if(!extra.hidden)extra.querySelector('input').focus()
+  return
+ }
+ if(cmd==='supply'&&!amount){
+  const input=card.querySelector('.customSupply input')
+  amount=input.valueAsNumber
+  if(!Number.isSafeInteger(amount)||amount<1){
+   input.focus();stockNotice('1以上の整数を入力してください');return
+  }
+ }
+ const event=savedEvent(),prize=event?.c.prizes.find(p=>p.id===id)
+ if(!event||restoringSettings||restored[ev.id])return
+ const stamp=performance.now(),operation=[cmd,id,amount].join(':')
+ if(operation===lastOperation&&stamp-lastAt<420)return
+ if(cmd==='resetStock'&&!confirm(prize.name+'の在庫を保存済みの初期個数（'+prize.initial+'個）に戻しますか？\n当選数と履歴は変わりません。'))return
+ if(cmd==='resetAllStock'&&!confirm('全景品の在庫を保存済みの初期個数に戻しますか？\n無制限の景品、当選数、履歴は変わりません。'))return
+ lastOperation=operation;lastAt=performance.now()
+ task(async()=>{
+  const message=await changeStock(ev.id,cmd,id,+amount,draft.rev)
+  // Rebase only the inventory onto the form. Unsaved settings and history edits remain local.
+  const saved=savedEvent()
+  ev.inventory=copy(saved.inventory)
+  if(saved.undo)ev.undo=copy(saved.undo)
+  else delete ev.undo
+  draft.rev=state.rev
+  refreshStock()
+  for(const input of panel.querySelectorAll('details[data-pid] input[data-field$=".limited"]'))updateEditor(input)
+  stockNotice(message)
+  if(state.active===ev.id)render(game,config,pictures)
+ })
+}
+async function switchEvent(id){
+ if(!assets[id])assets[id]=await readStore('media',id)||{}
+ draft.active=id;ev=active(draft);edit=assets[id];dirty=true;showTab(1)
+}
+panel.onchange=e=>{
+ const el=e.target,k=el.dataset.upload,file=el.files?.[0]
+ if(el.id==='seasonAuto')return applySeason(ev.c.designTheme||'standard',el.checked)
+ if(el.id==='eventChoice')return task(()=>switchEvent(el.value))
+ if(el.dataset.field?.endsWith('.enabled')){
+  const [prize]=source(el.dataset.field)
+  // Both miss switches control the same row. Keep the visible sort slots in sync.
+  if(prize.miss)refresh()
+ }
+ if(!k||!file)return
+ task(async()=>{
+  if(k==='restore'){
+   const data=JSON.parse(await file.text())
+   await restore(data)
+   refresh()
+   return
+  }
+  const url=URL.createObjectURL(file),img=new Image()
+  try{
+   img.src=url;await img.decode()
+   const canvas=document.createElement('canvas'),scale=Math.min(1,2560/Math.max(img.naturalWidth,img.naturalHeight))
+   canvas.width=Math.max(1,img.naturalWidth*scale);canvas.height=Math.max(1,img.naturalHeight*scale)
+   canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+   edit[k]=canvas.toDataURL(k==='cover'?'image/jpeg':'image/png',.9)
+   if(k==='background')ev.c.background=copy(defaults.background)
+   if(k==='cover'){ev.c.cover={x:50,y:50,z:100};ev.c.showCover=true}
+  }finally{URL.revokeObjectURL(url)}
+  dirty=true;refresh()
+ })
+ el.value=''
+}
+let candidateTheme=null
+function previewSeason(id){
+ candidateTheme=id
+ const demo=$('#demo')
+ $('#applySeason').hidden=false
+ $('#applySeason').textContent='このテーマを使う'
+ $('#endPreview').textContent='戻る'
+ demo.showModal()
+ render($('#demo .stage'),{...merged(draft),designTheme:id,autoSeason:false},edit)
+}
+function applySeason(id,auto){
+ if(loading||!owns(themes,id))return
+ const choice={designTheme:id,autoSeason:auto}
+ const immediate=savedEvent()&&!restoringSettings
+ task(async()=>{
+  try{
+   if(immediate){
+    await write(s=>{
+     checkRevision(s)
+     if(draft.rev!==s.rev)throw Error('別の画面で変更されています。設定を開き直してください。')
+     Object.assign(s.events.find(e=>e.id===ev.id).c,choice)
+     return s
+    })
+    draft.rev=state.rev
+   }else dirty=true
+   Object.assign(ev.c,choice)
+   if(immediate&&ev.id===state.active)render(game,config,pictures)
+   if($('#demo').open)$('#demo').close()
+   refresh()
+   stockNotice(immediate?'デザインテーマを保存しました':'イベントの保存時に反映します')
+  }catch(error){
+   if($('#seasonAuto'))$('#seasonAuto').checked=ev.c.autoSeason===true
+   throw error
+  }
+ })
+}
+$('#applySeason').onclick=()=>applySeason(candidateTheme,false)
+$('#demo').addEventListener('close',()=>{
+ candidateTheme=null;$('#applySeason').hidden=true;$('#endPreview').textContent='プレビューを閉じる'
+ $('#demo .stage').replaceChildren()
+})
+$('#preview').onclick=()=>{
+ if(!valid())return
+ $('#demo').showModal();render($('#demo .stage'),merged(draft),edit)
+}
+$('#demo').addEventListener('close',()=>{if(!locked)touchAdmin()})
+panel.onclick=$("#stockMessage").onclick=e=>{
+ const button=e.target.closest('[data-action]')
+ if(!button||loading)return
+ const [cmd,arg,numText]=button.dataset.action.split(':'),i=Number(arg),c=ev.c,ps=c.prizes
+ if(cmd==='theme')return previewSeason(arg)
+ if(cmd==='resetTheme')return applySeason('standard',false)
+ if(['supply','custom','undoStock','resetStock','resetAllStock'].includes(cmd))return supplyAction(cmd,arg,numText,button)
+ if(cmd==='editPrize'){
+  const line=panel.querySelector('[data-pid="'+arg+'"]')
+  if(line){line.open=true;line.scrollIntoView({block:'start'})}
+  return
+ }
+ if(cmd==='viewHistory'){
+  const history=$('#historyPanel')
+  history.hidden=!history.hidden
+  button.textContent=history.hidden?'抽選履歴を確認':'履歴を閉じる'
+  if(!history.hidden){history.innerHTML=statsPage();loadStats()}
+  return
+ }
+ if(cmd==='resetHistory'){
+  if(!confirm('このイベントの抽選履歴と累計当選個数を消去しますか？\n在庫は変わりません。「設定を保存」で確定します。'))return
+  resets[ev.id]=true;delete restored[ev.id]
+  ev.total=0;ev.counts={}
+ }
+ if(cmd==='defaultCover'){c.defaultCover=true;c.showCover=true}
+ if(cmd==='full')return $('#full').click()
+ if(cmd==='test'){
+  if(loading||busy)return
+  const error=checkConfig(c)
+  if(error)return alert(error)
+  savedMedia=pictures;pictures=edit;config={...merged(draft),test:true};muted=!config.sound
+  audition=true;admin.close();render(game,config,pictures);draw(0,ps[i]);return
+ }
+ if(cmd==='backup'||cmd==='history')return task(()=>backup(cmd))
+ if(cmd==='csv')return csv()
+ if(cmd==='more')return moreRows()
+ if(cmd==='add'||cmd==='duplicate'){
+  const e=fresh(cmd==='add'?upgrade():copy(c))
+  e.c.title=cmd==='add'?'新しいイベント':(c.title.slice(0,27)+'（複製）')
+  prepareInventory(e);draft.events.push(e);assets[e.id]=cmd==='add'?{}:{...edit}
+  return task(()=>switchEvent(e.id))
+ }
+ if(cmd==='clear'){
+  if(!edit[arg])return
+  const name=({cover:'カバー画像',logo:'店舗ロゴ',background:'背景画像'})[arg]||'景品画像'
+  if(!confirm(name+'を削除しますか？'+(arg==='cover'?'テーマの標準デザインに戻ります。':'')+'「設定を保存」で端末から削除します。'))return
+  delete edit[arg]
+  if(arg==='cover'){c.defaultCover=true;c.showCover=true;c.cover=copy(defaults.cover)}
+  if(arg==='background')c.background=copy(defaults.background)
+  dirty=true;refresh();stockNotice('画像の削除は「設定を保存」で確定します')
+  return
+ }
+ if(cmd==='newPrize'){
+  const p={...newPrize(),limited:false,initial:0}
+  ps.push(p);dirty=true;refresh(p.id)
+  panel.querySelector('[data-pid="'+p.id+'"]').scrollIntoView({block:'start'});return
+ }
+ if(cmd==='up'||cmd==='down')return stepGrade(button.closest('.prizeEdit'),cmd==='up'?-1:1)
+ if(cmd==='delete'){
+  if(!confirm(ps[i].name+' を削除しますか？ 過去の履歴は残ります。'))return
+  delete edit[ps[i].id];ps.splice(i,1)
+ }
+ dirty=true;refresh()
+}
+let resets={},restored={}
+$('#save').onclick=()=>{
+ if(loading||!valid())return
+ if(Object.keys(resets).length&&!confirm('指定したイベントの履歴と累計当選個数を消去して保存します。元に戻せません。よろしいですか？'))return
+ task(async()=>{
+  await write((s,rows,media)=>{
+   checkRevision(s)
+   if(draft.rev!==s.rev)throw Error("抽選履歴が変更されました。もう一度設定を開いてください。")
+   for(const e of draft.events){
+    prepareInventory(e)
+    if(assets[e.id]){
+     // Replace the event record instead of merging old image keys back in.
+     if(Object.keys(assets[e.id]).length)media.put(assets[e.id],e.id)
+     else media.delete(e.id)
+    }
+    if(resets[e.id]||restored[e.id]){
+     rows.delete(rangeFor(e.id));e.seq=0
+     for(const r of restored[e.id]||[])rows.put(r,[e.id,++e.seq])
+    }
+   }
+   return draft
+  })
+  stopSound();clips.clear();dirty=false;locked=false
+  pictures=edit;muted=!config.sound;admin.close();apply()
+ })
+}
+async function offlineStatus(){
+ const el=$('#offline')
+ try{
+  const reg=await navigator.serviceWorker.getRegistration()
+  if(!reg)throw Error()
+  const cache=await caches.open('garapon:'+reg.scope+':2.5.0')
+  el.textContent=reg.active&&(await cache.keys()).length>=27?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
+ }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
+}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ const sw=navigator.serviceWorker,release=document.querySelector('meta[name="app-version"]').content
+ let checking=false,pendingRelease='',timer,lastInteraction=0
+ const noteInteraction=()=>{lastInteraction=Date.now()}
+ for(const name of ['pointerdown','pointerup','keydown'])addEventListener(name,noteInteraction,true)
+ function applyUpdate(){
+  clearTimeout(timer)
+  if(!pendingRelease||document.hidden)return
+  if(busy||loading||admin.open||!pinDialog.hidden||!result.hidden||$('#demo').open||
+    document.querySelector(':active .handle')||Date.now()-lastInteraction<1500){
+   timer=setTimeout(applyUpdate,1000)
+   return
+  }
+  // A versioned navigation uses the newly installed release even offline.
+  const url=new URL(location.href)
+  url.searchParams.set('v',pendingRelease)
+  pendingRelease=''
+  location.replace(url.href)
+ }
+ function askVersion(){sw.controller?.postMessage('garapon:version')}
+ sw.addEventListener('message',e=>{
+  if(e.source!==sw.controller||e.data?.type!=='garapon:version')return
+  if(e.data.release.localeCompare(release,'en',{numeric:true})>0){
+   pendingRelease=e.data.release
+   applyUpdate()
+  }
+ })
+ sw.addEventListener('controllerchange',askVersion)
+ async function checkUpdate(){
+  if(checking||document.hidden)return
+  checking=true
+  try{
+   askVersion()
+   const reg=await sw.register('./sw.js',{updateViaCache:'none'})
+   if(reg.active&&!reg.installing&&!reg.waiting&&navigator.onLine)await reg.update()
+   askVersion()
+  }catch{}finally{checking=false}
+ }
+ addEventListener('online',checkUpdate)
+ addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();applyUpdate()}})
+ setInterval(checkUpdate,600000)
+ checkUpdate()
+}
+boot()
+</script><script>'use strict'
+// Only the visible grade slots move. The disabled miss entry, inventory,
+// media and recorded wins stay attached to their original IDs.
+function moveGrade(rows,from,to){
+ if(from===to||to<0||to>=rows.length)return
+ const c=ev.c,visible=c.prizes.filter(showGrade)
+ if(visible.length!==rows.length||visible.some((p,i)=>p.id!==rows[i].dataset.pid))return
+ const special=specialPrize(c)
+ if(special)c.specialPrizeId=special.id
+ visible.splice(to,0,visible.splice(from,1)[0])
+ let next=0
+ c.prizes=c.prizes.map(p=>showGrade(p)?visible[next++]:p)
+ const list=rows[from].parentElement
+ list.insertBefore(rows[from],from<to?rows[to].nextElementSibling:rows[to])
+ // Rebind positional form paths without rebuilding the fields. Keep open
+ // sections, invalid input and in-progress edits intact.
+ const indices=new Map(c.prizes.map((p,i)=>[p.id,i]))
+ for(const line of list.children){
+  const i=indices.get(line.dataset.pid)
+  for(const el of line.querySelectorAll('[data-field]')){
+   el.dataset.field=el.dataset.field.replace(/^prizes\.\d+\./,'prizes.'+i+'.')
+  }
+  const del=line.querySelector('[data-action^="delete:"]')
+  if(del)del.dataset.action='delete:'+i
+  line.querySelector('.steps').innerHTML=stepButtons(c.prizes[i],visible)
+ }
+ dirty=true
+ probability()
+}
+function stepGrade(row,step){
+ const rows=[...row.parentElement.children],from=rows.indexOf(row)
+ moveGrade(rows,from,from+step)
+ row.querySelector('.sortGrip').focus({preventScroll:true})
+ row.querySelector('summary').scrollIntoView({block:'nearest'})
+}
+
+let gradeDrag=null
+function armGrade(grip,point,pointer){
+ if(gradeDrag||loading||grip.closest('#gradeList').childElementCount<2)return
+ const row=grip.closest('.prizeEdit'),list=row.parentElement
+ const d=gradeDrag={row,list,pointer,x:point.clientX,start:point.clientY,y:point.clientY}
+ d.timer=setTimeout(()=>{
+  if(!row.isConnected||!admin.open||loading)return cancelGradeDrag()
+  d.rows=[...list.children]
+  d.to=d.from=d.rows.indexOf(row)
+  const top=row.getBoundingClientRect().top
+  d.grab=d.start-top
+  // Hide expanded fields only for the gesture. Keep the handle under the finger.
+  list.style.minHeight=list.offsetHeight+'px'
+  panel.classList.add('sorting')
+  row.classList.add('lifted')
+  panel.scrollTop+=row.getBoundingClientRect().top-top
+  d.view=panel.getBoundingClientRect()
+  d.boxes=d.rows.map(line=>{
+   const rect=line.getBoundingClientRect()
+   return {top:rect.top+panel.scrollTop,height:rect.height}
+  })
+  const box=d.boxes[d.from]
+  d.gap=box.height+parseFloat(getComputedStyle(row).marginBottom)
+  d.last=performance.now()
+  d.frame=requestAnimationFrame(trackGrade)
+ },300)
+}
+function trackGrade(time){
+ const d=gradeDrag
+ if(!d?.rows)return
+ const {view,y,boxes,from,row}=d,box=boxes[from],end=boxes[boxes.length-1]
+ const edge=Math.min(62,view.height/5)
+ const speed=Math.min(1,Math.max(0,1-(view.bottom-y)/edge))-Math.min(1,Math.max(0,1-(y-view.top)/edge))
+ const elapsed=Math.max(0,Math.min(32,time-d.last))
+ d.last=time
+ if(speed&&Math.abs(y-d.start)>5){
+  const scroll=panel.scrollTop+speed*elapsed*.7
+  if(speed>0&&end.top+end.height-panel.scrollTop>view.bottom-14)panel.scrollTop=Math.min(scroll,end.top+end.height-view.bottom+14)
+  if(speed<0&&boxes[0].top-panel.scrollTop<view.top+14)panel.scrollTop=Math.max(scroll,boxes[0].top-view.top-14)
+ }
+ const top=Math.max(boxes[0].top,Math.min(end.top+end.height-box.height,y-d.grab+panel.scrollTop))
+ // Switch when the lifted row crosses the midpoint between insertion slots.
+ const halfGap=(d.gap-box.height)/2
+ let to=from
+ while(to>0&&top<boxes[to-1].top+boxes[to-1].height/2+halfGap)to--
+ while(to<boxes.length-1&&top+box.height>boxes[to+1].top+boxes[to+1].height/2-halfGap)to++
+ row.style.transform='translate3d(0,'+(top-box.top)+'px,0) scale(1.018)'
+ if(to!==d.to){
+  d.to=to
+  d.rows.forEach((other,i)=>{
+   if(i===from)return
+   const shift=i<from&&i>=to?d.gap:i>from&&i<=to?-d.gap:0
+   other.style.transform='translate3d(0,'+shift+'px,0)'
+  })
+ }
+ d.frame=requestAnimationFrame(trackGrade)
+}
+function slideGrade(point){
+ const d=gradeDrag
+ if(!d)return
+ if(!d.rows&&Math.hypot(point.clientX-d.x,point.clientY-d.start)>9)return cancelGradeDrag()
+ d.y=point.clientY
+}
+function finishGrade(commit,point){
+ const d=gradeDrag
+ if(!d)return
+ clearTimeout(d.timer)
+ cancelAnimationFrame(d.frame)
+ if(commit&&point&&d.rows){
+  d.y=point.clientY
+  trackGrade(performance.now())
+  cancelAnimationFrame(d.frame)
+ }
+ gradeDrag=null
+ if(!d.rows)return
+ const {row,rows,list,from,to}=d
+ const oldTop=row.getBoundingClientRect().top
+ const target=commit?to:from,box=d.boxes[target]
+ const slot=box.top+(target>from?box.height-d.boxes[from].height:0)-panel.scrollTop
+ panel.classList.remove('sorting')
+ row.classList.remove('lifted')
+ list.style.minHeight=''
+ for(const line of rows)line.style.transform=''
+ if(commit)moveGrade(rows,from,to)
+ panel.scrollTop+=row.getBoundingClientRect().top-slot
+ const delta=oldTop-row.getBoundingClientRect().top
+ if(row.animate&&config.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  row.animate([{transform:'translateY('+delta+'px) scale(1.018)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.2,.8,.3,1)'})
+ }
+}
+function cancelGradeDrag(){finishGrade(false)}
+function bindGradeHandles(){
+ for(const grip of panel.querySelectorAll('.sortGrip')){
+  grip.onclick=grip.oncontextmenu=e=>{e.preventDefault();e.stopPropagation()}
+  grip.onkeydown=e=>{
+   if(!gradeDrag&&['ArrowUp','ArrowDown'].includes(e.key)){
+    e.preventDefault()
+    stepGrade(grip.closest('.prizeEdit'),e.key==='ArrowUp'?-1:1)
+   }
+  }
+  // Leave early swipes to Safari's native scrolling. Only cancel scrolling
+  // after a stationary hold, and only on the handle that started the gesture.
+  grip.addEventListener('touchstart',e=>{
+   if(e.touches.length===1)armGrade(grip,e.touches[0],null)
+  },{passive:true})
+  grip.addEventListener('touchmove',e=>{
+   if(gradeDrag?.pointer!==null)return
+   if(gradeDrag.rows&&e.cancelable)e.preventDefault()
+   slideGrade(e.touches[0])
+  },{passive:false})
+  grip.ontouchend=e=>{
+   if(gradeDrag?.pointer===null)finishGrade(true,e.changedTouches[0])
+  }
+  grip.ontouchcancel=cancelGradeDrag
+  grip.onpointerdown=e=>{
+   if(e.pointerType==='touch'||!e.isPrimary||e.button!==0)return
+   e.preventDefault()
+   grip.setPointerCapture(e.pointerId)
+   armGrade(grip,e,e.pointerId)
+  }
+  grip.onpointermove=e=>{if(gradeDrag?.pointer===e.pointerId)slideGrade(e)}
+  grip.onpointerup=e=>{if(gradeDrag?.pointer===e.pointerId)finishGrade(true,e)}
+  grip.onpointercancel=grip.onlostpointercapture=e=>{if(gradeDrag?.pointer===e.pointerId)cancelGradeDrag()}
+ }
+}
+window.addEventListener('touchstart',e=>{if(e.touches.length>1)cancelGradeDrag()},{capture:true,passive:true})
+window.addEventListener('blur',cancelGradeDrag)
+window.addEventListener('resize',cancelGradeDrag)
+document.addEventListener('visibilitychange',cancelGradeDrag)
+admin.addEventListener('close',cancelGradeDrag)
+admin.addEventListener('keydown',e=>{
+ if(gradeDrag&&e.key==='Escape'){e.preventDefault();cancelGradeDrag()}
+})
+</script>
+</body></html>

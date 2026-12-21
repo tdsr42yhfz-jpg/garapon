@@ -23,8 +23,11 @@ function fit(root){
 }
 const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
 function render(root,c,imgs){
+ const t=themeFor(c),seasonal=t.id!=='standard'
+ root.dataset.season=t.id
+ if(seasonal)c={...c,theme:t.trim,btn:t.button,bg:t.base,titleColor:'#fffdf3',fg:'#ffffff'}
  const prizes=c.prizes.filter(p=>p.enabled)
- root.style.cssText='--fg:'+c.fg+';--bg:'+c.bg+';--btn:'+c.btn+';--accent:'+c.theme+';--title:'+c.titleColor+';--bold:'+c.weight+';--cover:'+c.height+'%;--corner:'+c.radius+'px;--buttonRadius:'+({pill:'100px',round:'18px',square:'3px'})[c.shape]+';--text:'+c.text/100
+ root.style.cssText=themePaint(t)+'--fg:'+c.fg+';--bg:'+c.bg+';--btn:'+c.btn+';--accent:'+c.theme+';--title:'+c.titleColor+';--bold:'+c.weight+';--cover:'+c.height+'%;--corner:'+c.radius+'px;--buttonRadius:'+({pill:'100px',round:'18px',square:'3px'})[c.shape]+';--text:'+c.text/100
  root.classList.toggle('custom',!!imgs.background)
  root.classList.toggle('banner',c.showCover&&!c.showTitle)
  root.classList.toggle('widePrizes',prizes.some(p=>p.name.length>3||p.balls>99))
@@ -33,9 +36,11 @@ function render(root,c,imgs){
  const logo=c.store&&imgs.logo?'<img class="logo" alt="" src="'+imgs.logo+'">':''
  const host=c.store?escapeText(c.host):''
  const showCover=c.showCover&&(imgs.cover||c.defaultCover)
- const org=logo||host?'<div class="org">'+logo+host+'</div>':c.showTitle?brand:''
- root.innerHTML=photo('background',imgs.background,c)+(showCover?photo('cover',imgs.cover||'course.jpg',c):'')+
- '<div class="veil"></div><div class="sparkles"></div><div class="heading">'+org+(c.showTitle?'<h1>'+escapeText(c.title)+'</h1>':'')+
+ const crest='<svg viewBox="-18 -18 36 36" aria-hidden="true">'+themeArt.marks[t.mark]+'</svg>'
+ const themedBrand=seasonal?brand.replace(/<svg.*<\/svg>/,crest):brand
+ const org=logo||host?'<div class="org">'+logo+host+'</div>':c.showTitle?themedBrand:''
+ root.innerHTML=(seasonal?themeArt.scene(t):'')+photo('background',imgs.background,c)+(showCover&&(!seasonal||imgs.cover)?photo('cover',imgs.cover||'course.jpg',c):'')+
+ '<div class="veil"></div><div class="heading">'+org+(c.showTitle?'<h1>'+escapeText(c.title)+'</h1>':'')+
  '<div class="subtitle">'+escapeText(c.subtitle)+'</div></div><div class="device" style="transform:translate('+c.dx+'%,'+c.dy+'%) scale('+c.scale/100+')">'+machine(c)+'</div>'+
  (c.list?'<div class="prizes '+(prizes.length>5?'many':'')+'">'+prizes.map(p=>
  '<div class="prize">'+(imgs[p.id]?'<img class="prizeImg" src="'+imgs[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<div><small>'+escapeText(p.name)+'</small>'+(p.miss?'―':p.item?escapeText(p.item):'<strong>'+p.balls+'</strong>球')+'</div></div>').join('')+'</div>':'')+
@@ -45,13 +50,6 @@ function render(root,c,imgs){
  const handle=root.querySelector('.handle')
  if(!c.handle)root.querySelector('.arm').style.display='none'
  if(!c.handle||!c.drag)root.querySelector('.arrow').style.display='none'
- const spark=root.querySelector('.sparkles')
- for(let i=1;i<=90;i++){
-  const s=document.createElement(i%12?'i':'b')
-  if(i%12===0)s.textContent='✦'
-  s.style.cssText='left:'+((i*43.77)%100)+'%;top:'+(26+i*37.9%54)+'%;opacity:'+(i%8+1)/12+';width:'+i%4+'px;height:'+i%4+'px;font-size:'+(i%23+10)+'px'
-  spark.append(s)
- }
  rotate(root,0)
  root.querySelectorAll('img').forEach(img=>img.onload=()=>fit(root))
  fit(root)
@@ -159,12 +157,13 @@ function specialPrize(c){
  return c.prizes.find(p=>p.id===c.specialPrizeId&&eligible(p))||c.prizes.find(eligible)
 }
 async function celebrate(p,resumed=false){
- const c=config,effects=c.winEffects!==false,top=effects&&c.special&&!p.miss&&p.id===specialPrize(c)?.id
+ const c=config,t=themeFor(c),seasonal=t.id!=='standard',effects=c.winEffects!==false,top=effects&&c.special&&!p.miss&&p.id===specialPrize(c)?.id
  const chime=!resumed&&!p.miss?play(top?'jackpot':'win'):null
  result.hidden=false;result.className=c.layout+(effects&&c.glow?"":" noGlow")+(effects?"":" quiet")
- result.style.cssText='--result:'+c.resultBg+';--glow:'+(c.glow?(top?'#ffbd11':p.color+'bb'):c.resultBg)+';--rank:'+Math.min(19*c.resultSize/100,83/p.name.length)+';--num:'+Math.min(23*c.resultSize/100,63/String(p.balls).length)+';'
+ result.dataset.season=t.id
+ result.style.cssText=themePaint(t)+'--result:'+(seasonal?t.base:c.resultBg)+';--glow:'+(c.glow?(top?'#ffbd11':p.color+'bb'):c.resultBg)+';--rank:'+Math.min(19*c.resultSize/100,83/p.name.length)+';--num:'+Math.min(23*c.resultSize/100,63/String(p.balls).length)+';'
  const confetti=effects&&c.confetti&&!p.miss&&c.animate?loop(top?105:32,i=>'<i style="left:'+Math.random()*100+'%;background:'+(top?colors[i%5]:i%2?p.color:'#ffde85')+';animation-duration:'+(1.6+Math.random()*3)+'s;animation-delay:-'+Math.random()*4+'s"></i>'):''
- result.innerHTML=confetti+'<article>'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+(pictures[p.id]?'<img src="'+pictures[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<h2>'+escapeText(p.name)+'</h2>'+escapeText(p.item)+(p.miss?'':'<div><strong>'+p.balls+'</strong> 球 獲得！</div>')+'<p></p></article>'
+ result.innerHTML=(seasonal?seasonalResult(t,effects&&c.animate&&!resumed):'')+confetti+'<article>'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+(pictures[p.id]?'<img src="'+pictures[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<h2>'+escapeText(p.name)+'</h2>'+escapeText(p.item)+(p.miss?'':'<div><strong>'+p.balls+'</strong> 球 獲得！</div>')+'<p></p></article>'
  const article=result.querySelector('article')
  function fitResult(){
   article.style.transform=''
@@ -182,7 +181,8 @@ async function celebrate(p,resumed=false){
    const fallback=setTimeout(resolve,600)
    article.addEventListener('animationend',()=>{clearTimeout(fallback);resolve()},{once:true})
   }):null)
- if(intro||chime)await Promise.all([intro,chime])
+ const burst=result.querySelector('.seasonBurst')?.getAnimations?.()[0]
+ if(intro||chime||burst)await Promise.all([intro,chime,burst?.finished?.catch(()=>{})])
  let deadline=resumed?state.pending.until:null
  if(deadline==null){
   deadline=Date.now()+c.delay*1000
@@ -245,7 +245,7 @@ document.addEventListener('visibilitychange',preventSleep)
 setInterval(()=>{
  if(!busy&&!admin.open&&config&&$('#game .start')){
   const stop=stopped(active(state))
-  if((stop||(!config.tap?'ハンドルを回してください':config.label))!==$('#game .start span').textContent)render(game,config,pictures)
+  if(game.dataset.season!==themeFor(config).id||(stop||(!config.tap?'ハンドルを回してください':config.label))!==$('#game .start span').textContent)render(game,config,pictures)
  }
 },15000)
 async function boot(){

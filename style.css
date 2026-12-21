@@ -5,13 +5,11 @@ button{cursor:pointer;touch-action:manipulation;border:none;color:inherit;backgr
 button:disabled{cursor:default}
 [hidden]{display:none!important}
 .stage,#result{position:fixed;inset:0;overflow:hidden;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:var(--fg);background:var(--bg);display:flex;align-items:center;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);--unit:min(1vw, .75vh);--unit:min(1vw,.75dvh)}
-.photo,.veil,.sparkles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.photo,.veil{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .photo img{position:absolute;min-width:100%;min-height:100%}
 .cover{height:45%;mask-image:linear-gradient(black 47%,transparent);-webkit-mask-image:linear-gradient(black 47%,transparent)}
 .veil{background:radial-gradient(ellipse at 50% 52%,#f6d57622,transparent 52%),linear-gradient(#001c18a6, #00191465 22%,transparent 42%,#00181155),linear-gradient(90deg,#00161144,transparent 35% 65%,#00161144)}
 .custom .veil{background:#0002}
-.sparkles i{position:absolute;border-radius:100%;background:#ffdf81;box-shadow:0 0 7px 2px #ffd049aa}
-.sparkles b{position:absolute;color:#ffe397;filter:drop-shadow(0 0 6px #ffc851)}
 .tools{position:fixed;right:max(env(safe-area-inset-right),14px);top:calc(14px + env(safe-area-inset-top));display:flex;gap:8px}
 .tools button{background:#00251e78;color:#fffef0;border:1px solid #fff5;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .tools svg,.hint svg,.start svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -87,7 +85,7 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 }
 .stage .cover{height:var(--cover);border-radius:var(--corner);clip-path:inset(0 round var(--corner))}
 .stage h1{color:var(--title);font-weight:var(--bold)}
-.stage .brand,.stage .prize small,.stage .sparkles b{color:var(--accent)}
+.stage .brand,.stage .prize small{color:var(--accent)}
 .stage .start{border-radius:var(--buttonRadius)}
 .stage.reverse .arrow{transform:translateY(414px) scaleY(-1)}
 .heading{max-height:32%;flex-shrink:0}
@@ -390,3 +388,72 @@ summary:after{margin-left:auto}
 @media(prefers-reduced-motion:reduce){
  #panel.sorting .prizeEdit{transition:none}
 }
+
+/* Theme illustrations remain below the machine and touch controls. */
+.themeScene,.seasonFX,.seasonShade,.seasonBurst{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.stage:not([data-season=standard]) .veil{background:linear-gradient(transparent 0%,#0e071f4d 15%,transparent 33%,transparent 51%,var(--ground) 82%,transparent 100%)}
+.stage:not([data-season=standard]) .heading{text-shadow:0 2px 3px #130a26,0 0 18px var(--ground)}
+.stage:not([data-season=standard]) .brand:before,.stage:not([data-season=standard]) .brand:after{background:linear-gradient(90deg,transparent,var(--trim))}
+.stage:not([data-season=standard]) .start{border-color:var(--trim);box-shadow:inset 0 0 0 3px #14061766,inset 0 0 0 5px #fff7,0 4px 0 var(--lacquer),0 9px 18px #0006;color:#30171c}
+.stage[data-season=summer] .start,.stage[data-season=christmas] .start{color:white;text-shadow:0 1px 4px #6e0d13}
+.stage[data-season=white] .start,.stage[data-season=golf] .start{color:#0b3048}
+.stage[data-season=valentine] h1,.stage[data-season=sakura] h1{letter-spacing:.025em;text-shadow:0 2px 0 var(--lacquer),0 4px 12px var(--ground)}
+.stage[data-season=newyear] h1,.stage[data-season=finale] h1{color:#fff7d3;text-shadow:0 1px 0 #cb8b2b,0 3px 5px var(--ground)}
+.stage[data-season=halloween] h1{color:#ffda87;text-shadow:0 2px 0 #ba5613,0 4px 4px #110010}
+.seasonFX svg,.seasonBurst svg{position:absolute;overflow:visible}
+.seasonFX svg{animation:drift linear infinite;opacity:.82;aspect-ratio:1}
+.seasonFX.rise svg,.seasonFX.drive svg{animation-name:rise}
+.seasonFX.glint svg,.seasonFX.fireworks svg{animation-name:twinkle}
+.seasonFX.foil svg:nth-child(odd){background:var(--trim);clip-path:polygon(10% 20%,70% 0,97% 67%,22% 90%);max-width:2.3%}
+.seasonFX.leaves svg:nth-child(3n){filter:hue-rotate(-24deg)}
+.seasonFX.snowfall svg:nth-child(even){border-radius:100%;background:#fff;max-width:1.3%}
+@keyframes drift{0%{transform:translate(-5vw,-100vh) rotate(-40deg);opacity:0}27%,70%{opacity:.92}100%{transform:translate(6vw,100vh) rotate(320deg);opacity:0}}
+@keyframes rise{0%{transform:translate(0,95vh) rotate(-24deg);opacity:0}30%,65%{opacity:.82}100%{transform:translate(-8vw,-95vh) rotate(42deg);opacity:0}}
+@keyframes twinkle{0%,100%{transform:scale(.36) rotate(-18deg);opacity:.12}50%{transform:scale(1.25) rotate(14deg);opacity:.98}}
+.firework{position:absolute;width:44%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(currentColor 0deg 1.2deg,transparent 2deg 12deg);-webkit-mask-image:radial-gradient(transparent 22%,#000 38%,transparent 40%,transparent 48%,#000 54%,transparent 61%);mask-image:radial-gradient(transparent 22%,#000 38%,transparent 40%,transparent 48%,#000 54%,transparent 61%);animation:skyFire 4s infinite}
+@keyframes skyFire{0%{transform:translate(-50%,-50%) scale(.02);opacity:0}14%{opacity:1}50%,100%{transform:translate(-50%,-40%) scale(1.45);opacity:0}}
+#result .themeScene{opacity:.64}
+.seasonShade{background:radial-gradient(ellipse at center,#10051574 20%,transparent 75%)}
+#result:not([data-season=standard]) h2{color:var(--trim)}
+#result .seasonBurst{animation:seasonShine .87s ease-out both}
+.seasonBurst svg{width:9%;left:45.5%;top:47%;transform:rotate(var(--angle)) translateY(-42vmin) rotate(calc(-1 * var(--angle)))}
+.seasonBurst.rise svg{transform:rotate(var(--angle)) translateY(-50vmin)}
+.seasonBurst.foil svg,.seasonBurst.drive svg{width:7%}
+@keyframes seasonShine{0%{opacity:0;transform:scale(.08) rotate(-25deg)}48%{opacity:1}100%{opacity:0;transform:scale(1.53) rotate(12deg)}}
+#result .seasonBurst.glint,#result .seasonBurst.fireworks{animation-name:prism}
+@keyframes prism{0%{opacity:0;transform:scale(.46)}28%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
+#result .seasonBurst.petals,#result .seasonBurst.leaves,#result .seasonBurst.snowfall{animation-name:shower}
+@keyframes shower{0%{opacity:0;transform:translateY(-30%) rotate(-32deg)}40%{opacity:1}100%{opacity:0;transform:translateY(25%) rotate(22deg)}}
+@media(prefers-reduced-motion:reduce){.seasonFX,.seasonBurst{display:none}}
+.themeStatus{font-size:.92em;padding:12px 12px 4px;color:var(--low)}
+.themeStatus strong{color:var(--action)}
+.themeGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 9px;padding:8px}
+#admin .themeTile{position:relative;padding:3px 3px 6px;font-weight:600;font-size:.84em;line-height:1.4;color:inherit;text-align:center;border:2px solid transparent;border-radius:13px;touch-action:manipulation}
+.themeTile>span{position:relative;display:block;aspect-ratio:1.48;overflow:hidden;border-radius:9px;margin-bottom:5px;background:#143c2b}
+.themeTile img,.themeTile .themeScene{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+.themeTile .themeScene{height:164%}
+.themeTile .seal{position:absolute;left:33%;top:26%;width:34%;filter:drop-shadow(0 2px 3px #0008)}
+#admin .themeTile[aria-pressed=true]{border-color:var(--action);color:var(--action)}
+.themeTile[aria-pressed=true]:after{content:"✓";background:var(--action);border:2px solid var(--paper);border-radius:50%;width:22px;line-height:22px;color:white;position:absolute;right:-3px;top:-4px}
+.calendar{padding:6px 12px 10px;line-height:1.8;color:var(--low);font-size:.9em}
+.calendar summary{cursor:pointer;color:var(--blue)}
+#demo #applySeason{left:50%;top:auto;right:auto;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);border-radius:24px;border:1px solid #fffb;padding:11px 22px;white-space:nowrap;font-weight:700;font-size:16px;min-height:46px;background:#005b46;box-shadow:0 3px 12px #0005}
+#demo #endPreview{min-height:42px;min-width:62px}
+#demo:has(#applySeason:not([hidden])) .hint{visibility:hidden}
+@media(max-width:610px){.themeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}#admin .themeTile{font-size:12px}.themeTile>span{aspect-ratio:1.22}}
+@media(max-height:740px){#demo #applySeason{bottom:auto;top:calc(env(safe-area-inset-top) + 4px);font-size:14px;padding:7px 16px;min-height:39px}}
+.stage:not([data-season=standard]) .arrow{filter:drop-shadow(0 1px 3px #331322)}
+#result .seasonFX{opacity:.7}
+#admin .themeTile{line-break:strict;text-wrap:balance}
+
+/* A file input occupies only its own grid cell, even on mobile Safari. */
+#admin .imageButtons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px;padding:9px 0 14px}
+#admin .imageButtons>*{min-width:0;min-height:46px;display:flex;align-items:center;justify-content:center;font-weight:600;padding:7px 3px;border-radius:12px;font-size:.94em;white-space:nowrap}
+#admin .imageButtons .upload{overflow:hidden;background:var(--chip);color:var(--action)}
+#admin .imageButtons .red{background:color-mix(in srgb,var(--alert) 9%,var(--paper));border:1px solid color-mix(in srgb,var(--alert) 30%,transparent)}
+#admin .imageButtons input{position:absolute;width:100%;height:100%;margin:0;min-width:0;inset:0}
+#admin .imageButtons .upload:focus-within{outline:2px solid var(--blue)}
+.mediaEditor small{color:var(--low)}
+.mediaEditor .row img{width:64px;height:50px;object-fit:contain;border-radius:7px}
+#coverSample .themeScene{height:220%}
+.stage:not([data-season=standard]) .device{isolation:isolate}

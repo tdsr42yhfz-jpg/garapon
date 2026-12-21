@@ -1,5 +1,6 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-version" content="2.5.0">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>管理者ログイン | ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
@@ -8,13 +9,11 @@ button{cursor:pointer;touch-action:manipulation;border:none;color:inherit;backgr
 button:disabled{cursor:default}
 [hidden]{display:none!important}
 .stage,#result{position:fixed;inset:0;overflow:hidden;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:var(--fg);background:var(--bg);display:flex;align-items:center;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);--unit:min(1vw, .75vh);--unit:min(1vw,.75dvh)}
-.photo,.veil,.sparkles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.photo,.veil{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .photo img{position:absolute;min-width:100%;min-height:100%}
 .cover{height:45%;mask-image:linear-gradient(black 47%,transparent);-webkit-mask-image:linear-gradient(black 47%,transparent)}
 .veil{background:radial-gradient(ellipse at 50% 52%,#f6d57622,transparent 52%),linear-gradient(#001c18a6, #00191465 22%,transparent 42%,#00181155),linear-gradient(90deg,#00161144,transparent 35% 65%,#00161144)}
 .custom .veil{background:#0002}
-.sparkles i{position:absolute;border-radius:100%;background:#ffdf81;box-shadow:0 0 7px 2px #ffd049aa}
-.sparkles b{position:absolute;color:#ffe397;filter:drop-shadow(0 0 6px #ffc851)}
 .tools{position:fixed;right:max(env(safe-area-inset-right),14px);top:calc(14px + env(safe-area-inset-top));display:flex;gap:8px}
 .tools button{background:#00251e78;color:#fffef0;border:1px solid #fff5;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .tools svg,.hint svg,.start svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -90,7 +89,7 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 }
 .stage .cover{height:var(--cover);border-radius:var(--corner);clip-path:inset(0 round var(--corner))}
 .stage h1{color:var(--title);font-weight:var(--bold)}
-.stage .brand,.stage .prize small,.stage .sparkles b{color:var(--accent)}
+.stage .brand,.stage .prize small{color:var(--accent)}
 .stage .start{border-radius:var(--buttonRadius)}
 .stage.reverse .arrow{transform:translateY(414px) scaleY(-1)}
 .heading{max-height:32%;flex-shrink:0}
@@ -393,6 +392,75 @@ summary:after{margin-left:auto}
 @media(prefers-reduced-motion:reduce){
  #panel.sorting .prizeEdit{transition:none}
 }
+
+/* Theme illustrations remain below the machine and touch controls. */
+.themeScene,.seasonFX,.seasonShade,.seasonBurst{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.stage:not([data-season=standard]) .veil{background:linear-gradient(transparent 0%,#0e071f4d 15%,transparent 33%,transparent 51%,var(--ground) 82%,transparent 100%)}
+.stage:not([data-season=standard]) .heading{text-shadow:0 2px 3px #130a26,0 0 18px var(--ground)}
+.stage:not([data-season=standard]) .brand:before,.stage:not([data-season=standard]) .brand:after{background:linear-gradient(90deg,transparent,var(--trim))}
+.stage:not([data-season=standard]) .start{border-color:var(--trim);box-shadow:inset 0 0 0 3px #14061766,inset 0 0 0 5px #fff7,0 4px 0 var(--lacquer),0 9px 18px #0006;color:#30171c}
+.stage[data-season=summer] .start,.stage[data-season=christmas] .start{color:white;text-shadow:0 1px 4px #6e0d13}
+.stage[data-season=white] .start,.stage[data-season=golf] .start{color:#0b3048}
+.stage[data-season=valentine] h1,.stage[data-season=sakura] h1{letter-spacing:.025em;text-shadow:0 2px 0 var(--lacquer),0 4px 12px var(--ground)}
+.stage[data-season=newyear] h1,.stage[data-season=finale] h1{color:#fff7d3;text-shadow:0 1px 0 #cb8b2b,0 3px 5px var(--ground)}
+.stage[data-season=halloween] h1{color:#ffda87;text-shadow:0 2px 0 #ba5613,0 4px 4px #110010}
+.seasonFX svg,.seasonBurst svg{position:absolute;overflow:visible}
+.seasonFX svg{animation:drift linear infinite;opacity:.82;aspect-ratio:1}
+.seasonFX.rise svg,.seasonFX.drive svg{animation-name:rise}
+.seasonFX.glint svg,.seasonFX.fireworks svg{animation-name:twinkle}
+.seasonFX.foil svg:nth-child(odd){background:var(--trim);clip-path:polygon(10% 20%,70% 0,97% 67%,22% 90%);max-width:2.3%}
+.seasonFX.leaves svg:nth-child(3n){filter:hue-rotate(-24deg)}
+.seasonFX.snowfall svg:nth-child(even){border-radius:100%;background:#fff;max-width:1.3%}
+@keyframes drift{0%{transform:translate(-5vw,-100vh) rotate(-40deg);opacity:0}27%,70%{opacity:.92}100%{transform:translate(6vw,100vh) rotate(320deg);opacity:0}}
+@keyframes rise{0%{transform:translate(0,95vh) rotate(-24deg);opacity:0}30%,65%{opacity:.82}100%{transform:translate(-8vw,-95vh) rotate(42deg);opacity:0}}
+@keyframes twinkle{0%,100%{transform:scale(.36) rotate(-18deg);opacity:.12}50%{transform:scale(1.25) rotate(14deg);opacity:.98}}
+.firework{position:absolute;width:44%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(currentColor 0deg 1.2deg,transparent 2deg 12deg);-webkit-mask-image:radial-gradient(transparent 22%,#000 38%,transparent 40%,transparent 48%,#000 54%,transparent 61%);mask-image:radial-gradient(transparent 22%,#000 38%,transparent 40%,transparent 48%,#000 54%,transparent 61%);animation:skyFire 4s infinite}
+@keyframes skyFire{0%{transform:translate(-50%,-50%) scale(.02);opacity:0}14%{opacity:1}50%,100%{transform:translate(-50%,-40%) scale(1.45);opacity:0}}
+#result .themeScene{opacity:.64}
+.seasonShade{background:radial-gradient(ellipse at center,#10051574 20%,transparent 75%)}
+#result:not([data-season=standard]) h2{color:var(--trim)}
+#result .seasonBurst{animation:seasonShine .87s ease-out both}
+.seasonBurst svg{width:9%;left:45.5%;top:47%;transform:rotate(var(--angle)) translateY(-42vmin) rotate(calc(-1 * var(--angle)))}
+.seasonBurst.rise svg{transform:rotate(var(--angle)) translateY(-50vmin)}
+.seasonBurst.foil svg,.seasonBurst.drive svg{width:7%}
+@keyframes seasonShine{0%{opacity:0;transform:scale(.08) rotate(-25deg)}48%{opacity:1}100%{opacity:0;transform:scale(1.53) rotate(12deg)}}
+#result .seasonBurst.glint,#result .seasonBurst.fireworks{animation-name:prism}
+@keyframes prism{0%{opacity:0;transform:scale(.46)}28%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
+#result .seasonBurst.petals,#result .seasonBurst.leaves,#result .seasonBurst.snowfall{animation-name:shower}
+@keyframes shower{0%{opacity:0;transform:translateY(-30%) rotate(-32deg)}40%{opacity:1}100%{opacity:0;transform:translateY(25%) rotate(22deg)}}
+@media(prefers-reduced-motion:reduce){.seasonFX,.seasonBurst{display:none}}
+.themeStatus{font-size:.92em;padding:12px 12px 4px;color:var(--low)}
+.themeStatus strong{color:var(--action)}
+.themeGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 9px;padding:8px}
+#admin .themeTile{position:relative;padding:3px 3px 6px;font-weight:600;font-size:.84em;line-height:1.4;color:inherit;text-align:center;border:2px solid transparent;border-radius:13px;touch-action:manipulation}
+.themeTile>span{position:relative;display:block;aspect-ratio:1.48;overflow:hidden;border-radius:9px;margin-bottom:5px;background:#143c2b}
+.themeTile img,.themeTile .themeScene{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+.themeTile .themeScene{height:164%}
+.themeTile .seal{position:absolute;left:33%;top:26%;width:34%;filter:drop-shadow(0 2px 3px #0008)}
+#admin .themeTile[aria-pressed=true]{border-color:var(--action);color:var(--action)}
+.themeTile[aria-pressed=true]:after{content:"✓";background:var(--action);border:2px solid var(--paper);border-radius:50%;width:22px;line-height:22px;color:white;position:absolute;right:-3px;top:-4px}
+.calendar{padding:6px 12px 10px;line-height:1.8;color:var(--low);font-size:.9em}
+.calendar summary{cursor:pointer;color:var(--blue)}
+#demo #applySeason{left:50%;top:auto;right:auto;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);border-radius:24px;border:1px solid #fffb;padding:11px 22px;white-space:nowrap;font-weight:700;font-size:16px;min-height:46px;background:#005b46;box-shadow:0 3px 12px #0005}
+#demo #endPreview{min-height:42px;min-width:62px}
+#demo:has(#applySeason:not([hidden])) .hint{visibility:hidden}
+@media(max-width:610px){.themeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}#admin .themeTile{font-size:12px}.themeTile>span{aspect-ratio:1.22}}
+@media(max-height:740px){#demo #applySeason{bottom:auto;top:calc(env(safe-area-inset-top) + 4px);font-size:14px;padding:7px 16px;min-height:39px}}
+.stage:not([data-season=standard]) .arrow{filter:drop-shadow(0 1px 3px #331322)}
+#result .seasonFX{opacity:.7}
+#admin .themeTile{line-break:strict;text-wrap:balance}
+
+/* A file input occupies only its own grid cell, even on mobile Safari. */
+#admin .imageButtons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px;padding:9px 0 14px}
+#admin .imageButtons>*{min-width:0;min-height:46px;display:flex;align-items:center;justify-content:center;font-weight:600;padding:7px 3px;border-radius:12px;font-size:.94em;white-space:nowrap}
+#admin .imageButtons .upload{overflow:hidden;background:var(--chip);color:var(--action)}
+#admin .imageButtons .red{background:color-mix(in srgb,var(--alert) 9%,var(--paper));border:1px solid color-mix(in srgb,var(--alert) 30%,transparent)}
+#admin .imageButtons input{position:absolute;width:100%;height:100%;margin:0;min-width:0;inset:0}
+#admin .imageButtons .upload:focus-within{outline:2px solid var(--blue)}
+.mediaEditor small{color:var(--low)}
+.mediaEditor .row img{width:64px;height:50px;object-fit:contain;border-radius:7px}
+#coverSample .themeScene{height:220%}
+.stage:not([data-season=standard]) .device{isolation:isolate}
 </style>
 </head><body>
 <main id="game" class="stage"></main>
@@ -405,7 +473,7 @@ summary:after{margin-left:auto}
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.3.0</div>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.5.0</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
@@ -418,102 +486,340 @@ summary:after{margin-left:auto}
 <div id="stockMessage" role="status"></div>
 <footer id="saveBar"><div id="saveState" aria-live="polite"></div><button id="save">設定を保存</button></footer>
 </dialog>
-<dialog id="demo"><div class="stage"></div><button id="endPreview">プレビューを閉じる</button></dialog>
-<script>// The same opening defines the bore and the visible side of the ball path.
+<dialog id="demo"><div class="stage"></div><button id="applySeason" hidden>このテーマを使う</button><button id="endPreview">プレビューを閉じる</button></dialog>
+<script>'use strict'
+// ID, display name, sky, horizon, ground, lacquer, trim, grip, button, particle, motion.
+// The same artwork is used in the picker, draw and result. No external fonts or requests.
+const themes=Object.fromEntries([
+ ['standard','スタンダード','#1d5746','#b99850','#003a2b','#bb6b27','#ffe19b','#cd2311','#f4c154','star','glint'],
+ ['christmas','クリスマス','#061d34','#1c6564','#062c28','#a31128','#ffe79c','#16826a','#dc2442','snow','snowfall'],
+ ['finale','年末・打ち納め','#0b0c0f','#63523b','#0e0e10','#161519','#ffdf83','#b6731e','#ffc765','bell','glint'],
+ ['newyear','お正月・初打ち','#880918','#f66743','#620616','#ac1519','#ffe394','#ebede4','#ffcd62','plum','foil'],
+ ['valentine','バレンタイン','#421d1a','#ae5b6c','#351917','#522218','#ffced7','#ee3062','#ff93af','heart','rise'],
+ ['white','ホワイトデー','#365c81','#9ed8f4','#14335f','#9acde5','#ddf8ff','#6ba5cc','#bceaff','gem','glint'],
+ ['sakura','春・桜','#6d355b','#ee90af','#512242','#ed9fb3','#ffe7d2','#a5355d','#ffd0db','blossom','petals'],
+ ['golden','ゴールデンウィーク','#0b462e','#8eaf42','#122f20','#577c29','#fff1ae','#207046','#ffdb59','carp','foil'],
+ ['summer','夏祭り','#081134','#194b94','#080e32','#142d66','#ffdf9a','#f32b24','#f54a2e','fan','fireworks'],
+ ['halloween','ハロウィン','#180831','#663882','#210b31','#291730','#ffcc75','#ef6c0d','#ffa23c','pumpkin','rise'],
+ ['autumn','秋・紅葉','#561317','#d15a24','#3e1511','#7b1e13','#ffdb87','#843721','#ffbd5d','maple','leaves'],
+ ['golf','ゴルフイベント','#002f38','#168f84','#00332e','#00594d','#fff0aa','#17604c','#c9ee77','flag','drive']
+].map(([id,name,sky,horizon,base,lacquer,trim,grip,button,mark,flow])=>[id,{id,name,sky,horizon,base,lacquer,trim,grip,button,mark,flow}]))
+const seasonRanges=[
+ [101,131,'newyear'],[201,214,'valentine'],[215,314,'white'],[315,426,'sakura'],
+ [427,506,'golden'],[507,630,'golf'],[701,831,'summer'],[901,930,'autumn'],
+ [1001,1031,'halloween'],[1101,1130,'autumn'],[1201,1225,'christmas'],[1226,1231,'finale']
+]
+function themeFor(c,date=new Date()){
+ const day=(date.getMonth()+1)*100+date.getDate()
+ const id=c.autoSeason===true?seasonRanges.find(([a,b])=>day>=a&&day<=b)?.[2]:c.designTheme
+ return owns(themes,id)?themes[id]:themes.standard
+}
+const themeArt=(()=>{
+ const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+ const group=(x,y,s,content,a=0)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')">'+content+'</g>'
+ const radiate=(n,content)=>times(n,i=>'<g transform="rotate('+360*i/n+')">'+content+'</g>')
+ const disk=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+ const path=(d,c,line='none',width=1)=>'<path d="'+d+'" fill="'+c+'" stroke="'+line+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round"/>'
+ const line=(d,c='#ffdb8d',w=1)=>path(d,'none',c,w)
+ const white='#fffade',gold='#ffe288',deep='#4d1b1b'
+ const star=path('M0 -12L3 -3L12 0L3 3L0 12L-3 3L-12 0L-3 -3Z',white)
+ const petal=path('M0 2Q-10 -7 -3 -14L0 -11L3 -14Q10 -7 0 2','#ffd8e6')+line('M0 1V-7','#ef729b',1.6)
+ const blossom=radiate(5,petal)+disk(0,0,3,gold)
+ const plum=radiate(5,disk(0,-7,6,'#fff1d4')+line('M0 0V-8','#db2d27',1.4))+disk(0,0,3,'#fa9e29')
+ const maple=path('M0 9L-10 10L-6 6L-15 -1L-10 -2L-11 -7L-4 -4L-3 -10L0 -16L4 -5L11 -9L9 -2L15 -2L7 5L10 9Z','#ff8535','#ffcd60',.8)+line('M0 15V-8M0 4L-8 -2M0 4L8 -3',deep,.8)
+ const lantern=path('M-8 -13H8V13H-8Z','#251533')+path('M-7 -11Q-15 0 -7 11H7Q15 0 7 -11Z','#ff4938',gold,.7)+line('M-8 -6H8M-10 0H10M-8 6H8',deep,.8)+line('M0 13V19',gold,2)
+ const heart=path('M0 12C-27 -5 -9 -21 0 -9C9 -21 27 -5 0 12','#ff86a0','#ffddc9',1.2)+line('M-10 -5Q-9 -10 -5 -9',white,2)
+ const ribbon=path('M0 0Q-24 -16 -20 -1Q-16 9 0 0Q16 9 20 -1Q24 -16 0 0M0 0L-9 18L-10 12L-15 14ZM0 0L9 18L10 12L15 14Z','#df2544',gold,.8)+disk(0,0,3,gold)
+ const bat=path('M-18 -7Q-11 -9 -3 -3L-2 -7L0 -4L2 -7L3 -3Q11 -9 18 -7Q10 -3 12 4Q3 2 0 10Q-3 2 -12 4Q-10 -3 -18 -7','#170c2d')
+ const marks={star,blossom,plum,maple,heart,lantern,petal,bat,
+  snow:radiate(6,line('M0 0V-14M-4 -11L0 -7L4 -11','#e5ffff',1.8))+disk(0,0,2,white),
+  bell:disk(0,8,4,gold)+path('M-12 7Q-8 4 -8 -3A8 8 0 0 1 8 -3Q8 4 12 7Z','#efb444',white,1.5)+line('M-5 -3Q-4 -8 -1 -8',white,2),
+  gem:path('M-14 -4L-7 -11H7L14 -4L0 12Z','#99defe',white,1.5)+line('M-14 -4H14M-7 -11L0 12L7 -11M-6 -4L0 -11L6 -4',white,1.2),
+  carp:path('M-16 -6Q-4 -10 10 -2L16 -7L14 0L16 7L10 2Q-4 10 -16 6Z','#fd5044',white,1)+disk(-10,0,4,white)+disk(-10,0,2,'#162444')+line('M-3 -5Q2 0 -3 5M3 -3Q7 0 3 3',gold,1.5),
+  fan:disk(0,-2,11,'#ff6251')+line('M0 14V7M-7 -1L0 7L7 -1M0 7V-3',gold,2)+path('M-9 -3Q0 -13 9 -3Z',white),
+  pumpkin:line('M0 0Q-4 -12 4 -13','#9abd36',3)+disk(-5,1,9,'#e86911')+disk(5,1,9,'#e86911')+disk(0,1,10,'#ff9c19')+path('M-9 1L-6 -5L-3 1ZM9 1L6 -5L3 1ZM-8 4L-1 6L1 4L8 4Q0 14 -8 4',deep),
+  flag:path('M-6 -13L11 -8L-6 -2Z','#ff4b48',white,.7)+line('M-6 -13V9',white,1.6)+path('M-14 10Q-6 4 11 9Q9 14 -14 10','#c2e673')+disk(7,6,3.6,'white')
+ }
+ const place=(m,x,y,s=1,a=0)=>group(x,y,s,marks[m],a)
+ const fir=path('M0 -70L-19 -32L-11 -32L-29 -6L-18 -7L-37 21H37L18 -7L29 -6L11 -32L19 -32Z','#065349')+path('M0 -70L-16 -39L-4 -46L0 -39L5 -46L15 -39ZM-9 -33L-23 -14L-10 -18L-2 -11L9 -19L21 -14L8 -32L1 -25Z','#b9e8df')+times(11,i=>disk((23-i*1.23)*Math.sin(i*4.78),13-i*4,1.7,i%2?gold:'#ff6154'))
+ const cloud=path('M-42 0Q-42 -10 -19 -9Q-2 -38 18 -12Q35 -11 40 0Z',white)
+ const waves=c=>times(5,j=>times(10,i=>group(50*i-25*(j%2),695+j*16,1,line('M-25 0A25 25 0 0 1 25 0M-19 0A19 19 0 0 1 19 0M-13 0A13 13 0 0 1 13 0',c,1.2))))
+ const landscape=(t,thumb)=>{
+  const {id,trim,mark,sky,horizon,base}=t
+  const hillside=path('M-10 270Q90 172 174 234T430 190V450H-10Z',sky+'99')+path('M-10 326Q148 207 228 282T421 236V550H-10Z',base+'99')
+  const branches=m=>times(2,i=>'<g transform="'+(i?'translate(400 0) scale(-1 1)':'')+'">'+
+   path('M-10 212Q4 112 43 64L95 16L49 47L39 71L25 84L53 0L1 92Z',deep)+
+   times(thumb?10:27,j=>place(m,6+Math.sin(j*2.15)*17+Math.max(0,84-j*4.7),j*6-4,.58+j%4*.36,j*37))+'</g>')
+  const cord=line('M-5 0Q200 52 405 0',gold,1.2)
+  const bunting=cord+times(12,i=>group(i*36,26*(1-((i-5.5)/5.5)**2),1,path('M-13 0H13L0 16Z',['#ff6759',white,'#ffcf50','#4ed0c5'][i%4]),17-3*i))
+  const moon=disk(326,186,53,'#ffefaf25')+disk(326,186,43,'#ffefaf48')+disk(326,186,36,'#ffe9a2')
+  switch(id){
+   case 'christmas':return hillside+cord+times(21,i=>{const y=26*(1-((i-10)/10)**2);return disk(i*20,y,7,'#ffe58e44')+disk(i*20,y,3,i%3?gold:'#ff6574')})+
+    times(6,i=>group([35,338,395,8,352,24][i],260+i*28,1+i*.22,fir))+times(4,i=>{const x=[23,57,339,377][i],y=[80,39,40,86][i];return line('M'+x+' 0V'+y,gold)+disk(x,y,11,i%2?gold:'#d21d32')+place('snow',x,y,.5)})
+   case 'finale':return moon+hillside+group(32,224,1.2,disk(0,0,61,'#1b1917')+radiate(60,line('M0 -54V-57',gold,1))+radiate(12,line('M0 -47V-57',gold,2.5))+line('M-14 -40L0 0V-48',white,3)+disk(0,0,4,gold))+place('bell',353,270,2.5,20)+place('bell',385,290,2.4,-18)+group(370,238,1.5,ribbon)
+   case 'newyear':return disk(284,190,52,'#ffd88c')+path('M0 320L138 164H177L400 331V520H0Z','#653451')+path('M65 246L138 164H177L277 239L193 207L197 222L158 194L134 215L140 196Z',white)+group(344,213,1.6,cloud)+group(15,167,1.4,cloud)+times(6,i=>line('M-10 '+(9+i*3)+'Q125 55 200 24C273 -10 256 70 200 24C143 -21 123 69 200 24Q320 47 410 '+(9+i*3),i%2?gold:white,1.8))+place('plum',200,24,1.25)+place('plum',26,69,1.6)+place('plum',368,63,1.3)
+   case 'valentine':return times(6,i=>group([32,350,7,386,21,339][i],183+i*59,1.3+i*.23,path('M0 12Q-7 28 0 41T-1 68','none',trim,.55)+heart,i%2?14:-18))+group(200,23,1.9,ribbon)+line('M0 0Q70 45 200 24Q320 50 400 0',trim,3)
+   case 'white':return times(12,i=>{const x=i*36,y=18+Math.sin(i*1.9)*14+(i%11===0?60:0);return line('M'+x+' 0V'+y,'#ceefff',.8)+place('gem',x,y,.69)})+times(6,i=>place('gem',i%2?366:25,208+i*62,2+(i%3)*.55,28*i))
+   case 'sakura':case 'autumn':return moon+hillside+branches(mark)+times(4,i=>place(mark,i%2?390:12,240+i*81,1.18,i*32))
+   case 'golden':return hillside+group(361,175,1.6,cloud)+group(31,291,1.4,cloud)+line('M16 153V525',gold,4)+disk(16,153,8,gold)+times(3,i=>place('carp',68-i*7,190+i*47,3.2-i*.45,-11+i*10))+bunting
+   case 'summer':return hillside+cord+times(9,i=>place('lantern',i*50,28-(i-4)**2*1.1,.77,i%2?6:-6))+times(3,i=>place('lantern',i%2?389:18,205+i*124,1.8,6-i*8))
+   case 'halloween':return moon+times(5,i=>place('bat',i%2?47:330,155+i*45,1+i*.16,i*19-34))+path('M0 390V260H12V236L3 242L29 184L51 249L41 242V304H69V250L86 211L102 251V419Z','#130d2d')+path('M19 259H29V274H19ZM22 289H32V305H22Z',gold)+place('pumpkin',44,463,3.3)+place('pumpkin',365,441,2.8)+place('pumpkin',392,455,1.9)
+   case 'golf':return hillside+path('M0 222Q111 175 217 240T420 219V540H0Z','#207d58')+path('M0 269Q94 230 181 281T400 262V426H0Z','#6dba56')+place('flag',353,208,5.3)+bunting+group(42,280,1,disk(0,0,31,white)+times(10,i=>disk(Math.sin(i*5)*19,17-i*4,2.4,'#a7cabe')))
+   default:return ''
+  }
+ }
+ let seq=0
+ function scene(t,thumb=false){
+  const id='sc'+(++seq),sky=id+'sky',halo=id+'light'
+  const motif=['newyear','summer','golden'].includes(t.id)?waves(t.trim):times(8,i=>place(t.mark,i*58,721+(i%2)*14,2,i*30))
+  return '<svg class="themeScene" aria-hidden="true" viewBox="0 0 400 740" preserveAspectRatio="none"><defs><linearGradient id="'+sky+'" x2="0" y2="1"><stop stop-color="'+t.sky+'"/><stop offset=".34" stop-color="'+t.horizon+'"/><stop offset=".79" stop-color="'+t.base+'"/></linearGradient><radialGradient id="'+halo+'"><stop stop-color="'+t.trim+'" stop-opacity=".66"/><stop offset="1" stop-color="'+t.trim+'" stop-opacity="0"/></radialGradient></defs><path d="M0 0H400V740H0Z" fill="url(#'+sky+')"/>'+landscape(t,thumb)+
+  '<path d="M0 0H400V740H0Z" fill="url(#'+sky+')" opacity=".2"/>'+disk(200,331,231,'url(#'+halo+')')+'<g opacity=".19">'+(thumb?'':motif)+'</g></svg>'
+ }
+ return {scene,place,marks}
+})()
+function themePaint(t){
+ return '--trim:'+t.trim+';--lacquer:'+t.lacquer+';--ground:'+t.base+';--sky:'+t.sky+';--horizon:'+t.horizon+';'
+}
+// One engraved sector is repeated around the inset, leaving the natural grain visible.
+function seasonalBand(t,band,metal){
+ const standard=t.id==='standard'
+ const ring=(r,stroke,w)=>'<circle r="'+r+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'"/>'
+ const line=(d,stroke=metal,w=1)=>'<path d="'+d+'" stroke="'+stroke+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'
+ const diamond='<path d="M0 -138L3.3 -131L0 -124L-3.3 -131Z" fill="url(#metal)"/>'
+ const fan=(r,d)=>line('M-'+r+' '+d+'a'+r+' '+r+' 0 0 1 '+(2*r)+' 0')
+ const patterns={
+  standard:line('M-14 -130H-6M6 -130H14')+diamond,
+  christmas:line('M-15 -132Q0 -120 15 -132M-2 -126L-12 -135M2 -126L12 -135M-6 -127L-14 -129M6 -127L14 -129')+'<circle cy="-132" r="2.9" fill="#cf2336" stroke="'+metal+'"/>',
+  finale:line('M-13 -129V-134M-7 -128V-135M0 -124V-139M7 -128V-135M13 -129V-134',metal,1.4),
+  newyear:line('M-15 -131L-7 -139L0 -131L8 -139L15 -131L8 -124L0 -131L-7 -124Z','#b62e1f',1.4)+diamond,
+  valentine:line('M-14 -130Q-9 -137 0 -130Q9 -123 14 -130Q9 -137 0 -130Q-9 -123 -14 -130','#f6acbd',1.4),
+  white:line('M-15 -135L0 -125L15 -135M-15 -126L0 -136L15 -126')+diamond,
+  sakura:line('M-16 -131Q-10 -139 0 -130Q6 -126 16 -132','#fff3dd')+themeArt.place('blossom',0,-132,.5),
+  golden:line('M-15 -133Q0 -123 15 -133M0 -128Q0 -137 11 -137Q9 -129 0 -128M0 -128Q0 -137 -11 -137Q-9 -129 0 -128'),
+  summer:fan(13,-125)+fan(10,-125)+fan(7,-125)+fan(4,-125),
+  halloween:line('M-15 -137Q-11 -129 0 -137Q11 -129 15 -137M-15 -130Q-11 -122 0 -130Q11 -122 15 -130M0 -139V-123','#ff974b'),
+  autumn:line('M-15 -132L0 -128L15 -132')+themeArt.place('maple',0,-131,.52),
+  golf:line('M-15 -131H-5M5 -131H15M-7 -125L7 -137M7 -125L-7 -137')+'<circle cy="-131" r="2" fill="'+metal+'"/>'
+ }
+ const count=24
+ const crest=standard?'':loop(4,i=>'<g transform="rotate('+90*i+')">'+(['sakura','white'].includes(t.id)?'<circle cy="-98" r="17" stroke="'+metal+'" fill="'+band+'"/>':'')+themeArt.place(t.mark,0,-98,1.05)+'</g>')
+ const leaf=t.id==='newyear'?loop(70,i=>'<rect x="'+(i*71%201-100)+'" y="'+(i*47%193-96)+'" width="'+(.7+i%3)+'" height="'+(1+i%2)+'" transform="rotate('+i*37+')" fill="'+metal+'" opacity=".68"/>'):''
+ return ring(131,band,20)+ring(142,'url(#metal)',2)+ring(139,metal,.8)+ring(122,metal,1.2)+ring(118,'url(#reverse)',2)+
+  loop(count,i=>'<g transform="rotate('+360*i/count+')">'+(patterns[t.id]||diamond)+'</g>')+leaf+crest
+}
+function seasonalMachine(svg,t){
+ if(t.id==='standard')return svg
+ return svg.replace('<g class="port">',seasonalBand(t,t.lacquer,t.trim)+'<g class="port">')
+  .replace('<circle class="handle"',themeArt.place(t.mark,535,125,1.1)+'<circle class="handle"')
+  .replace('</svg>','<path d="M71 409H219" stroke="'+t.lacquer+'" stroke-width="5" stroke-linecap="round"/></svg>')
+}
+function winAtmosphere(t){
+ const burst=t.flow==='fireworks'?loop(5,i=>'<b class="firework" style="left:'+ [17,83,55,7,91][i]+'%;top:'+ [26,39,13,65,73][i]+'%;animation-delay:-'+i*1.4+'s;color:'+['#ffc966','#ff72bd','#83fff8','#ff6b45','#fff1a2'][i]+'"></b>'):''
+ const pieces=loop(27,i=>{
+  const mark=t.flow==='petals'?'petal':t.flow==='foil'||t.flow==='fireworks'?'star':i%4===0&&t.mark==='pumpkin'?'bat':t.mark
+  return '<svg viewBox="-18 -18 36 36" style="left:'+(i*37+3)%100+'%;top:'+(i*23)%100+'%;width:'+(1.4+i%4*.73)+'%;animation-duration:'+(3+i%4)+'s;animation-delay:-'+(i*1.73)+'s">'+themeArt.marks[mark]+'</svg>'
+ })
+ return '<div class="seasonFX '+t.flow+'" aria-hidden="true">'+burst+pieces+'</div>'
+}
+function seasonalResult(t,animate){
+ const flash=animate?'<div class="seasonBurst '+t.flow+'">'+loop(12,i=>'<svg viewBox="-18 -18 36 36" style="--angle:'+i*30+'deg">'+themeArt.marks[t.mark]+'</svg>')+'</div>':''
+ return themeArt.scene(t)+'<div class="seasonShade"></div>'+(animate?winAtmosphere(t):'')+flash
+}
+function themePicker(c){
+ const current=themeFor(c)
+ const cards=Object.values(themes).map(t=>{
+  const img=t.id==='standard'?'<img src="course.jpg" alt="">':themeArt.scene(t,true)
+  const medal='<svg class="seal" viewBox="-27 -27 54 54" aria-hidden="true"><path d="M-10 -25H10L25 -10V10L10 25H-10L-25 10V-10Z" fill="'+t.lacquer+'" stroke="'+t.trim+'" stroke-width="2"/><circle r="20" fill="none" stroke="'+t.trim+'"/>'+themeArt.place(t.mark,0,0,1.12)+'</svg>'
+  return '<button class="themeTile" data-action="theme:'+t.id+'" aria-pressed="'+(current===t)+'"><span>'+img+medal+'</span>'+t.name+'</button>'
+ }).join('')
+ const schedule=seasonRanges.map(([a,b,id])=>Math.floor(a/100)+'/'+a%100+'〜'+Math.floor(b/100)+'/'+b%100+'　'+themes[id].name).join('<br>')
+ return block('デザインテーマ','<div class="themeStatus">適用中　<strong>'+current.name+'</strong></div><div class="themeGrid">'+cards+'</div>'+
+ '<label class="row"><span>季節に合わせて自動切り替え</span><input type="checkbox" role="switch" id="seasonAuto" '+(c.autoSeason===true?'checked':'')+'></label>'+
+ '<details class="calendar"><summary>切り替え日を確認</summary>'+schedule+'</details>'+action('resetTheme','スタンダードに戻す'),
+ '画像をタップしてプレビュー。「このテーマを使う」で自動保存し、季節の切り替えをオフにします。新規・復元中のイベントは「設定を保存」で確定します。')
+}
+</script><script>// The same opening defines the bore and the visible side of the ball path.
 // SVG units for the classic drum are measured on the projected octagon.
 function releaseMask(x,y,angle,rx,ry){
  return '<clipPath id="release"><path transform="translate('+x+' '+y+') rotate('+angle+')" d="M-'+rx+' 0 A'+rx+' '+ry+' 0 0 1 '+rx+' 0 H180V180H-180V0Z"/></clipPath>'
 }
 const marbleLayer='<ellipse class="contact" cy="391" rx="22" ry="5" opacity="0"/><g clip-path="url(#release)"><g class="marble" visibility="hidden"></g></g>'
-function classic(){
- const metal=['#542500','#ad6318','#ffdc70','#fff7bb','#d29326','#8f4e0c','#ffe285','#a25a0d']
- const wood=['#481702','#87380d','#c57129','#f1ac5c','#aa5017','#612204']
- function grad(id,colors,x=1,y=1,rad=false){
-  let tag=rad?'radialGradient':'linearGradient'
-  return '<'+tag+' id="'+id+'" '+(rad?'cx="32%" cy="22%" r="80%"':'x2="'+x+'" y2="'+y+'"')+'>'+colors.map((s,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+s+'"/>').join('')+'</'+tag+'>'
- }
- const fill=c=>c.startsWith('#')||c==='none'?c:'url(#'+c+')'
- const shape=(s,f,b='#411800',w=1)=>'<'+s+' fill="'+fill(f)+'" stroke="'+fill(b)+'" stroke-width="'+w+'"/>'
+// Cabinet finishes: stain, opacity over oak, enamel band, velvet, hardware.
+const finishes={
+ standard:['#773312',.16,'#542008','#a51918','brass'],
+ christmas:['#840919',.81,'#063f30','#0b6040','gold'],
+ finale:['#080a10',.90,'#181719','#50121b','gold'],
+ newyear:['#9d0710',.90,'#fff1df','#af1118','gold'],
+ valentine:['#3d140c',.74,'#6b2d34','#c87185','rose'],
+ white:['#def2fb',.90,'#47789e','#71bada','silver'],
+ sakura:['#ffd4da',.82,'#ad526e','#df93ac','rose'],
+ golden:['#317830',.71,'#174d2b','#318a44','gold'],
+ summer:['#b6772e',.12,'#1c3865','#1d4376','brass'],
+ halloween:['#291037',.78,'#110e18','#a74514','copper'],
+ autumn:['#752110',.65,'#4e1b0f','#83231b','copper'],
+ golf:['#74481c',.15,'#004b38','#075b3d','brass']
+}
+const alloys={
+ brass:['#39220e','#804312','#bc8138','#e6b466','#ffebad','#fff9e1'],
+ gold:['#48270c','#945017','#d29426','#ffcc53','#fff1a4','#fffde8'],
+ silver:['#24303e','#485668','#7b94a8','#b3cfdf','#deefff','#fff'],
+ copper:['#401c14','#873819','#ba6134','#e79b6b','#ffdbb3','#fff3dc'],
+ rose:['#532926','#955143','#c78066','#f0b19a','#ffe2ce','#fff9ed']
+}
+function classic(t){
+ const [stain,opacity,band,velvet,alloy]=finishes[t.id]||finishes.standard
+ const [dark,low,mid,warm,light,white]=alloys[alloy]
+ const iron=[dark,low,warm,light,white,warm,mid,low,dark,mid,light,warm,low]
+ const rolled=[low,light,white,warm,mid,low,dark,mid,warm,low]
+ const grain=(name,angle,extra='')=>'<pattern id="'+name+'" width="460" height="460" patternUnits="userSpaceOnUse" x="-230" y="-230" patternTransform="rotate('+angle+')"><image href="oak.jpg" width="460" height="460"/><rect width="460" height="460" fill="'+stain+'" opacity="'+opacity+'"/>'+extra+'</pattern>'
+ const stops=colors=>colors.map((s,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+s+'"/>').join('')
+ const grad=(id,colors,x=1,y=1)=>'<linearGradient id="'+id+'" x2="'+x+'" y2="'+y+'">'+stops(colors)+'</linearGradient>'
+ const radial=(id,colors,cx=.35,cy=.25,r=.79)=>'<radialGradient id="'+id+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'">'+stops(colors)+'</radialGradient>'
+ const paint=c=>c==='none'||c.startsWith('#')?c:'url(#'+c+')'
+ const shape=(s,f,b='none',w=1)=>'<'+s+' fill="'+paint(f)+'" stroke="'+paint(b)+'" stroke-width="'+w+'"/>'
  const path=(d,...args)=>shape('path d="'+d+'"',...args)
  const rect=(x,y,w,h,r,...args)=>shape('rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"',...args)
  const disc=(x,y,r,...args)=>shape('circle cx="'+x+'" cy="'+y+'" r="'+r+'"',...args)
+ const oval=(x,y,w,h,...args)=>shape('ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'"',...args)
+ const group=(tr,body)=>'<g transform="'+tr+'">'+body+'</g>'
  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
- const bolt=(x,y)=>disc(x,y,5,'stud','#592900')+path('M'+(x-2)+' '+(y+2)+'l4 -4','none','#693609',1.3)
- const oct=(r)=>'M'+repeat(8,i=>{let a=(i+.5)*Math.PI/4;return [r*Math.cos(a),r*Math.sin(a)].join(',')+' '})+'Z'
- const stand='M289 416L310 201Q340 155 370 201L400 416Z'
- return `<svg data-x="168.16" data-y="313.16" viewBox="0 0 650 490" xmlns="http://www.w3.org/2000/svg" class="machine" aria-label="木製ガラポン抽選機">
- <defs>${grad('gold',metal)}${grad('brass',metal,1,0)}${grad('edge',metal,0,1)}${grad('wood',wood,1,0)}${grad('base',wood,0,1)}
- ${grad('stud',['#ffffee','#fff093','#d38a20','#703300','#f7b839'],0,0,true)}
- ${grad('knob',['#fff2c1','#ff7151','#e3240e','#a20e05','#510501','#220000','#922211'],0,0,true)}
- ${grad('shade',['#fff4b244','#ff9b1500','#7f270037','#5c1b00b0'],0,0,true)}
- <radialGradient id="shadow"><stop stop-color="#000" stop-opacity=".9"/><stop offset="1" stop-opacity="0"/></radialGradient>
- <pattern id="grain" width="400" height="400" patternUnits="userSpaceOnUse"><image href="oak.jpg" width="400" height="400"/></pattern>
- <pattern id="sideGrain" width="400" height="400" patternUnits="userSpaceOnUse"><image href="oak.jpg" width="400" height="400"/><rect width="400" height="400" fill="#4c1600" opacity=".55"/></pattern>
- ${grad('cutEdge',['#351201','#81340c','#cd742d','#ffda91'],0,1)}
- ${grad('endGrain',['#170900','#361601','#6e2b08','#ad591d','#5b2305'],0,1)}
- ${grad('cavity',['#0b0501','#160903','#3d1805'],0,1)}
- ${releaseMask(168.16,313.16,32.19,28.4,9.77)}
+ const oct=r=>'M'+repeat(8,i=>{const a=(i+.5)*Math.PI/4;return [r*Math.cos(a),r*Math.sin(a)].join(',')+' '})+'Z'
+ const use=(id,x,y,s=1,a=0)=>'<use href="#'+id+'" transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')"/>'
+ const screw=(x,y,s=1)=>use('screw',x,y,s,(x*11+y*3)%150)
+ const stripe=(x,y,w,h)=>rect(x,y,w,h,h/3,'rolled',dark,.6)
+ const ring=(r,f,s='none',w=1)=>disc(0,0,r,f,s,w)
+ const stand='M282 403Q301 354 304 208A36 36 0 0 1 376 208Q380 354 398 403Z'
+ const finish=({white:'.32',sakura:'.28',newyear:'.43',finale:'.40',christmas:'.29'})[t.id]||'.15'
+ const stamp=seasonalBand(t,band,light)
+ // Buffed radial machining on the spindle; tiny wedges approximate a polished annulus.
+ const turned=repeat(96,i=>{
+  const a=i*2*Math.PI/96,brilliance=Math.max(0,Math.sin(2*a+.68))**7
+  const color=brilliance>.1?white:dark
+  return '<path transform="rotate('+i*3.75+')" d="M0 0V-34L2.34 -34Z" fill="'+color+'" opacity="'+(.15+.68*brilliance+.06*Math.cos(a*16))+'"/>'
+ })
+ const foot=x=>rect(x,449,58,16,6,'#1c120f')+stripe(x+1,453,56,6)
+ const shoe=x=>rect(x,420,37,26,3,'metal',dark)+rect(x+2,422,33,22,2,'none',light,.7)+screw(x+18,433,.84)
+ const cheek=path('M-54 -163L-48 -171L48 -171L54 -163L46 -154L18 -150L10 -146H-10L-18 -150L-46 -154Z','metal',dark,1.2)+
+  path('M-51 -163L-46 -169H45L51 -163','none',white,.9)+path('M-34 -159H-12L0 -153L12 -159H34','none',low,.9)+screw(-40,-162,.82)+screw(40,-162,.82)+screw(0,-161,.92)
+ const cushion='M46 396L80 369H205L232 396Z'
+ return `<svg data-x="168.16" data-y="313.16" viewBox="0 0 650 490" xmlns="http://www.w3.org/2000/svg" class="machine" aria-label="八角木製ガラポン抽選機">
+ <defs>
+ ${grad('metal',iron,.93,.55)}${grad('cross',iron,1,0)}${grad('rolled',rolled,0,1)}
+ ${grad('reverse',iron.slice().reverse(),.35,.92)}${grad('rim',[dark,mid,white,light,mid,low,warm],.25,.89)}
+ ${grad('bronze',[dark,low,mid,light,low,dark],1,0)}
+ ${grad('velvet',[band,velvet,velvet],0,1)}${grad('cut',[dark,stain,low,light],0,1)}
+ ${grad('polish',['#ffefca55','#f6b68411','#3f170612','#210d055e','#16080588'],.64,1)}
+ ${grad('plinth',['#0e0404ab','#17060448','#14090815','#0f050776','#160602bf'],0,1)}
+ ${grad('upright',['#1f0902a6','#fff3ce28','#4a201200','#1d060761','#100204a2'],1,0)}
+ ${grad('glint',['#ffffff00','#ffffff66','#ffffff00','#ffffff00','#ffffff32','#ffffff00'],1,.32)}
+ ${radial('stud',[white,light,warm,low,dark,mid])}
+ ${radial('knob',['#fff9ec',t.grip,t.grip,t.grip,t.grip,band,t.grip],.31,.18,.92)}
+ ${radial('orbLight',['#fffffca0','#fffefb19','#4100000c','#14040470','#100403b3','#ffdbad4a'],.32,.25,.78)}
+ ${radial('shadow',['#100501da','#11050092','#00000000'],.5,.5,.5)}
+ ${radial('bevel',['#10050100','#13040100','#13040100','#1e07003d','#100501a6'],.5,.5,.52)}
+ ${radial('hole',['#030101','#0b0401','#241003','#502513'],.5,.55,.55)}
+ ${grain('grain',0)}${grain('sideGrain',90)}${grain('plank',90,rect(0,0,460,460,0,'#18070355'))}
+ <g id="screw">${ring(6,'#1a0d08')}${disc(.6,1,5.55,'rim')}${ring(4.7,'stud',low,.4)}${path('M-3.6 .7H3.6','none',light,.95)}${path('M-3.7 -.3H3.7','none',dark,1.35)}</g>
+ <g id="hex">${path('M-10 -6V6L0 12L10 6V-6L0 -12Z','metal',dark,.9)}${ring(7,'reverse',white,.6)}${ring(4.5,'stud',dark,.75)}</g>
+ <g id="keeper">${cheek}</g>
+ <clipPath id="face"><path d="${oct(176)}"/></clipPath>
  <clipPath id="bore"><circle r="24"/></clipPath>
- <clipPath id="face"><path d="${oct(175)}"/></clipPath>
- <clipPath id="support"><path d="${stand}"/></clipPath>
+ ${releaseMask(168.16,313.16,32.19,28.4,9.77)}
  </defs>
- <ellipse cx="320" cy="444" rx="320" ry="46" fill="url(#shadow)"/>
- ${rect(90,416,467,44,10,'base')}${rect(91,432,465,11,4,'edge')}
- ${path('M94 418L147 372H499L555 419Z','grain')}${path('M94 418L147 372H499L555 419Z','#5b190080')}
- ${rect(82,415,483,17,6,'base')}${rect(84,416,479,4,2,'#f7bb64','none')}
- ${rect(200,189,65,205,6,'wood')}${rect(186,375,97,18,5,'edge')}
+ ${oval(316,454,313,35,'shadow')}${foot(96)}${foot(514)}
+ ${rect(71,409,523,46,8,'plank','#190902',1.6)}${rect(71,409,523,46,8,'plinth')}
+ ${stripe(76,446,513,4)}${rect(79,439,506,3,1,'#170805')}
+ ${path('M65 413L128 371H529L596 413Z','plank','#321708',2)}
+ ${path('M65 413L128 371H529L596 413Z','polish')}
+ ${oval(310,405,226,20,'shadow')}${oval(144,413,122,27,'shadow')}
+ ${rect(63,410,535,13,4,'plank',dark)}${stripe(63,410,535,5)}${stripe(66,420,529,3)}
+ ${shoe(76)}${shoe(552)}${stripe(138,429,390,3)}
+ ${path('M205 387L220 202H283L294 387Z','grain',dark,2)}${stripe(201,382,93,8)}
  <g class="side"></g>
  <g class="port">
-  ${disc(0,0,28,'cutEdge','#542207',1.4)}
-  ${disc(0,0,24,'endGrain','#301000',1.1)}
-  <g clip-path="url(#bore)">
-   ${repeat(13,i=>path('M'+(i*4-24)+' 10l-1 16','none',i%2?'#ffba6655':'#40140088',.65))}
-   ${disc(0,-9,23.5,'cavity','#290d02',1)}
-  </g>
-  ${path('M-21 17Q0 38 21 17','none','#ffd391',1.2)}
+  ${ring(28,'cut','#241001',1.2)}${ring(25.5,'reverse',dark,.6)}
+  ${ring(24,'plank','#1c0803',1)}
+  <g clip-path="url(#bore)">${ring(25,'bevel')}${disc(0,-8,23.5,'hole','#130903',1.2)}</g>
+  ${path('M-22 15Q0 39 22 15','none',light,1.1)}
  </g>
  <g transform="translate(340 205) scale(.91 1)">
- <g class="rotor">
- ${path(oct(196),'base','#542300',3)}${path(oct(190),'gold','#ffd380',2)}
- ${path(oct(181),'wood')}${path(oct(175),'grain','#642400',3)}
- <g clip-path="url(#face)">${repeat(7,i=>rect(-175+i*50,-180,50,360,0,['#ffbe4722','#76240022','#e9700022'][i%3],'#843608',1)+path('M'+(-174+i*50)+' -175v350','none','#ffe9a0',1))}</g>
- ${path(oct(175),'shade','none')}
- ${disc(0,0,145,'none','#883909',3)}${disc(0,0,142,'none','#ffe598',1)}
- ${disc(0,0,135,'none','#a4591a',1)}
- ${repeat(8,i=>'<g transform="rotate('+45*i+')">'+path('M-33 -162L0 -176 33 -162 30 -149 0 -160 -30 -149Z','gold')+bolt(0,-167)+bolt(0,-151)+'</g>')}
- ${disc(0,0,70,'none','#9d5219',3)}${disc(0,0,65,'none','#ffcf70',2)}
- </g></g>
- ${path('M265 412L296 206H365L375 412Z','#4b1c07')}
- ${path(stand,'grain','#572407',4)}
- <g clip-path="url(#support)">${rect(288,173,115,250,0,'shade','none')}</g>
- ${path('M299 393L316 225M380 393L364 225','none','#ffd27a',3)}
- ${rect(283,388,115,23,5,'brass')}${rect(268,404,145,17,4,'base')}${rect(263,417,156,8,3,'edge')}
- ${bolt(299,398)}${bolt(382,398)}
- ${disc(340,208,52,'gold','#5b2b0b',3)}${disc(340,205,44,'wood')}${disc(340,205,40,'gold')}
- <g class="arm">
- ${path('M335 188L488 111Q521 109 504 142L352 232Z','#492000')}
- ${path('M327 183L487 103Q513 100 507 132L350 227Z','edge','#532702',2)}
- ${path('M343 185L492 107','none','#fff6b0',4)}
- ${path('M370 190L483 130','none','#99500a',3)}
- ${disc(495,119,24,'gold')}${disc(505,122,19,'brass')}${rect(501,107,33,31,7,'edge')}
- ${disc(543,125,36,'knob','#480b03',2)}
- <ellipse cx="531" cy="107" rx="10" ry="5" transform="rotate(-32 531 107)" fill="#fff" opacity=".72"/>
- <circle cx="543" cy="125" r="58" fill="transparent" class="handle"/>
+  <g class="rotor">
+   ${path(oct(196),'plank',dark,1.7)}${path(oct(192),'rim',light,.8)}
+   ${path(oct(187),'metal',dark,.9)}${path(oct(181),'plank',white,.66)}
+   ${path(oct(176),'grain',dark,1.5)}
+   <g clip-path="url(#face)">
+    ${repeat(7,i=>rect(-175+i*50,-180,50,360,0,['#ffeba30c','#33090112','#ffb78112'][i%3],'#24080440',1.1)+path('M'+(-174+i*50)+' -175v350','none','#fff4dc5e',.9))}
+   </g>
+   ${ring(151,'none',dark,2)}${ring(149,'none',light,.9)}${ring(143,'none',low,1.2)}
+   ${stamp}
+   ${repeat(8,i=>use('keeper',0,0,1,i*45))}
+   ${ring(74,'none',dark,1.5)}${ring(71,'none',light,.75)}
+   ${ring(65,'none','metal',3)}${ring(61,'none',dark,1)}
+   ${path(oct(192),'polish')}
+   <path d="${oct(184)}" fill="url(#glint)" opacity="${finish}"/>
+  </g>
+  ${ring(148,'bevel')}${oval(-6,28,96,112,'shadow')}
  </g>
- ${disc(340,205,32,'gold')}${disc(340,205,24,'stud')}${disc(340,205,13,'gold')}
- <g class="arrow" fill="#ffe295"><path d="M574 172Q601 226 568 284" stroke="#ffe295" stroke-width="5" stroke-dasharray="10 10" fill="none"/><path d="M553 300L560 261 590 280Z"/></g>
- ${rect(40,397,206,36,12,'brass')}
- ${rect(37,391,212,22,9,'base')}
- ${path('M40 392L74 360H220L247 392Q250 402 237 402H48Q35 402 40 392','gold')}
- ${path('M52 393L80 366H214L235 393Z','#690510')}
- ${path('M55 393L87 375H208L232 393Z','#ce1c21','none')}
+ ${path('M257 398Q279 335 280 203Q283 165 328 165L362 198L382 398Z','plank',dark,1.2)}
+ ${path('M257 398Q279 335 280 203Q283 165 328 165L362 198L382 398Z','#15070285')}
+ ${path(stand,'grain',dark,2)}${path(stand,'upright')}
+ ${path('M289 393Q307 318 311 207H369Q373 318 391 393','none','metal',3)}
+ ${path('M310 373L323 267H357L370 373Q340 365 310 373Z',band,'rim',2)}
+ ${path('M315 365L327 272H353L365 365Q340 359 315 365Z','none',light,.85)}
+ ${t.id==='standard'?path('M340 287L345 318L340 350L335 318Z','metal'):(t.id==='newyear'?disc(340,317,15,'#9c1413',warm,1):'')+themeArt.place(t.mark,340,317,.98)}
+ ${oval(340,404,101,17,'shadow')}${rect(278,381,124,27,4,'metal',dark)}${rect(291,385,98,15,3,'bronze',light,.8)}
+ ${screw(303,392)}${screw(377,392)}${stripe(269,402,142,11)}${stripe(266,412,148,6)}
+ ${oval(339,219,63,67,'shadow')}
+ ${disc(331,205,51,'bronze',dark,1.4)}${disc(340,205,51,'metal',dark,.85)}
+ ${disc(340,205,48,'reverse',light,1.2)}${disc(340,205,44,band,dark,1)}
+ ${repeat(6,i=>group('rotate('+i*60+' 340 205)',screw(340,166,.68)))}
+ ${disc(340,205,34,'#140904',light,1.5)}
+ ${oval(148,423,121,23,'shadow')}
+ ${rect(37,391,207,38,10,'plank',dark,1.5)}${rect(37,391,207,38,10,'plinth')}
+ ${stripe(37,418,207,7)}
+ ${path('M38 393L70 359Q74 355 82 355H203Q212 355 216 361L245 393Q246 402 237 402H46Q35 402 38 393','metal',dark,1.6)}
+ ${path('M50 393L77 362H208L233 393Z',dark,light,1)}
+ ${path(cushion,'velvet',low,.9)}
+ ${path('M54 390L79 365H207L227 390L208 376H79Z','#19020460')}
  ${marbleLayer}
- ${rect(38,396,210,9,4,'edge')}${rect(37,418,212,9,4,'base')}
+ ${stripe(35,394,211,10)}${rect(48,404,185,13,3,band,'rim',1)}
+ ${stripe(77,409,128,2)}${screw(59,410,.7)}${screw(222,410,.7)}
+ <g class="arm">
+  <g transform="translate(340 205) rotate(-29)">
+   ${rect(0,-11,187,36,15,'#16090369')}
+   ${path('M-7 -15L26 -23L145 -14L178 -22L192 -2L178 24L145 19L28 27L-7 20Z','bronze',dark,1.2)}
+   ${path('M-6 -20L22 -24Q93 -18 152 -17L179 -22V18L153 13L26 20L-6 17Z','rolled',mid,1)}
+   ${path('M15 -21L151 -15','none',white,1.6)}
+   ${path('M34 -12L149 -9Q155 -3 149 4L34 9Q27 0 34 -12','reverse',dark,.8)}
+   ${path('M37 -9L146 -7Q151 -2 146 1L37 6Q32 0 37 -9',band,white,.65)}
+   ${path('M47 -2H136','none',warm,1.3)}
+   ${disc(177,0,26,'metal',dark,1.2)}${disc(177,0,23,'reverse',light,1)}
+  </g>
+  ${rect(492,102,46,38,14,'rolled',dark,1.2)}
+  ${oval(501,120,11,21,'cross',low,.7)}${oval(510,122,9,20,'rolled',dark,.7)}
+  <g class="gripFinish">${disc(543,125,36,'knob','#220d07',1.7)}${disc(543,125,35.5,'orbLight')}
+  ${path('M516 108Q523 91 549 93Q523 99 523 116Z','#ffffff73')}
+  ${oval(528,104,6,3,'#ffffffd8')}${path('M538 157Q564 159 575 130Q570 160 538 157',light)}
+  </g><circle cx="543" cy="125" r="58" fill="transparent" class="handle"/>
+ </g>
+ <g transform="translate(340 205)">
+  ${ring(34,'metal',dark,1.1)}${turned}
+  ${ring(31,'none',white,.8)}${ring(29,'none',low,1.3)}
+  ${ring(22,'reverse',dark,1.2)}${ring(19,'metal',white,.7)}${use('hex',0,0,1.24,14)}
+ </g>
+ <g class="arrow" fill="${light}"><path d="M574 172Q601 226 568 284" stroke="${light}" stroke-width="4" stroke-dasharray="9 11" fill="none"/><path d="M553 300L560 261 590 280Z"/></g>
  </svg>`
 }
 function woodTurn(svg,deg){
  const side=svg.querySelector('.side')
- if(!side.childNodes.length) side.innerHTML='<path stroke="#612700" stroke-width="1"/>'.repeat(8*5)
+ if(!side.childNodes.length){
+  // Local coordinates on each wooden side keep the grain and bands attached as it turns.
+  const url=k=>'url(#'+svg.dataset.prefix+k+')'
+  const stripe=(x,w,fill)=>'<rect x="'+x+'" y="0" width="'+w+'" height="150" fill="'+url(fill)+'"/>'
+  side.innerHTML=('<g><rect width="80" height="150" fill="'+url('sideGrain')+'" stroke="#1c08038c" stroke-width="1.5"/>'+
+   stripe(0,80,'upright')+stripe(3,8,'cross')+stripe(15,1.6,'metal')+stripe(65,1.6,'metal')+stripe(70,8,'cross')+
+   '<path d="M0 1H80M0 148H80" stroke="#ffefce70" stroke-width="1.4"/><rect width="80" height="150" fill="#150903"/></g>').repeat(8)
+ }
  const points=Array.from({length:8},(_,i)=>{
   const a=(i+.5)*Math.PI/4+deg*Math.PI/180
   return [340+178*Math.cos(a),205+196*Math.sin(a)]
@@ -531,15 +837,13 @@ function woodTurn(svg,deg){
   port.setAttribute('transform','matrix('+[tx*a+.8*b,ty*a+.13*b,tx*b-.8*a,ty*b-.13*a,x,y].join(' ')+')')
  }
  points.forEach(([x,y],i)=>{
-  const [u,v]=points[(i+1)%8], offsets=[0,.16,.24,.83,.96,1]
-  const light=Math.max(0,(u-x)/150)
-  for(let j=0;j<5;j++){
-   const p=side.childNodes[5*i+j],a=offsets[j],b=offsets[j+1]
-   p.style.display=(v-y)*80-(u-x)*13<0?'':'none'
-   if(p.style.display==='none')continue
-   p.setAttribute("fill","url(#"+svg.dataset.prefix+(j%2?"gold":light>.46?"grain":"sideGrain")+")")
-   p.setAttribute('d','M'+[x-80*a,y-13*a]+'L'+[u-80*a,v-13*a]+' '+[u-80*b,v-13*b]+' '+[x-80*b,y-13*b]+'Z')
-  }
+  const [u,v]=points[(i+1)%8],panel=side.children[i]
+  const tx=(u-x)/150,ty=(v-y)/150
+  const visible=ty*80-tx*13<0
+  panel.style.display=visible?'':'none'
+  if(!visible)return
+  panel.setAttribute('transform','matrix(-1 -.1625 '+tx+' '+ty+' '+x+' '+y+')')
+  panel.lastElementChild.setAttribute('opacity',Math.max(0,.29-.31*tx+.09*ty))
  })
 }
 const models={wood:'木製クラシック',gold:'ゴールド高級',festival:'紅白お祭り',clear:'透明クリア',retro:'球体レトロ',future:'近未来デジタル'}
@@ -547,8 +851,9 @@ let serial=0
 const loop=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 function machine(c){
  const key='svg'+(++serial)+'_'
- const svg=c.model==='wood'?classic():modern(c)
- return svg.replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key).replace('<svg ','<svg data-prefix="'+key+'" data-model="'+c.model+'" ')
+ const t=themeFor(c)
+ const svg=c.model==='wood'?classic(t):seasonalMachine(modern(c),t)
+ return svg.replaceAll('href="#','href="#'+key).replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key).replace('<svg ','<svg data-prefix="'+key+'" data-model="'+c.model+'" ')
 }
 function modern(c){
  const type=c.model,g=type==='gold',f=type==='festival',cy=type==='future',r=type==='retro',glass=type==='clear'
@@ -639,7 +944,11 @@ function rotate(root,deg){
  const svg=root.querySelector('.machine')
  svg.querySelector('.rotor').setAttribute('transform','rotate('+deg+')')
  svg.querySelector('.arm').setAttribute('transform','rotate('+deg+' 340 205)')
- if(svg.dataset.model==='wood')woodTurn(svg,deg)
+ if(svg.dataset.model==='wood'){
+  // The round grip spins freely on its pin. Its highlight stays under the same light.
+  svg.querySelector('.gripFinish').setAttribute('transform','rotate('+(-deg)+' 543 125)')
+  woodTurn(svg,deg)
+ }
  else tumble(svg,deg)
 }
 </script><script>'use strict'
@@ -654,7 +963,7 @@ const defaults={
  prizes:colors.map((color,i)=>({color,name:i+1+'等',balls:[50,30,20,10,5][i],rate:[2,8,15,25,50][i],limit:0})),
  sound:true,volume:65,duration:3,delay:10,pin:'1234',test:false
 }
-const key='golf-lottery-v1:'+location.pathname.replace(/(?:index|settings|inventory|grades|lottery)\.html$/,'')
+const key='golf-lottery-v1:'+location.pathname.replace(/(?:index|settings|inventory|grades|lottery|start)\.html$/,'')
 const copy=window.structuredClone||(value=>JSON.parse(JSON.stringify(value))), uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')
 const general={pin:'1234',mode:'system',text:100,awake:false,animate:true,transition:true,guide:true,confirmations:true,lock:5,icon:true,test:false}
 const designKeys=['showTitle','size','showCover','cover','background','bg','fg','btn','theme','titleColor','weight','radius','height','shape','list','defaultCover','model','scale','dx','dy','metal','handle']
@@ -957,8 +1266,11 @@ function fit(root){
 }
 const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
 function render(root,c,imgs){
+ const t=themeFor(c),seasonal=t.id!=='standard'
+ root.dataset.season=t.id
+ if(seasonal)c={...c,theme:t.trim,btn:t.button,bg:t.base,titleColor:'#fffdf3',fg:'#ffffff'}
  const prizes=c.prizes.filter(p=>p.enabled)
- root.style.cssText='--fg:'+c.fg+';--bg:'+c.bg+';--btn:'+c.btn+';--accent:'+c.theme+';--title:'+c.titleColor+';--bold:'+c.weight+';--cover:'+c.height+'%;--corner:'+c.radius+'px;--buttonRadius:'+({pill:'100px',round:'18px',square:'3px'})[c.shape]+';--text:'+c.text/100
+ root.style.cssText=themePaint(t)+'--fg:'+c.fg+';--bg:'+c.bg+';--btn:'+c.btn+';--accent:'+c.theme+';--title:'+c.titleColor+';--bold:'+c.weight+';--cover:'+c.height+'%;--corner:'+c.radius+'px;--buttonRadius:'+({pill:'100px',round:'18px',square:'3px'})[c.shape]+';--text:'+c.text/100
  root.classList.toggle('custom',!!imgs.background)
  root.classList.toggle('banner',c.showCover&&!c.showTitle)
  root.classList.toggle('widePrizes',prizes.some(p=>p.name.length>3||p.balls>99))
@@ -967,9 +1279,11 @@ function render(root,c,imgs){
  const logo=c.store&&imgs.logo?'<img class="logo" alt="" src="'+imgs.logo+'">':''
  const host=c.store?escapeText(c.host):''
  const showCover=c.showCover&&(imgs.cover||c.defaultCover)
- const org=logo||host?'<div class="org">'+logo+host+'</div>':c.showTitle?brand:''
- root.innerHTML=photo('background',imgs.background,c)+(showCover?photo('cover',imgs.cover||'course.jpg',c):'')+
- '<div class="veil"></div><div class="sparkles"></div><div class="heading">'+org+(c.showTitle?'<h1>'+escapeText(c.title)+'</h1>':'')+
+ const crest='<svg viewBox="-18 -18 36 36" aria-hidden="true">'+themeArt.marks[t.mark]+'</svg>'
+ const themedBrand=seasonal?brand.replace(/<svg.*<\/svg>/,crest):brand
+ const org=logo||host?'<div class="org">'+logo+host+'</div>':c.showTitle?themedBrand:''
+ root.innerHTML=(seasonal?themeArt.scene(t):'')+photo('background',imgs.background,c)+(showCover&&(!seasonal||imgs.cover)?photo('cover',imgs.cover||'course.jpg',c):'')+
+ '<div class="veil"></div><div class="heading">'+org+(c.showTitle?'<h1>'+escapeText(c.title)+'</h1>':'')+
  '<div class="subtitle">'+escapeText(c.subtitle)+'</div></div><div class="device" style="transform:translate('+c.dx+'%,'+c.dy+'%) scale('+c.scale/100+')">'+machine(c)+'</div>'+
  (c.list?'<div class="prizes '+(prizes.length>5?'many':'')+'">'+prizes.map(p=>
  '<div class="prize">'+(imgs[p.id]?'<img class="prizeImg" src="'+imgs[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<div><small>'+escapeText(p.name)+'</small>'+(p.miss?'―':p.item?escapeText(p.item):'<strong>'+p.balls+'</strong>球')+'</div></div>').join('')+'</div>':'')+
@@ -979,13 +1293,6 @@ function render(root,c,imgs){
  const handle=root.querySelector('.handle')
  if(!c.handle)root.querySelector('.arm').style.display='none'
  if(!c.handle||!c.drag)root.querySelector('.arrow').style.display='none'
- const spark=root.querySelector('.sparkles')
- for(let i=1;i<=90;i++){
-  const s=document.createElement(i%12?'i':'b')
-  if(i%12===0)s.textContent='✦'
-  s.style.cssText='left:'+((i*43.77)%100)+'%;top:'+(26+i*37.9%54)+'%;opacity:'+(i%8+1)/12+';width:'+i%4+'px;height:'+i%4+'px;font-size:'+(i%23+10)+'px'
-  spark.append(s)
- }
  rotate(root,0)
  root.querySelectorAll('img').forEach(img=>img.onload=()=>fit(root))
  fit(root)
@@ -1093,12 +1400,13 @@ function specialPrize(c){
  return c.prizes.find(p=>p.id===c.specialPrizeId&&eligible(p))||c.prizes.find(eligible)
 }
 async function celebrate(p,resumed=false){
- const c=config,effects=c.winEffects!==false,top=effects&&c.special&&!p.miss&&p.id===specialPrize(c)?.id
+ const c=config,t=themeFor(c),seasonal=t.id!=='standard',effects=c.winEffects!==false,top=effects&&c.special&&!p.miss&&p.id===specialPrize(c)?.id
  const chime=!resumed&&!p.miss?play(top?'jackpot':'win'):null
  result.hidden=false;result.className=c.layout+(effects&&c.glow?"":" noGlow")+(effects?"":" quiet")
- result.style.cssText='--result:'+c.resultBg+';--glow:'+(c.glow?(top?'#ffbd11':p.color+'bb'):c.resultBg)+';--rank:'+Math.min(19*c.resultSize/100,83/p.name.length)+';--num:'+Math.min(23*c.resultSize/100,63/String(p.balls).length)+';'
+ result.dataset.season=t.id
+ result.style.cssText=themePaint(t)+'--result:'+(seasonal?t.base:c.resultBg)+';--glow:'+(c.glow?(top?'#ffbd11':p.color+'bb'):c.resultBg)+';--rank:'+Math.min(19*c.resultSize/100,83/p.name.length)+';--num:'+Math.min(23*c.resultSize/100,63/String(p.balls).length)+';'
  const confetti=effects&&c.confetti&&!p.miss&&c.animate?loop(top?105:32,i=>'<i style="left:'+Math.random()*100+'%;background:'+(top?colors[i%5]:i%2?p.color:'#ffde85')+';animation-duration:'+(1.6+Math.random()*3)+'s;animation-delay:-'+Math.random()*4+'s"></i>'):''
- result.innerHTML=confetti+'<article>'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+(pictures[p.id]?'<img src="'+pictures[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<h2>'+escapeText(p.name)+'</h2>'+escapeText(p.item)+(p.miss?'':'<div><strong>'+p.balls+'</strong> 球 獲得！</div>')+'<p></p></article>'
+ result.innerHTML=(seasonal?seasonalResult(t,effects&&c.animate&&!resumed):'')+confetti+'<article>'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+(pictures[p.id]?'<img src="'+pictures[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<h2>'+escapeText(p.name)+'</h2>'+escapeText(p.item)+(p.miss?'':'<div><strong>'+p.balls+'</strong> 球 獲得！</div>')+'<p></p></article>'
  const article=result.querySelector('article')
  function fitResult(){
   article.style.transform=''
@@ -1116,7 +1424,8 @@ async function celebrate(p,resumed=false){
    const fallback=setTimeout(resolve,600)
    article.addEventListener('animationend',()=>{clearTimeout(fallback);resolve()},{once:true})
   }):null)
- if(intro||chime)await Promise.all([intro,chime])
+ const burst=result.querySelector('.seasonBurst')?.getAnimations?.()[0]
+ if(intro||chime||burst)await Promise.all([intro,chime,burst?.finished?.catch(()=>{})])
  let deadline=resumed?state.pending.until:null
  if(deadline==null){
   deadline=Date.now()+c.delay*1000
@@ -1179,7 +1488,7 @@ document.addEventListener('visibilitychange',preventSleep)
 setInterval(()=>{
  if(!busy&&!admin.open&&config&&$('#game .start')){
   const stop=stopped(active(state))
-  if((stop||(!config.tap?'ハンドルを回してください':config.label))!==$('#game .start span').textContent)render(game,config,pictures)
+  if(game.dataset.season!==themeFor(config).id||(stop||(!config.tap?'ハンドルを回してください':config.label))!==$('#game .start span').textContent)render(game,config,pictures)
  }
 },15000)
 async function boot(){
@@ -1371,8 +1680,22 @@ const num=(k,l,max,min=0,step=1)=>field(k,l,'number','min="'+min+'" max="'+max+'
 function upload(k,label,accept='image/*'){
  return '<label class="upload">'+E(label)+'<input type="file" accept="'+accept+'" data-upload="'+k+'"></label>'
 }
+function imageButtons(k){
+ return '<div class="imageButtons">'+upload(k,edit[k]?'画像を変更':'画像を選択')+
+  (edit[k]?action('clear:'+k,'画像を削除','red'):'')+'</div>'
+}
 function mediaRow(k,label){
- return '<div class="row">'+(edit[k]?'<img src="'+edit[k]+'" alt="">':'')+'<span>'+label+'</span>'+upload(k,edit[k]?'変更':'選択')+(edit[k]?action('clear:'+k,'削除','red'):'')+'</div>'
+ return '<div class="mediaEditor"><div class="row"><span>'+label+'</span>'+
+  (edit[k]?'<img src="'+edit[k]+'" alt="'+label+'">':'<small>未登録</small>')+'</div>'+imageButtons(k)+'</div>'
+}
+function coverEditor(c){
+ const theme=themeFor(c),custom=!!edit.cover
+ const src=edit.cover||(theme.id==='standard'&&c.defaultCover?'course.jpg':'')
+ const sample=src?photo('cover',src,c):theme.id==='standard'?'<div class="noCover">カバー画像なし</div>':themeArt.scene(theme,true)
+ return block('カバー画像','<div id="coverSample" style="aspect-ratio:'+innerWidth+'/'+Math.round(innerHeight*c.height/100)+'">'+sample+'</div>'+
+  imageButtons('cover')+(!custom&&!c.defaultCover&&theme.id==='standard'?action('defaultCover','初期画像を使う'):'')+
+  (src?toggle('showCover','カバー画像を表示'):'')+toggle('showTitle','イベント名を表示'),
+  custom?'削除して保存すると、テーマの標準デザインに戻ります。':'選択中のテーマの標準デザインを使用します。')
 }
 const tabs=[
  ['景品・当選確率・個数制限','景品・在庫','M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 8 6-3 12 8C18-3 22 8 12 8'],
@@ -1447,11 +1770,8 @@ function prizePage(){
 }
 function eventPage(){
  const c=ev.c
- const src=edit.cover||(c.defaultCover?'course.jpg':'')
- return block('イベント',txt('title','イベント名'))+
- block('カバー画像',(src?'<div id="coverSample" style="aspect-ratio:'+innerWidth+'/'+Math.round(innerHeight*c.height/100)+'">'+photo('cover',src,c)+'</div>':'<div class="noCover">カバー画像なし</div>')+
- '<div class="row">'+upload('cover',src?'画像を変更':'画像を選択')+(src?action('removeCover','削除','red'):action('defaultCover','初期画像を使う'))+'</div>'+
- (src?toggle('showCover','カバー画像を表示'):'')+toggle('showTitle','イベント名を表示'))+
+ return block('イベント',txt('title','イベント名'))+themePicker(c)+coverEditor(c)+
+ fold('背景画像',mediaRow('background','背景画像'))+
  fold('イベントの切り替え','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製')+note('新規・複製したイベントは初期個数から始まります。切り替えは保存後に反映します。'))+
  fold('開催期間・案内',field('start','開始日','date')+field('end','終了日','date')+txt('subtitle','サブタイトル',48)+txt('host','主催者・店舗名')+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
 }
@@ -1468,7 +1788,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+action('full','全画面表示を切り替える')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.3.0 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.5.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -1478,6 +1798,7 @@ function checkConfig(c){
  const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
  const str=(s,n)=>typeof s==='string'&&s.length<=n
  const color=s=>typeof s==='string'&&/^#[\da-f]{6}$/i.test(s)
+ if((c.designTheme!==undefined&&!owns(themes,c.designTheme))||(c.autoSeason!==undefined&&typeof c.autoSeason!=='boolean'))return 'デザインテーマを確認してください。'
  if(!Object.entries(defaults).every(([k,v])=>typeof c[k]===typeof v))return '設定が不足しています。'
  if(!str(c.title,32)||!c.title.trim()||!str(c.subtitle,48)||!str(c.label,12)||!c.label.trim()||!str(c.host,32)||!str(c.message,32)||!str(c.notice,600))return 'イベント名・抽選ボタンなどの文字を確認してください。'
  if([c.start,c.end].some(s=>s&&!/^\d{4}-\d\d-\d\d$/.test(s))||c.start&&c.end&&c.start>c.end)return '開催期間を確認してください。'
@@ -1661,7 +1982,10 @@ function showTab(i){
 }
 function refresh(openId){
  const y=panel.scrollTop,opened=[...panel.querySelectorAll('details[open][data-pid]')].map(n=>n.dataset.pid)
+ const foldKey=n=>(n.closest('[data-pid]')?.dataset.pid||'')+'|'+n.querySelector('summary').textContent
+ const openFolds=new Set([...panel.querySelectorAll('.fold[open]')].map(foldKey))
  showTab(tab)
+ panel.querySelectorAll('.fold').forEach(n=>n.open=openFolds.has(foldKey(n)))
  panel.querySelectorAll('details[data-pid]').forEach(n=>n.open=n.dataset.pid===openId||opened.includes(n.dataset.pid))
  panel.scrollTop=y
 }
@@ -1751,6 +2075,7 @@ async function switchEvent(id){
 }
 panel.onchange=e=>{
  const el=e.target,k=el.dataset.upload,file=el.files?.[0]
+ if(el.id==='seasonAuto')return applySeason(ev.c.designTheme||'standard',el.checked)
  if(el.id==='eventChoice')return task(()=>switchEvent(el.value))
  if(el.dataset.field?.endsWith('.enabled')){
   const [prize]=source(el.dataset.field)
@@ -1772,12 +2097,54 @@ panel.onchange=e=>{
    canvas.width=Math.max(1,img.naturalWidth*scale);canvas.height=Math.max(1,img.naturalHeight*scale)
    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
    edit[k]=canvas.toDataURL(k==='cover'?'image/jpeg':'image/png',.9)
+   if(k==='background')ev.c.background=copy(defaults.background)
    if(k==='cover'){ev.c.cover={x:50,y:50,z:100};ev.c.showCover=true}
   }finally{URL.revokeObjectURL(url)}
   dirty=true;refresh()
  })
  el.value=''
 }
+let candidateTheme=null
+function previewSeason(id){
+ candidateTheme=id
+ const demo=$('#demo')
+ $('#applySeason').hidden=false
+ $('#applySeason').textContent='このテーマを使う'
+ $('#endPreview').textContent='戻る'
+ demo.showModal()
+ render($('#demo .stage'),{...merged(draft),designTheme:id,autoSeason:false},edit)
+}
+function applySeason(id,auto){
+ if(loading||!owns(themes,id))return
+ const choice={designTheme:id,autoSeason:auto}
+ const immediate=savedEvent()&&!restoringSettings
+ task(async()=>{
+  try{
+   if(immediate){
+    await write(s=>{
+     checkRevision(s)
+     if(draft.rev!==s.rev)throw Error('別の画面で変更されています。設定を開き直してください。')
+     Object.assign(s.events.find(e=>e.id===ev.id).c,choice)
+     return s
+    })
+    draft.rev=state.rev
+   }else dirty=true
+   Object.assign(ev.c,choice)
+   if(immediate&&ev.id===state.active)render(game,config,pictures)
+   if($('#demo').open)$('#demo').close()
+   refresh()
+   stockNotice(immediate?'デザインテーマを保存しました':'イベントの保存時に反映します')
+  }catch(error){
+   if($('#seasonAuto'))$('#seasonAuto').checked=ev.c.autoSeason===true
+   throw error
+  }
+ })
+}
+$('#applySeason').onclick=()=>applySeason(candidateTheme,false)
+$('#demo').addEventListener('close',()=>{
+ candidateTheme=null;$('#applySeason').hidden=true;$('#endPreview').textContent='プレビューを閉じる'
+ $('#demo .stage').replaceChildren()
+})
 $('#preview').onclick=()=>{
  if(!valid())return
  $('#demo').showModal();render($('#demo .stage'),merged(draft),edit)
@@ -1787,6 +2154,8 @@ panel.onclick=$("#stockMessage").onclick=e=>{
  const button=e.target.closest('[data-action]')
  if(!button||loading)return
  const [cmd,arg,numText]=button.dataset.action.split(':'),i=Number(arg),c=ev.c,ps=c.prizes
+ if(cmd==='theme')return previewSeason(arg)
+ if(cmd==='resetTheme')return applySeason('standard',false)
  if(['supply','custom','undoStock','resetStock','resetAllStock'].includes(cmd))return supplyAction(cmd,arg,numText,button)
  if(cmd==='editPrize'){
   const line=panel.querySelector('[data-pid="'+arg+'"]')
@@ -1804,10 +2173,6 @@ panel.onclick=$("#stockMessage").onclick=e=>{
   if(!confirm('このイベントの抽選履歴と累計当選個数を消去しますか？\n在庫は変わりません。「設定を保存」で確定します。'))return
   resets[ev.id]=true;delete restored[ev.id]
   ev.total=0;ev.counts={}
- }
- if(cmd==='removeCover'){
-  if(!confirm('カバー画像を削除しますか？'))return
-  delete edit.cover;c.defaultCover=false;c.showCover=false
  }
  if(cmd==='defaultCover'){c.defaultCover=true;c.showCover=true}
  if(cmd==='full')return $('#full').click()
@@ -1828,8 +2193,14 @@ panel.onclick=$("#stockMessage").onclick=e=>{
   return task(()=>switchEvent(e.id))
  }
  if(cmd==='clear'){
-  if(!confirm('この素材を削除しますか？'))return
-  delete edit[arg];if(arg==='cover')c.defaultCover=false
+  if(!edit[arg])return
+  const name=({cover:'カバー画像',logo:'店舗ロゴ',background:'背景画像'})[arg]||'景品画像'
+  if(!confirm(name+'を削除しますか？'+(arg==='cover'?'テーマの標準デザインに戻ります。':'')+'「設定を保存」で端末から削除します。'))return
+  delete edit[arg]
+  if(arg==='cover'){c.defaultCover=true;c.showCover=true;c.cover=copy(defaults.cover)}
+  if(arg==='background')c.background=copy(defaults.background)
+  dirty=true;refresh();stockNotice('画像の削除は「設定を保存」で確定します')
+  return
  }
  if(cmd==='newPrize'){
   const p={...newPrize(),limited:false,initial:0}
@@ -1853,7 +2224,11 @@ $('#save').onclick=()=>{
    if(draft.rev!==s.rev)throw Error("抽選履歴が変更されました。もう一度設定を開いてください。")
    for(const e of draft.events){
     prepareInventory(e)
-    if(assets[e.id])media.put(assets[e.id],e.id)
+    if(assets[e.id]){
+     // Replace the event record instead of merging old image keys back in.
+     if(Object.keys(assets[e.id]).length)media.put(assets[e.id],e.id)
+     else media.delete(e.id)
+    }
     if(resets[e.id]||restored[e.id]){
      rows.delete(rangeFor(e.id));e.seq=0
      for(const r of restored[e.id]||[])rows.put(r,[e.id,++e.seq])
@@ -1870,13 +2245,54 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.3.0')
-  el.textContent=reg.active&&(await cache.keys()).length>=25?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
+  const cache=await caches.open('garapon:'+reg.scope+':2.5.0')
+  el.textContent=reg.active&&(await cache.keys()).length>=27?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
- if(reg.active&&!reg.installing&&!reg.waiting&&navigator.onLine)return reg.update()
-}).catch(console.error)
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ const sw=navigator.serviceWorker,release=document.querySelector('meta[name="app-version"]').content
+ let checking=false,pendingRelease='',timer,lastInteraction=0
+ const noteInteraction=()=>{lastInteraction=Date.now()}
+ for(const name of ['pointerdown','pointerup','keydown'])addEventListener(name,noteInteraction,true)
+ function applyUpdate(){
+  clearTimeout(timer)
+  if(!pendingRelease||document.hidden)return
+  if(busy||loading||admin.open||!pinDialog.hidden||!result.hidden||$('#demo').open||
+    document.querySelector(':active .handle')||Date.now()-lastInteraction<1500){
+   timer=setTimeout(applyUpdate,1000)
+   return
+  }
+  // A versioned navigation uses the newly installed release even offline.
+  const url=new URL(location.href)
+  url.searchParams.set('v',pendingRelease)
+  pendingRelease=''
+  location.replace(url.href)
+ }
+ function askVersion(){sw.controller?.postMessage('garapon:version')}
+ sw.addEventListener('message',e=>{
+  if(e.source!==sw.controller||e.data?.type!=='garapon:version')return
+  if(e.data.release.localeCompare(release,'en',{numeric:true})>0){
+   pendingRelease=e.data.release
+   applyUpdate()
+  }
+ })
+ sw.addEventListener('controllerchange',askVersion)
+ async function checkUpdate(){
+  if(checking||document.hidden)return
+  checking=true
+  try{
+   askVersion()
+   const reg=await sw.register('./sw.js',{updateViaCache:'none'})
+   if(reg.active&&!reg.installing&&!reg.waiting&&navigator.onLine)await reg.update()
+   askVersion()
+  }catch{}finally{checking=false}
+ }
+ addEventListener('online',checkUpdate)
+ addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();applyUpdate()}})
+ setInterval(checkUpdate,600000)
+ checkUpdate()
+}
 boot()
 </script><script>'use strict'
 // Only the visible grade slots move. The disabled miss entry, inventory,
