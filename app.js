@@ -75,7 +75,7 @@ function render(root,c,imgs){
  (c.list?'<div class="prizes '+(prizes.length>5?'many':'')+'">'+prizes.map(p=>
  '<div class="prize">'+(imgs[p.id]?'<img class="prizeImg" src="'+imgs[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<div><small>'+escapeText(p.name)+'</small>'+(p.miss?'―':p.item?escapeText(p.item):'<strong>'+p.balls+'</strong>球')+'</div></div>').join('')+'</div>':'')+
  '<button class="start"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.8M20 5v6h-6"/></svg><span></span></button>'+
- '<div class="hint">'+(c.notice?'<button class="notice">注意事項</button>':'')+(c.guide?(c.drag&&c.handle?'<svg viewBox="0 0 24 24"><path d="M9 13V5a1.6 1.6 0 0 1 3.2 0v6-2q2-2 3 1 2-2 3 1 3-1 3 2l-1 6-2 3H10l-7-8q-.5-3 3-1l3 2ZM5 8a6 6 0 1 1 11-2"/></svg>ハンドルを左に3回回して'+(c.tap?'も抽選できます':'ください'):'ボタンをタップして抽選'):'')+'</div>'+(c.test?'<div class="test">テスト中</div>':'')
+ '<div class="hint">'+(c.notice?'<button class="notice">注意事項</button>':'')+(c.guide?(c.drag&&c.handle?'<svg viewBox="0 0 24 24"><path d="M9 13V5a1.6 1.6 0 0 1 3.2 0v6-2q2-2 3 1 2-2 3 1 3-1 3 2l-1 6-2 3H10l-7-8q-.5-3 3-1l3 2ZM5 8a6 6 0 1 1 11-2"/></svg>ハンドルを右に3回回して'+(c.tap?'も抽選できます':'ください'):'ボタンをタップして抽選'):'')+'</div>'+(c.test?'<div class="test">テスト中</div>':'')
  if(c.notice)root.querySelector('.notice').onclick=()=>{if(!busy)alert(c.notice)}
  const handle=root.querySelector('.handle')
  if(!c.handle)root.querySelector('.arm').style.display='none'
@@ -93,12 +93,12 @@ function render(root,c,imgs){
  btn.onclick=()=>{if(!crank.release)draw(crank.angle)}
  if(c.drag&&c.handle)bindCrank(handle)
 }
-// Positive SVG angles are clockwise. The furthest clockwise position is the
+// Positive SVG angles are clockwise. The furthest counterclockwise position is the
 // zero of the ratchet. Progress comes from the same unwrapped angle as the arm.
 const turnEpsilon=.0001,releaseDegrees=3*360
 const crank={
  angle:0,origin:0,event:null,release:null,
- get progress(){return this.origin-this.angle},
+ get progress(){return this.angle-this.origin},
  reset(){this.angle=this.origin=0}
 }
 function stopTurning(){crank.release?.()}
@@ -138,9 +138,9 @@ function bindCrank(handle){
   const delta=Math.atan2(ax*by-ay*bx,ax*bx+ay*by)*180/Math.PI
   if(!delta||Math.abs(delta)>180-turnEpsilon)return
   crank.angle+=delta
-  crank.origin=Math.max(crank.origin,crank.angle)
-  if(delta<0&&crank.progress>=releaseDegrees-turnEpsilon){
-   crank.angle=crank.origin-releaseDegrees
+  crank.origin=Math.min(crank.origin,crank.angle)
+  if(delta>0&&crank.progress>=releaseDegrees-turnEpsilon){
+   crank.angle=crank.origin+releaseDegrees
    // draw takes the single-draw lock synchronously, before releasing the pointer.
    draw(crank.angle,null,true)
    return
@@ -255,12 +255,12 @@ async function draw(from=0,forced=null,manual=false){
  }catch(e){busy=false;alert(e.message);location.reload();return}
  if(!config.animate){crank.reset();celebrate(p);return}
  // Normally the bore is already at the tray after three full turns.
- // Turning past zero clockwise can change the starting phase. Only then
- // finish the short leftward travel necessary to align the outlet.
+ // Turning past zero counterclockwise can change the starting phase. Only then
+ // continue clockwise until the outlet is over the tray.
  const turns=Math.max(1,Math.round(config.duration*config.speed/100))
- const phase=((from%360)+360)%360
+ const phase=((-from%360)+360)%360
  const align=phase<turnEpsilon||360-phase<turnEpsilon?0:phase
- const end=manual?360*Math.round((from-align)/360):360*(Math.round(from/360)+(config.direction==='ccw'?-turns:turns))
+ const end=manual?360*Math.round((from+align)/360):360*(Math.round(from/360)+(config.direction==='ccw'?-turns:turns))
  const d=manual?(align?Math.max(.12,align/720):0):config.duration,fall=100/config.drop
  game.querySelector('.arrow').style.visibility='hidden'
  game.querySelector('.start').disabled=true

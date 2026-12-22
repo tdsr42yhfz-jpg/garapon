@@ -94,7 +94,7 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 .stage h1{color:var(--title);font-weight:var(--bold)}
 .stage .brand,.stage .prize small{color:var(--accent)}
 .stage .start{border-radius:var(--buttonRadius)}
-.stage .arrow{pointer-events:none;transform:translate(340px,205px) rotate(20deg) scaleY(-1) translate(-340px,-205px)}
+.stage .arrow{pointer-events:none}
 .heading{max-height:32%;flex-shrink:0}
 .org{height:4vh;display:flex;gap:10px;justify-content:center;align-items:center;font-weight:600;font-size:calc(2.8*var(--unit)*var(--text))}
 .org img{height:100%;max-width:30vw;object-fit:contain}
