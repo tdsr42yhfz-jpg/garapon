@@ -67,6 +67,7 @@ async function restore(data){
  }
  if(data.kind==='backup'){
   next.active=data.active;next.general={...data.general,pin:draft.general.pin}
+  delete next.general.icon // Backups through 2.11.0 included gear visibility.
  }
  if(validate(next))invalid()
  if(!confirm((data.kind==='backup'?'設定と素材':'履歴・当選数・在庫')+'を復元しますか？ 同じイベントのデータを上書きします。'))return

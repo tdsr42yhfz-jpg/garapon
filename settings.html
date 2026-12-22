@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2.11.0">
+<meta name="app-version" content="2.11.1">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>管理者ログイン | ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
@@ -699,7 +699,7 @@ summary:after{margin-left:auto}
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.11.0</div>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.11.1</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
@@ -1196,7 +1196,7 @@ const defaults={
 }
 const key='golf-lottery-v1:'+location.pathname.replace(/(?:index|settings|inventory|grades|lottery|start)\.html$/,'')
 const copy=window.structuredClone||(value=>JSON.parse(JSON.stringify(value))), uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')
-const general={pin:'1234',mode:'system',text:100,awake:false,animate:true,transition:true,guide:true,confirmations:true,lock:5,icon:true,test:false}
+const general={pin:'1234',mode:'system',text:100,awake:false,animate:true,transition:true,guide:true,confirmations:true,lock:5,test:false}
 const designKeys=['showTitle','size','showCover','cover','background','bg','fg','btn','theme','titleColor','weight','radius','height','shape','list','defaultCover','model','scale','dx','dy','metal','handle']
 Object.assign(defaults,{
  start:'',end:'',host:'',store:true,notice:'',theme:'#ffe19b',titleColor:'#fffdf2',weight:'800',radius:0,height:45,shape:'pill',list:true,defaultCover:true,
@@ -1215,7 +1215,7 @@ function migrateDelay(c){
 function upgrade(old={}){
  const c={...copy(defaults),titleColor:old.fg||defaults.fg,...old}
  migrateDelay(c)
- delete c.pin;delete c.test
+ delete c.pin;delete c.test;delete c.icon
  c.prizes=c.prizes.map((p,i)=>({...newPrize(),...p,id:'old'+i,stock:p.limit||Math.max(1,Math.round(p.rate))}))
  c.prizes.push({...newPrize('ハズレ','#555555'),balls:0,miss:true,enabled:false})
  return c
@@ -1287,6 +1287,14 @@ async function initStorage(){
    return {active:ev.id,events:[ev],general:{...general,pin:old.pin||'1234',test:!!old.test}}
   })
   state=await readStore('meta','state')
+ }
+ // Retire only the old visibility preference. write() also refreshes the
+ // localStorage copy without rebuilding the event, stock or pending draw.
+ if(owns(state.general,'icon')){
+  await write(s=>{
+   delete s.general.icon
+   return s
+  })
  }
  if(state.events.some(e=>!e.inventory||!validDelay(e.c.delay)||e.c.prizes.some(p=>p.limited&&e.inventory[p.id]>p.initial))){
   await write(s=>{
@@ -1896,7 +1904,6 @@ function apply(){
  document.documentElement.style.setProperty('--ui',config.text/100)
  document.body.classList.toggle('noMotion',!config.animate)
  document.body.classList.toggle('noSwitch',!config.transition)
- $('#gear').style.opacity=config.icon?1:0
  render(game,config,pictures);preventSleep()
 }
 document.addEventListener('visibilitychange',preventSleep)
@@ -2112,6 +2119,7 @@ async function restore(data){
  }
  if(data.kind==='backup'){
   next.active=data.active;next.general={...data.general,pin:draft.general.pin}
+  delete next.general.icon // Backups through 2.11.0 included gear visibility.
  }
  if(validate(next))invalid()
  if(!confirm((data.kind==='backup'?'設定と素材':'履歴・当選数・在庫')+'を復元しますか？ 同じイベントのデータを上書きします。'))return
@@ -2702,10 +2710,10 @@ function basicPage(){
  '<div id="historyPanel" hidden></div>'+action('resetHistory','抽選履歴・累計当選個数をリセット','red')+
  (resets[ev.id]?note('保存すると履歴と累計が消えます。キャンセルで取り消せます。'):''),'在庫と初期個数は変わりません。')+
  fold('スタッフ用の操作',toggle('paused','抽選を一時停止')+toggle('ended','イベント終了')+toggle('general.test','テストモード')+note('テスト中は在庫、履歴、当選数を変更しません。')+
- field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
+ field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.11.0 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.11.1 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -2841,7 +2849,7 @@ gear.onpointerup=gear.onpointercancel=gear.onlostpointercapture=stopGearPress
 window.addEventListener('blur',stopGearPress)
 gear.onclick=()=>{
  stopGearPress()
- if(config?.icon&&!busy)showPin()
+ if(!busy)showPin()
 }
 $('#unlock').onsubmit=async e=>{
  e.preventDefault()
@@ -3216,7 +3224,7 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.11.0')
+  const cache=await caches.open('garapon:'+reg.scope+':2.11.1')
   el.textContent=reg.active&&(await cache.keys()).length>=29?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }

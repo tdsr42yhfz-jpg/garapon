@@ -356,7 +356,6 @@ function apply(){
  document.documentElement.style.setProperty('--ui',config.text/100)
  document.body.classList.toggle('noMotion',!config.animate)
  document.body.classList.toggle('noSwitch',!config.transition)
- $('#gear').style.opacity=config.icon?1:0
  render(game,config,pictures);preventSleep()
 }
 document.addEventListener('visibilitychange',preventSleep)

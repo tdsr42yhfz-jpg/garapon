@@ -12,7 +12,7 @@ const defaults={
 }
 const key='golf-lottery-v1:'+location.pathname.replace(/(?:index|settings|inventory|grades|lottery|start)\.html$/,'')
 const copy=window.structuredClone||(value=>JSON.parse(JSON.stringify(value))), uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')
-const general={pin:'1234',mode:'system',text:100,awake:false,animate:true,transition:true,guide:true,confirmations:true,lock:5,icon:true,test:false}
+const general={pin:'1234',mode:'system',text:100,awake:false,animate:true,transition:true,guide:true,confirmations:true,lock:5,test:false}
 const designKeys=['showTitle','size','showCover','cover','background','bg','fg','btn','theme','titleColor','weight','radius','height','shape','list','defaultCover','model','scale','dx','dy','metal','handle']
 Object.assign(defaults,{
  start:'',end:'',host:'',store:true,notice:'',theme:'#ffe19b',titleColor:'#fffdf2',weight:'800',radius:0,height:45,shape:'pill',list:true,defaultCover:true,
@@ -31,7 +31,7 @@ function migrateDelay(c){
 function upgrade(old={}){
  const c={...copy(defaults),titleColor:old.fg||defaults.fg,...old}
  migrateDelay(c)
- delete c.pin;delete c.test
+ delete c.pin;delete c.test;delete c.icon
  c.prizes=c.prizes.map((p,i)=>({...newPrize(),...p,id:'old'+i,stock:p.limit||Math.max(1,Math.round(p.rate))}))
  c.prizes.push({...newPrize('ハズレ','#555555'),balls:0,miss:true,enabled:false})
  return c
@@ -103,6 +103,14 @@ async function initStorage(){
    return {active:ev.id,events:[ev],general:{...general,pin:old.pin||'1234',test:!!old.test}}
   })
   state=await readStore('meta','state')
+ }
+ // Retire only the old visibility preference. write() also refreshes the
+ // localStorage copy without rebuilding the event, stock or pending draw.
+ if(owns(state.general,'icon')){
+  await write(s=>{
+   delete s.general.icon
+   return s
+  })
  }
  if(state.events.some(e=>!e.inventory||!validDelay(e.c.delay)||e.c.prizes.some(p=>p.limited&&e.inventory[p.id]>p.initial))){
   await write(s=>{
