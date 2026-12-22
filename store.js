@@ -156,46 +156,52 @@ function distribution(ev){
 function displayWins(event,id){
  return (event.counts[id]||0)-(event.winBaseline?.[id]||0)
 }
+// Use the same limits for immediate operations and edits awaiting Save.
+function applyStockAction(event,op,id,amount){
+ let message
+ const list=event.c.prizes.filter(p=>p.limited)
+ const p=list.find(p=>p.id===id)
+ if(op==='resetWins'){
+  event.winBaseline={...event.counts}
+  message='当選済み個数をリセットしました'
+ }else if(op==='resetAllStock'){
+  if(!list.length)throw Error('個数制限のある景品がありません。')
+  for(const prize of list)event.inventory[prize.id]=prize.initial
+  delete event.undo
+  message='全景品を初期個数に戻しました'
+ }else{
+  if(!p)throw Error('保存済みの景品を確認してください。')
+  const current=remaining(event,p)
+  if(op==='supply'){
+   if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(current+amount))throw Error('補充する個数は1以上の整数で入力してください。')
+   amount=Math.min(p.initial-current,amount)
+   if(amount<=0)throw Error('初期在庫数に達しています。')
+   event.inventory[id]=current+amount
+   event.undo={id,amount,after:current+amount}
+   message=p.name+'に'+amount+'個補充しました'
+  }else if(op==='undoStock'){
+   const last=event.undo
+   if(!last||last.id!==id||last.after!==current||current<last.amount)throw Error('この補充は取り消せません。')
+   event.inventory[id]=current-last.amount
+   delete event.undo
+   message=p.name+'の補充を取り消しました'
+  }else if(op==='resetStock'){
+   event.inventory[id]=p.initial
+   delete event.undo
+   message=p.name+'を初期個数に戻しました'
+  }else throw Error('在庫を更新できませんでした。')
+ }
+ return message
+}
 // Only the committed record participates in stock actions. Never serialize the form here.
-async function changeStock(eventId,op,id,amount,rev,targets=null){
+async function changeStock(eventId,op,id,amount,rev){
  let message=''
  await write(s=>{
   checkRevision(s)
   if(s.rev!==rev)throw Error('設定が更新されました。画面を開き直してください。')
   const event=s.events.find(e=>e.id===eventId)
   if(!event)throw Error('先にイベントを保存してください。')
-  const list=event.c.prizes.filter(p=>targets?targets.has(p.id):p.limited)
-  const p=list.find(p=>p.id===id)
-  if(op==='resetWins'){
-   event.winBaseline={...event.counts}
-   message='当選済み個数をリセットしました'
-  }else if(op==='resetAllStock'){
-   if(!list.length&&!targets?.size)throw Error('個数制限のある景品がありません。')
-   for(const prize of list)event.inventory[prize.id]=prize.initial
-   delete event.undo
-   message='全景品を初期個数に戻しました'
-  }else{
-   if(!p)throw Error('保存済みの景品を確認してください。')
-   const current=event.inventory[id]
-   if(op==='supply'){
-    if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(current+amount))throw Error('補充する個数は1以上の整数で入力してください。')
-    amount=Math.min(p.initial-current,amount)
-    if(amount<=0)throw Error('初期在庫数に達しています。')
-    event.inventory[id]=current+amount
-    event.undo={id,amount,after:current+amount}
-    message=p.name+'に'+amount+'個補充しました'
-   }else if(op==='undoStock'){
-    const last=event.undo
-    if(!last||last.id!==id||last.after!==current||current<last.amount)throw Error('この補充は取り消せません。')
-    event.inventory[id]=current-last.amount
-    delete event.undo
-    message=p.name+'の補充を取り消しました'
-   }else if(op==='resetStock'){
-    event.inventory[id]=p.initial
-    delete event.undo
-    message=p.name+'を初期個数に戻しました'
-   }else throw Error('在庫を更新できませんでした。')
-  }
+  message=applyStockAction(event,op,id,amount)
   return s
  })
  return message

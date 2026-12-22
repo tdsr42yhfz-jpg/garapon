@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2.8.0">
+<meta name="app-version" content="2.9.0">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
@@ -326,7 +326,7 @@ summary:after{margin-left:auto}
 #admin .sortGrip{order:2;display:grid;place-items:center;flex:none;align-self:stretch;cursor:grab;color:var(--low);border-radius:10px;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .sortGrip svg{pointer-events:none;width:24px;height:24px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #panel.sorting{overflow-anchor:none;user-select:none;-webkit-user-select:none;cursor:grabbing}
-.sorting .prizeEdit>.fields{display:none}
+.sorting .prizeEdit>.fields,.sorting .quantityPanel{display:none}
 .sorting .prizeEdit:not(.lifted){transition:transform .19s cubic-bezier(.2,.75,.25,1)}
 .sorting .prizeEdit.lifted{position:relative;z-index:3;box-shadow:0 9px 22px #00271f29,0 2px 6px #00271f14;border-color:var(--action);transition:box-shadow .15s,border-color .15s}
 #admin .lifted .sortGrip{cursor:grabbing;opacity:1;color:var(--action)}
@@ -467,7 +467,7 @@ summary:after{margin-left:auto}
 #admin:not(.inventoryMode) :is(#resetWins,#restock,#stockColumns),#admin.inventoryMode #preview{display:none}
 #admin.inventoryMode{
  --stockEdge:clamp(7px,1.9vw,20px);
- --columns:minmax(0,1fr) 21% 12.5% 21% 12.3% 10%;
+ --columns:minmax(0,1fr) 14% 14.5% 17% 12.5% 12%;
  --stockHeight:clamp(60px,8.2dvh,86px);
  width:min(1040px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
  height:94vh;height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -499,48 +499,42 @@ summary:after{margin-left:auto}
 .gradeName small,.gradeName b span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gradeName small{color:var(--low);font-size:clamp(12px,3.4vw,16px);margin-top:1px}
 .gradeName small:empty{display:none}
-#admin .editGrade,.unbounded{height:clamp(44px,5.3dvh,57px);border-radius:9px}
+#admin .editGrade,#admin .stockCell{height:clamp(44px,5.3dvh,57px);border-radius:9px}
 #admin .editGrade{background:var(--paper);border:1px solid var(--stockLine);min-width:0;padding:0;text-align:center;color:var(--stockInk)}
 .wins{font-size:clamp(17px,5vw,24px);font-weight:700;overflow-wrap:anywhere}
 .wins.longNumber{font-size:clamp(13px,3.55vw,19px)}
 .wins.wideNumber{font-size:clamp(11px,3vw,16px)}
-.stepper{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:10px;overflow:hidden;min-width:0;color:var(--stockGreen);background:var(--sheet);box-shadow:inset 0 0 0 1px var(--stockLine)}
-.stepper input{grid-column:1/-1;grid-row:1;min-width:0;width:100%;border:0;background:transparent;color:inherit;-webkit-text-fill-color:currentColor;appearance:textfield;-moz-appearance:textfield;padding:0;text-align:center;font-size:19px;font-weight:700;height:32px}
-.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.stepper:focus-within{outline:2px solid var(--action)}
-#admin .stepper button{padding:0;min-height:34px;height:34px;font:600 20px/1 -apple-system,BlinkMacSystemFont,sans-serif;color:inherit;border-top:1px solid var(--stroke);background:transparent;align-self:stretch;touch-action:manipulation}
-#admin .stepper button:last-of-type{border-left:1px solid var(--stroke)}
-#admin .stepper button:disabled{opacity:.35;cursor:default}
-#admin .stepper button:enabled:active{background:var(--stroke);opacity:1}
-.initialStep input{color:var(--stockInk)}
-.leftStep{box-shadow:none;color:var(--goodInk);background:var(--goodFill)}
-.leftStep input{font-size:23px}
-.leftStep[data-level=low]{background:var(--lowFill);color:var(--lowInk)}
-.leftStep[data-level=empty]{background:var(--emptyFill);color:var(--emptyInk)}
-.unbounded{display:grid;place-items:center;font-size:28px;background:var(--sheet);color:var(--low)}
-.stepper.longNumber input{font-size:16px}
-.stepper.wideNumber input:not(:focus){font-size:13px}
-@media(min-width:600px){
- .stepper{grid-template-columns:min(30%,46px) minmax(0,1fr) min(30%,46px)}
- #admin .stepper button,.stepper input{height:clamp(46px,5.3dvh,58px);min-height:0}
- #admin .stepper button{border-top:0;font-size:23px}
- #admin .stepper button:first-child{border-right:1px solid var(--stroke)}
- .stepper input{grid-column:2;font-size:22px}
- .leftStep input{font-size:26px}
- .stepper.longNumber{grid-template-columns:23% minmax(0,1fr) 23%}
+#admin .stockCell{display:block;min-width:0;width:100%;padding:0 1px;line-height:1;white-space:nowrap;font-weight:700;font-size:clamp(18px,5vw,24px);color:var(--stockInk);background:var(--paper);border:1px solid var(--stockLine)}
+#admin .leftCell{border:0;font-size:clamp(23px,7vw,33px);color:var(--goodInk);background:var(--goodFill)}
+#admin .leftCell[data-level=low]{background:var(--lowFill);color:var(--lowInk)}
+#admin .leftCell[data-level=empty]{background:var(--emptyFill);color:var(--emptyInk)}
+#admin .leftCell[data-level=unlimited]{background:var(--sheet);color:var(--low)}
+#admin .stockCell.longNumber{font-size:clamp(12px,3.6vw,19px)}
+#admin .stockCell.wideNumber{font-size:clamp(10px,2.7vw,16px);letter-spacing:-.05em}
+.quantityPanel{padding:10px clamp(10px,3vw,24px) 9px;background:var(--sheet);border-top:var(--border);color:var(--stockInk)}
+.quantityHead,.quantityLimit{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.quantityHead b{font-size:clamp(16px,4vw,20px)}
+#admin .quantityHead button{min-width:74px;background:var(--paper);border:var(--border);border-radius:10px;color:var(--stockInk);font-size:16px;font-weight:700}
+.quantityStep{display:grid;grid-template-columns:var(--step) minmax(0,1fr) var(--step);--step:clamp(50px,12.9vw,62px);max-width:410px;width:82%;margin:12px auto 18px;gap:clamp(8px,2.3vw,16px)}
+#admin .quantityStep button,.quantityValue{height:var(--step);border-radius:11px;line-height:1;text-align:center;font-weight:700;padding:0}
+#admin .quantityStep button{font-size:29px;color:white;background:#08634d;border:1px solid var(--stroke);touch-action:manipulation}
+#admin .quantityStep button:active{background:#034837}
+.quantityValue{min-width:0;width:100%;font-size:clamp(22px,5.7vw,28px);color:var(--stockInk);background:var(--paper);border:var(--border);appearance:textfield;-moz-appearance:textfield}
+.quantityValue::-webkit-inner-spin-button,.quantityValue::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.quantityValue:focus{outline:2px solid var(--action);outline-offset:1px}
+.quantityLimit{min-height:54px;border-bottom:var(--border);font-size:clamp(16px,4vw,19px);cursor:pointer;touch-action:manipulation}
+.quantityLimit input{appearance:none;-webkit-appearance:none;width:29px;height:29px;border-radius:8px;cursor:pointer;background:var(--paper);border:2px solid var(--low);display:grid;place-content:center;margin:0 5px}
+.quantityLimit input:checked{background:#087357;border-color:#087357}
+.quantityLimit input:checked:after{content:"";display:block;width:8px;height:15px;border:solid white;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(36deg);border-radius:2px}
+@media(max-width:360px){
+ .quantityStep{width:96%}
+ .quantityValue{font-size:20px}
+ #admin .stockCell.wideNumber{font-size:10px;letter-spacing:-.09em}
 }
-@media(max-width:599px){
- .stockLine{padding-block:5px}
- .stockLine .gradeName b{font-size:clamp(12px,3.7vw,17px);gap:3px}
- #admin .stockLine .editGrade{font-size:clamp(12px,3.5vw,16px)}
-}
-@media(max-height:720px) and (max-width:599px){
- .stockLine{padding-block:3px}
- .stepper input{height:30px}
- #admin .stepper button{min-height:31px;height:31px}
-}
-@media(max-height:480px) and (min-width:600px){
- #admin .stepper button,.stepper input,.unbounded{height:40px}
+@media(max-height:480px){
+ .quantityPanel{padding-block:4px}
+ .quantityStep{--step:46px;margin:4px auto}
+ .quantityLimit{min-height:44px}
 }
 #admin .editGrade{margin-left:3px;font-size:clamp(13px,3.55vw,17px);font-weight:bold;color:var(--stockGreen)}
 #admin .editGrade[aria-expanded=true]{background:var(--chip);border-color:#33816d}
@@ -559,7 +553,7 @@ summary:after{margin-left:auto}
 .inventoryMode #saveState{color:var(--stockInk);font-size:clamp(13px,3.73vw,18px)}
 #admin.inventoryMode #save{font-size:clamp(17px,4.75vw,21px);min-width:41%;min-height:54px;border-radius:12px}
 @media(min-width:600px){
- #admin.inventoryMode{--columns:minmax(0,1fr) 22% 10% 22% 11% 8%;height:92dvh}
+ #admin.inventoryMode{--columns:minmax(0,1fr) 15% 15% 17% 13% 9%;height:92dvh}
  #admin.inventoryMode header{grid-template-columns:1fr 23% 18% 14%;padding:14px 18px;gap:9px}
  #admin.inventoryMode header button{min-height:54px}
  #admin.inventoryMode nav button{min-height:60px}
@@ -600,7 +594,7 @@ summary:after{margin-left:auto}
  .stockLine .gradeName{display:flex;align-items:center;gap:7px;padding-block:0}
  .stockLine .gradeName b{font-size:16px;flex:none;max-width:100%}
  .stockLine .gradeName small{font-size:13px}
- #admin.inventoryMode .stockLine .editGrade,#admin.inventoryMode .stockLine .sortGrip{min-height:40px;height:40px;align-self:center}
+ #admin.inventoryMode .stockLine .stockCell,#admin.inventoryMode .stockLine .editGrade,#admin.inventoryMode .stockLine .sortGrip{min-height:40px;height:40px;align-self:center}
 
  #admin.inventoryMode #stockColumns{min-height:26px}
 }
@@ -633,7 +627,7 @@ summary:after{margin-left:auto}
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.8.0</div>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.9.0</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
@@ -1272,46 +1266,52 @@ function distribution(ev){
 function displayWins(event,id){
  return (event.counts[id]||0)-(event.winBaseline?.[id]||0)
 }
+// Use the same limits for immediate operations and edits awaiting Save.
+function applyStockAction(event,op,id,amount){
+ let message
+ const list=event.c.prizes.filter(p=>p.limited)
+ const p=list.find(p=>p.id===id)
+ if(op==='resetWins'){
+  event.winBaseline={...event.counts}
+  message='当選済み個数をリセットしました'
+ }else if(op==='resetAllStock'){
+  if(!list.length)throw Error('個数制限のある景品がありません。')
+  for(const prize of list)event.inventory[prize.id]=prize.initial
+  delete event.undo
+  message='全景品を初期個数に戻しました'
+ }else{
+  if(!p)throw Error('保存済みの景品を確認してください。')
+  const current=remaining(event,p)
+  if(op==='supply'){
+   if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(current+amount))throw Error('補充する個数は1以上の整数で入力してください。')
+   amount=Math.min(p.initial-current,amount)
+   if(amount<=0)throw Error('初期在庫数に達しています。')
+   event.inventory[id]=current+amount
+   event.undo={id,amount,after:current+amount}
+   message=p.name+'に'+amount+'個補充しました'
+  }else if(op==='undoStock'){
+   const last=event.undo
+   if(!last||last.id!==id||last.after!==current||current<last.amount)throw Error('この補充は取り消せません。')
+   event.inventory[id]=current-last.amount
+   delete event.undo
+   message=p.name+'の補充を取り消しました'
+  }else if(op==='resetStock'){
+   event.inventory[id]=p.initial
+   delete event.undo
+   message=p.name+'を初期個数に戻しました'
+  }else throw Error('在庫を更新できませんでした。')
+ }
+ return message
+}
 // Only the committed record participates in stock actions. Never serialize the form here.
-async function changeStock(eventId,op,id,amount,rev,targets=null){
+async function changeStock(eventId,op,id,amount,rev){
  let message=''
  await write(s=>{
   checkRevision(s)
   if(s.rev!==rev)throw Error('設定が更新されました。画面を開き直してください。')
   const event=s.events.find(e=>e.id===eventId)
   if(!event)throw Error('先にイベントを保存してください。')
-  const list=event.c.prizes.filter(p=>targets?targets.has(p.id):p.limited)
-  const p=list.find(p=>p.id===id)
-  if(op==='resetWins'){
-   event.winBaseline={...event.counts}
-   message='当選済み個数をリセットしました'
-  }else if(op==='resetAllStock'){
-   if(!list.length&&!targets?.size)throw Error('個数制限のある景品がありません。')
-   for(const prize of list)event.inventory[prize.id]=prize.initial
-   delete event.undo
-   message='全景品を初期個数に戻しました'
-  }else{
-   if(!p)throw Error('保存済みの景品を確認してください。')
-   const current=event.inventory[id]
-   if(op==='supply'){
-    if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(current+amount))throw Error('補充する個数は1以上の整数で入力してください。')
-    amount=Math.min(p.initial-current,amount)
-    if(amount<=0)throw Error('初期在庫数に達しています。')
-    event.inventory[id]=current+amount
-    event.undo={id,amount,after:current+amount}
-    message=p.name+'に'+amount+'個補充しました'
-   }else if(op==='undoStock'){
-    const last=event.undo
-    if(!last||last.id!==id||last.after!==current||current<last.amount)throw Error('この補充は取り消せません。')
-    event.inventory[id]=current-last.amount
-    delete event.undo
-    message=p.name+'の補充を取り消しました'
-   }else if(op==='resetStock'){
-    event.inventory[id]=p.initial
-    delete event.undo
-    message=p.name+'を初期個数に戻しました'
-   }else throw Error('在庫を更新できませんでした。')
-  }
+  message=applyStockAction(event,op,id,amount)
   return s
  })
  return message
@@ -2050,8 +2050,8 @@ const validRate=n=>Number.isFinite(n)&&n>=0&&n<=100&&Math.abs(n*100-Math.round(n
 const savedEvent=()=>state.events.find(e=>e.id===ev.id)
 const fold=(title,html)=>'<details class="fold"><summary>'+title+'</summary><div class="foldBody">'+html+'</div></details>'
 function stockNotice(text=''){
- const last=savedEvent()?.undo
- const p=last&&savedEvent().c.prizes.find(p=>p.id===last.id)
+ const last=ev.undo
+ const p=last&&ev.c.prizes.find(p=>p.id===last.id)
  const undo=tab===0&&p&&p.limited&&!restored[ev.id]&&!restoringSettings
  const bar=$('#stockMessage')
  bar.innerHTML=(text||undo?'<span>'+E(text||(p.name+'に'+last.amount+'個補充済み'))+'</span>':'')+
@@ -2064,70 +2064,66 @@ function stepButtons(p,visible){
  const pos=visible.indexOf(p)
  return (pos>0?action('up','↑ 上へ'):'')+(pos<visible.length-1?action('down','↓ 下へ'):'')
 }
-// Store inventory edits separately from the rest of the settings form.
-// Serialize rapid inputs and the actions that follow them against the same revision.
-let stockWrites=Promise.resolve(),pendingStock=0
-function stockInput(i,initial){
- const kind=initial?'initial':'left'
- return '<div class="stepper '+kind+'Step" data-kind="'+kind+'">'+
-  '<button type="button" data-step-stock="-1">−</button>'+
-  '<input type="number" min="0" step="1" inputmode="numeric" class="'+kind+'Cell" '+(initial?'data-field="prizes.'+i+'.initial"':'')+'>'+
-  '<button type="button" data-step-stock="1">＋</button></div>'
+// Quantities in the inline editor belong to the form until settings are saved.
+function stockCell(p,kind){
+ return '<button type="button" class="stockCell '+kind+'Cell" data-stock-kind="'+kind+'" aria-expanded="false" aria-controls="stock-'+p.id+'"></button>'
 }
-function paintStepper(line,p,kind,value,limit,sourceInput){
- const step=line.querySelector('.'+kind+'Step'),initial=kind==='initial'
- const input=step.querySelector('input')
- step.hidden=!initial&&!p.limited
- if(step.hidden)return
- const label=p.name+'の'+(initial?'初期在庫数':'残り個数')
- input.setAttribute('aria-label',label)
- input.max=limit
- if(input!==sourceInput&&input.value!==String(value))input.value=value
- step.dataset.level=initial?'initial':value===0?'empty':value<=2?'low':'ok'
- step.classList.toggle('longNumber',value>=1000)
- step.classList.toggle('wideNumber',value>=100000)
- for(const button of step.querySelectorAll('button')){
-  const plus=button.dataset.stepStock==='1'
-  button.disabled=plus?value>=limit:value<=0
-  button.setAttribute('aria-label',label+(plus?'を1増やす':'を1減らす'))
+function paintStock(line,p,sourceInput){
+ const left=remaining(ev,p)
+ for(const cell of line.querySelectorAll('.stockCell')){
+  const initial=cell.dataset.stockKind==='initial'
+  const value=initial?p.initial:left
+  const label=initial?'初期在庫':'残り在庫'
+  cell.textContent=value===Infinity?'∞':value
+  cell.setAttribute('aria-label',p.name+'の'+label+'を変更、'+(value===Infinity?'無制限':value+'個'))
+  cell.classList.toggle('longNumber',value!==Infinity&&value>=1000)
+  cell.classList.toggle('wideNumber',value!==Infinity&&value>=100000)
+  if(!initial)cell.dataset.level=!p.limited?'unlimited':value===0?'empty':value<=2?'low':'ok'
  }
+ const box=line.querySelector('.quantityPanel')
+ if(!box)return
+ const initial=box.dataset.kind==='initial',value=initial?p.initial:left
+ const input=box.querySelector('.quantityValue')
+ const limit=initial?9999999:p.initial
+ input.max=limit
+ input.disabled=value===Infinity
+ if(input!==sourceInput)input.value=input.disabled?'':value
+ box.querySelector('[data-step-stock="-1"]').disabled=input.disabled||value<=0
+ box.querySelector('[data-step-stock="1"]').disabled=input.disabled||value>=limit
+ box.querySelector('.quantityLimit input').checked=p.limited
 }
-function saveQuantity(p){
- const event=ev,id=p.id,initial=p.initial,left=event.inventory[id]
- const saved=savedEvent()?.c.prizes.find(row=>row.id===id)
- if(!saved||restoringSettings||restored[event.id]){dirty=true;return}
- const form=draft
- pendingStock++
- stockWrites=stockWrites.then(async()=>{
-  await write(s=>{
-   checkRevision(s)
-   if(s.rev!==form.rev)throw Error('別の画面で変更されています。設定を開き直してください。')
-   const record=s.events.find(e=>e.id===event.id)
-   const prize=record.c.prizes.find(row=>row.id===id)
-   prize.initial=initial
-   if(left!==undefined)record.inventory[id]=left
-   if(record.undo?.id===id)delete record.undo
-   return s
-  })
-  form.rev=state.rev
- }).catch(err=>{
-  // Never allow a failed immediate write to slip into a later settings save.
-  const record=state.events.find(e=>e.id===event.id)
-  const old=record.c.prizes.find(row=>row.id===id)
-  p.initial=old.initial
-  if(owns(record.inventory,id))event.inventory[id]=record.inventory[id]
-  else delete event.inventory[id]
-  if(record.undo)event.undo=copy(record.undo)
-  if(ev===event&&tab===0)refreshStock()
-  alert(err.message||'在庫を保存できませんでした。')
- }).finally(()=>{
-  pendingStock--
-  if(!pendingStock&&admin.open){
-   if(tab===0)stockNotice()
-   const label=stopped(active(state))||(config.tap?config.label:'ハンドルを回してください')
-   if(state.active===event.id&&$('#game .start span')?.textContent!==label)render(game,config,pictures)
-  }
- })
+function closeStockPanel(focus=false){
+ const box=panel.querySelector('.quantityPanel')
+ if(!box)return
+ const trigger=box.parentElement.querySelector('.stockCell[aria-expanded=true]')
+ trigger.setAttribute('aria-expanded','false')
+ box.remove()
+ if(focus)trigger.focus({preventScroll:true})
+}
+function openStockPanel(cell){
+ const line=cell.closest('.prizeEdit'),kind=cell.dataset.stockKind
+ const current=cell.getAttribute('aria-expanded')==='true'
+ closeStockPanel()
+ if(current)return
+ const editing=panel.querySelector('.editGrade[aria-expanded=true]')
+ if(editing)expandGrade(editing.closest('.prizeEdit'),false)
+ const p=ev.c.prizes.find(row=>row.id===line.dataset.pid)
+ const title=kind==='initial'?'初期在庫':'残り在庫'
+ cell.setAttribute('aria-expanded','true')
+ const box=document.createElement('section')
+ box.id='stock-'+p.id
+ box.className='quantityPanel'
+ box.dataset.kind=kind
+ box.setAttribute('aria-label',p.name+'の'+title+'を変更')
+ box.innerHTML='<div class="quantityHead"><b>'+title+'を変更</b><button type="button" data-action="closeStock">閉じる</button></div>'+
+  '<div class="quantityStep"><button type="button" aria-label="'+title+'を1減らす" data-step-stock="-1">−</button>'+
+  '<input class="quantityValue" type="number" min="0" inputmode="numeric" step="1" placeholder="∞" aria-label="'+title+'の個数">'+
+  '<button type="button" aria-label="'+title+'を1増やす" data-step-stock="1">＋</button></div>'+
+  '<label class="quantityLimit">個数を制限<input type="checkbox"></label>'
+ line.querySelector('.stockLine').after(box)
+ paintStock(line,p)
+ if(line.offsetHeight<=panel.clientHeight)line.scrollIntoView({block:'nearest'})
+ else box.scrollIntoView({block:'nearest'})
 }
 function setQuantity(line,kind,target,input){
  const p=ev.c.prizes.find(row=>row.id===line.dataset.pid)
@@ -2145,15 +2141,19 @@ function setQuantity(line,kind,target,input){
  }else ev.inventory[p.id]=value
  if(ev.undo?.id===p.id)delete ev.undo
  updateEditor(line,input)
- saveQuantity(p)
+ dirty=true
+ probability()
+ stockNotice()
 }
 function quantityType(el){
  if(el.matches('[data-field$=".initial"]'))return 'initial'
- if(el.matches('.leftCell'))return 'left'
+ if(el.matches('.quantityValue'))return el.closest('.quantityPanel').dataset.kind
 }
 panel.addEventListener('focusin',e=>{
  const el=e.target,line=el.closest('.prizeEdit')
- if(line&&quantityType(el)==='initial'&&owns(ev.inventory,line.dataset.pid))el.dataset.balance=ev.inventory[line.dataset.pid]
+ if(!line||!quantityType(el))return
+ if(quantityType(el)==='initial'&&owns(ev.inventory,line.dataset.pid))el.dataset.balance=ev.inventory[line.dataset.pid]
+ if(el.classList.contains('quantityValue'))el.select()
 })
 panel.addEventListener('focusout',e=>{
  const el=e.target,line=el.closest('.prizeEdit')
@@ -2168,7 +2168,7 @@ function prizeEditor(p,i,visible){
  return '<article class="prizeEdit" data-pid="'+p.id+'">'+
  '<div class="stockLine">'+
  '<div class="gradeName"><b><i></i><span></span></b><small></small></div>'+
- stockInput(i,true)+'<span class="wins"></span>'+stockInput(i,false)+'<strong class="unbounded" aria-label="無制限">∞</strong>'+
+ stockCell(p,'initial')+'<span class="wins"></span>'+stockCell(p,'left')+
  '<button class="editGrade" data-action="editPrize:'+p.id+'" aria-expanded="false" aria-controls="fields-'+p.id+'">編集</button>'+
  '<button type="button" class="sortGrip" aria-keyshortcuts="ArrowUp ArrowDown">'+icon('M3 6h18M3 12h18M3 18h18')+'</button></div>'+
  '<div hidden class="fields" id="fields-'+p.id+'">'+
@@ -2188,6 +2188,11 @@ function prizePage(){
  '<div class="gradeExtras">'+fold('抽選の条件',num('max','抽選回数の上限',9999999)+toggle('prizes.'+ev.c.prizes.findIndex(p=>p.miss)+'.enabled','ハズレを使用'))+action('previewStock','プレビュー')+'</div>'
 }
 function expandGrade(line,open){
+ if(open){
+  closeStockPanel()
+  const other=panel.querySelector('.editGrade[aria-expanded=true]')?.closest('.prizeEdit')
+  if(other&&other!==line)expandGrade(other,false)
+ }
  const button=line.querySelector('.editGrade')
  line.querySelector('.fields').hidden=!open
  button.setAttribute('aria-expanded',String(open))
@@ -2208,9 +2213,8 @@ function updateEditor(line,sourceInput){
  }
  const detail=line.querySelector('.fields [data-field$=".initial"]')
  if(detail!==sourceInput&&detail.value!==String(p.initial))detail.value=p.initial
- paintStepper(line,p,'initial',p.initial,9999999,sourceInput)
- paintStepper(line,p,'left',left,p.initial,sourceInput)
- line.querySelector('.unbounded').hidden=p.limited
+ line.querySelector('.fields [data-field$=".limited"]').checked=p.limited
+ paintStock(line,p,sourceInput)
  const count=line.querySelector('.wins')
  count.textContent=wins
  count.classList.toggle('longNumber',wins>=1000)
@@ -2254,7 +2258,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.8.0 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.9.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -2405,13 +2409,16 @@ $('#unlock').onsubmit=async e=>{
  }finally{busy=false}
 }
 function discard(){
- if(pendingStock){stockWrites.then(discard);return}
  if(loading||dirty&&!confirm('未保存の変更を破棄しますか？'))return
  stopSound();admin.close();dirty=false;syncIdle();document.documentElement.dataset.mode=config.mode
  document.documentElement.style.setProperty('--ui',config.text/100)
 }
 $('#cancel').onclick=discard
-admin.oncancel=e=>{e.preventDefault();discard()}
+admin.oncancel=e=>{
+ e.preventDefault()
+ if(panel.querySelector('.quantityPanel'))closeStockPanel(true)
+ else discard()
+}
 let messageTimer,lastOperation='',lastAt=0,restoringSettings=false
 function probability(){
  const c=ev.c,sum=totalRate(c)
@@ -2450,12 +2457,12 @@ function showTab(i){
  if(i===2){quickStats();offlineStatus()}
 }
 function refresh(openId){
- const y=panel.scrollTop,opened=[...panel.querySelectorAll('.editGrade[aria-expanded=true]')].map(n=>n.closest('.prizeEdit').dataset.pid)
+ const y=panel.scrollTop,opened=openId||panel.querySelector('.editGrade[aria-expanded=true]')?.closest('.prizeEdit').dataset.pid
  const foldKey=n=>(n.closest('[data-pid]')?.dataset.pid||'')+'|'+n.querySelector('summary').textContent
  const openFolds=new Set([...panel.querySelectorAll('.fold[open]')].map(foldKey))
  showTab(tab)
  panel.querySelectorAll('.fold').forEach(n=>n.open=openFolds.has(foldKey(n)))
- panel.querySelectorAll('.prizeEdit').forEach(n=>expandGrade(n,n.dataset.pid===openId||opened.includes(n.dataset.pid)))
+ panel.querySelectorAll('.prizeEdit').forEach(n=>expandGrade(n,n.dataset.pid===opened))
  panel.scrollTop=y
 }
 $('nav').onclick=e=>{
@@ -2471,12 +2478,19 @@ function setBusy(value){
 async function task(fn){
  if(loading)return
  setBusy(true)
- try{await stockWrites;await fn()}catch(e){alert(e.message||'処理できませんでした。')}finally{setBusy(false)}
+ try{await fn()}catch(e){alert(e.message||'処理できませんでした。')}finally{setBusy(false)}
 }
 panel.oninput=e=>{
  const el=e.target,k=el.dataset.field,kind=quantityType(el)
  if(kind){
   if(!loading&&el.value!=='')setQuantity(el.closest('.prizeEdit'),kind,el.valueAsNumber,el)
+  return
+ }
+ if(el.matches('.quantityLimit input')){
+  const line=el.closest('.prizeEdit')
+  const p=ev.c.prizes.find(row=>row.id===line.dataset.pid)
+  p.limited=el.checked
+  dirty=true;updateEditor(line);probability();stockNotice()
   return
  }
  if(!k)return
@@ -2507,22 +2521,37 @@ function supplyAction(cmd,id,amount,button){
  if(!event||restoringSettings||restored[ev.id])return
  const stamp=performance.now(),operation=[cmd,id,amount].join(':')
  if(operation===lastOperation&&stamp-lastAt<420)return
- if(cmd==='resetStock'&&!confirm(prize.name+'の在庫を保存済みの初期個数（'+prize.initial+'個）に戻しますか？\n当選数と履歴は変わりません。'))return
+ // Refill against the values staff see. Never commit pending stock edits as a side effect.
+ function stockChanged(p){
+  const saved=event.c.prizes.find(row=>row.id===p.id)
+  return !saved||saved.limited!==p.limited||saved.initial!==p.initial||event.inventory[p.id]!==ev.inventory[p.id]
+ }
+ const batch=cmd==='resetAllStock'
+ const staged=batch?ev.c.prizes.some(stockChanged)||event.c.prizes.some(p=>p.limited&&!ev.c.prizes.some(row=>row.id===p.id)):
+  cmd!=='resetWins'&&(stockChanged(prize)||cmd==='undoStock'&&JSON.stringify(ev.undo)!==JSON.stringify(event.undo))
+ const notice=staged?'\nこの補充は「設定を保存」で確定します。':''
+ if(cmd==='resetStock'&&!confirm(prize.name+'の在庫を初期個数（'+prize.initial+'個）に戻しますか？\n当選数と履歴は変わりません。'+notice))return
  if(cmd==='resetWins'&&!confirm('全等級の当選済み個数を0にしますか？\n残り在庫、抽選履歴、抽選回数は変わりません。'))return
- if(cmd==='resetAllStock'&&!confirm('個数制限のある全景品を、それぞれの初期数まで補充しますか？\n無制限の景品、当選数、履歴は変わりません。'))return
+ if(batch&&!confirm('個数制限のある全景品を、それぞれの初期数まで補充しますか？\n無制限の景品、当選数、履歴は変わりません。'+notice))return
  lastOperation=operation;lastAt=performance.now()
  task(async()=>{
-  // Use the limits shown in the current event. Never commit draft grade settings here.
-  const targets=cmd==='resetAllStock'?new Set(ev.c.prizes.filter(p=>p.limited).map(p=>p.id)):null
-  const message=await changeStock(ev.id,cmd,id,+amount,draft.rev,targets)
-  // Merge only the committed operation. Keep draft edits and pending history changes.
+  if(staged){
+   const message=applyStockAction(ev,cmd,id,+amount)
+   dirty=true
+   refreshStock()
+   stockNotice(message+'（設定を保存で確定）')
+   return
+  }
+  const message=await changeStock(ev.id,cmd,id,+amount,draft.rev)
   const saved=savedEvent()
   if(cmd==='resetWins')ev.winBaseline=copy(saved.winBaseline)
-  else if(cmd==='resetAllStock'){
-   for(const item of ev.c.prizes)if(targets.has(item.id))ev.inventory[item.id]=saved.inventory[item.id]??item.initial
-  }else ev.inventory[id]=saved.inventory[id]
-  if(saved.undo)ev.undo=copy(saved.undo)
-  else delete ev.undo
+  else{
+   if(batch){
+    for(const item of ev.c.prizes)if(item.limited)ev.inventory[item.id]=saved.inventory[item.id]
+   }else ev.inventory[id]=saved.inventory[id]
+   if(saved.undo)ev.undo=copy(saved.undo)
+   else delete ev.undo
+  }
   draft.rev=state.rev
   refreshStock()
   stockNotice(message)
@@ -2611,9 +2640,11 @@ $('#preview').onclick=()=>{
 }
 $('#demo').addEventListener('close',()=>{if(!locked)touchAdmin()})
 $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").onclick=e=>{
+ const cell=e.target.closest('.stockCell')
+ if(cell&&!loading)return openStockPanel(cell)
  const step=e.target.closest('[data-step-stock]')
  if(step&&!loading){
-  const line=step.closest('.prizeEdit'),kind=step.parentElement.dataset.kind
+  const line=step.closest('.prizeEdit'),kind=step.closest('.quantityPanel').dataset.kind
   const p=ev.c.prizes.find(row=>row.id===line.dataset.pid)
   return setQuantity(line,kind,(kind==='initial'?p.initial:remaining(ev,p))+Number(step.dataset.stepStock))
  }
@@ -2623,6 +2654,7 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
  if(cmd==='theme')return previewSeason(arg)
  if(cmd==='resetTheme')return applySeason('standard',false)
  if(['supply','custom','undoStock','resetStock','resetAllStock','resetWins'].includes(cmd))return supplyAction(cmd,arg,numText,button)
+ if(cmd==='closeStock')return closeStockPanel(true)
  if(cmd==='previewStock')return $('#preview').click()
  if(cmd==='editPrize'){
   const line=panel.querySelector('[data-pid="'+arg+'"]')
@@ -2716,7 +2748,7 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.8.0')
+  const cache=await caches.open('garapon:'+reg.scope+':2.9.0')
   el.textContent=reg.active&&(await cache.keys()).length>=28?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
