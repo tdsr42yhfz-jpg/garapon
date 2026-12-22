@@ -58,7 +58,7 @@ function render(root,c,imgs){
   stopTurning()
   if(crank.event!==state.active||!c.handle||!c.drag){
    crank.event=state.active
-   crank.angle=crank.progress=0
+   crank.reset()
   }
  }
  root.dataset.size=c.size*.092*c.text/100
@@ -93,20 +93,22 @@ function render(root,c,imgs){
  btn.onclick=()=>{if(!crank.release)draw(crank.angle)}
  if(c.drag&&c.handle)bindCrank(handle)
 }
-// SVG angles increase clockwise. Keep the physical angle separate from the
-// counter so that the knob can turn freely even at zero progress.
-// Allow only sub-pixel rounding when client coordinates cross SVG transforms.
-const turnEpsilon=.0001
-const crank={angle:0,progress:0,event:null,release:null}
+// Positive SVG angles are clockwise. The furthest clockwise position is the
+// zero of the ratchet. Progress comes from the same unwrapped angle as the arm.
+const turnEpsilon=.0001,releaseDegrees=3*360
+const crank={
+ angle:0,origin:0,event:null,release:null,
+ get progress(){return this.origin-this.angle},
+ reset(){this.angle=this.origin=0}
+}
 function stopTurning(){crank.release?.()}
 addEventListener('blur',stopTurning)
-addEventListener('resize',stopTurning)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTurning()})
 function bindCrank(handle){
  const svg=handle.ownerSVGElement,arrow=svg.querySelector('.arrow')
  if(crank.progress>0)arrow.style.visibility='hidden'
  const loose=!!svg.querySelector('.inside')
- let pointer=null,inverse,lastAngle,lastTime,frame=0,lastMove=0,painted=crank.angle
+ let pointer=null,inverse,previous,lastTime,frame=0,lastMove=0,painted=crank.angle
  function paint(){
   frame=0
   if(!svg.isConnected||busy)return
@@ -114,29 +116,35 @@ function bindCrank(handle){
    rotate(game,crank.angle)
    painted=crank.angle
   }else if(loose)tumble(svg,painted)
-  // Only the loose balls coast after the hand stops, never the drum itself.
   if(loose&&performance.now()-lastMove<750)frame=requestAnimationFrame(paint)
  }
+ function resize(){
+  // Mobile browser controls can resize the viewport in the middle of a turn.
+  // Map both pointer positions through the new matrix on the next sample.
+  inverse=null
+ }
  function sample(point){
-  const x=inverse.a*point.clientX+inverse.c*point.clientY+inverse.e-340
-  const y=inverse.b*point.clientX+inverse.d*point.clientY+inverse.f-205
-  // A finger crossing the axle has no well-defined angle.
-  if(x*x+y*y<32*32){lastAngle=null;return}
-  const angle=Math.atan2(y,x)*180/Math.PI
-  const delta=lastAngle===null?0:(angle-lastAngle+540)%360-180
-  lastAngle=angle
+  if(!previous){previous=point;return}
+  if(point.clientX===previous.clientX&&point.clientY===previous.clientY)return
+  inverse??=svg.getScreenCTM().inverse()
+  const m=inverse
+  const ax=m.a*previous.clientX+m.c*previous.clientY+m.e-340
+  const ay=m.b*previous.clientX+m.d*previous.clientY+m.f-205
+  const bx=m.a*point.clientX+m.c*point.clientY+m.e-340
+  const by=m.b*point.clientX+m.d*point.clientY+m.f-205
+  previous=point
+  if(ax*ax+ay*ay<32*32||bx*bx+by*by<32*32)return
+  // Signed angle between successive vectors, continuous across 0/360.
+  const delta=Math.atan2(ax*by-ay*bx,ax*bx+ay*by)*180/Math.PI
   if(!delta||Math.abs(delta)>180-turnEpsilon)return
-  const next=crank.progress-delta
-  if(delta<0&&next>=1080-turnEpsilon){
-   // Stop on the exact crossing, not the end of a fast or batched sample.
-   crank.angle-=1080-crank.progress
-   crank.progress=0
-   finish()
+  crank.angle+=delta
+  crank.origin=Math.max(crank.origin,crank.angle)
+  if(delta<0&&crank.progress>=releaseDegrees-turnEpsilon){
+   crank.angle=crank.origin-releaseDegrees
+   // draw takes the single-draw lock synchronously, before releasing the pointer.
    draw(crank.angle,null,true)
    return
   }
-  crank.progress=Math.max(0,next)
-  crank.angle+=delta
   const dt=point.timeStamp-lastTime
   lastTime=point.timeStamp
   lastMove=performance.now()
@@ -146,44 +154,53 @@ function bindCrank(handle){
  function move(e){
   if(pointer!==e.pointerId)return
   if(busy||!svg.isConnected||!$('#pin').hidden||admin.open){finish();return}
-  // Process every hardware position, but paint at most once per display frame.
+  // Integrate all samples in order, including a final motion on lift.
   for(const point of e.getCoalescedEvents?.()||[]){
    sample(point)
    if(pointer===null)return
   }
   sample(e)
  }
- function finish(){
-  const id=pointer
-  if(id===null)return
-  pointer=null
-  crank.release=null
-  stopTurnSound()
-  if(handle.hasPointerCapture(id))handle.releasePointerCapture(id)
-  if(frame)cancelAnimationFrame(frame)
-  paint()
-  arrow.style.visibility=crank.progress>0?'hidden':''
- }
- handle.onpointerdown=e=>{
-  if(busy||crank.release||!e.isPrimary||e.button!==0||stopped(active(state)))return
-  e.preventDefault()
-  inverse=svg.getScreenCTM().inverse()
-  handle.setPointerCapture(e.pointerId)
-  pointer=e.pointerId
-  crank.release=finish
-  arrow.style.visibility='hidden'
-  lastAngle=null;lastTime=e.timeStamp
-  prepareAudio()
-  sample(e)
- }
- handle.onpointermove=move
- handle.onpointerup=e=>{
+ function up(e){
   if(pointer!==e.pointerId)return
   audioReady()
   move(e)
   finish()
  }
- handle.onpointercancel=handle.onlostpointercapture=e=>{if(pointer===e.pointerId)finish()}
+ function cancel(e){if(pointer===e.pointerId)finish()}
+ function finish(){
+  const id=pointer
+  if(id===null)return
+  pointer=previous=null
+  crank.release=null
+  removeEventListener('pointermove',move,true)
+  removeEventListener('pointerup',up,true)
+  removeEventListener('pointercancel',cancel,true)
+  removeEventListener('resize',resize)
+  if(frame)cancelAnimationFrame(frame)
+  frame=0
+  // A browser may already have retired this pointer or suspended the sound.
+  // Neither cleanup operation is allowed to abort a draw.
+  try{if(handle.hasPointerCapture(id))handle.releasePointerCapture(id)}catch{}
+  try{stopTurnSound()}catch{}
+  if(!busy)paint()
+  arrow.style.visibility=crank.progress>0?'hidden':''
+ }
+ handle.onpointerdown=e=>{
+  if(busy||crank.release||!e.isPrimary||e.button!==0||stopped(active(state)))return
+  e.preventDefault()
+  pointer=e.pointerId
+  previous=e;lastTime=e.timeStamp;inverse=null
+  crank.release=finish
+  arrow.style.visibility='hidden'
+  // Track the active ID until up/cancel, even if SVG pointer capture is lost.
+  addEventListener('pointermove',move,true)
+  addEventListener('pointerup',up,true)
+  addEventListener('pointercancel',cancel,true)
+  addEventListener('resize',resize)
+  try{handle.setPointerCapture(pointer)}catch{}
+  prepareAudio()
+ }
  handle.oncontextmenu=e=>e.preventDefault()
 }
 // Roll along the bore normal, then leave the drum tangentially. All positions
@@ -222,7 +239,7 @@ function marbleMotion(svg,color){
   ball.setAttribute('visibility','visible')
   shadow.setAttribute('cx',cx)
   shadow.setAttribute('opacity',.83*Math.exp(-Math.max(0,ground-cy)/18))
-  return t>=impact
+  return {released:t>=release,landed:t>=impact}
  }
 }
 let audition=false
@@ -236,8 +253,7 @@ async function draw(from=0,forced=null,manual=false){
   p=forced||(config.test?choose(active(state)):await commitDraw())
   if(!p)throw Error('抽選終了')
  }catch(e){busy=false;alert(e.message);location.reload();return}
- crank.angle=crank.progress=0
- if(!config.animate){celebrate(p);return}
+ if(!config.animate){crank.reset();celebrate(p);return}
  // Normally the bore is already at the tray after three full turns.
  // Turning past zero clockwise can change the starting phase. Only then
  // finish the short leftward travel necessary to align the outlet.
@@ -249,22 +265,30 @@ async function draw(from=0,forced=null,manual=false){
  game.querySelector('.arrow').style.visibility='hidden'
  game.querySelector('.start').disabled=true
  game.querySelector('.start span').textContent='抽選中…'
- const place=marbleMotion(game.querySelector('.machine'),p.color)
+ const svg=game.querySelector('.machine')
+ const place=marbleMotion(svg,p.color)
  if(d)play('spin',d)
- let fallingAt=null,landed=false
+ let lastDropFrame=null,dropTime=0,landed=false,emitted=false
  const start=performance.now()
  function frame(now){
   const t=Math.max(0,(now-start)/1000),s=d?Math.min(1,t/d):1
-  rotate(game,from+(end-from)*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)))
+  if(lastDropFrame===null)rotate(game,from+(end-from)*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)))
+  else if(svg.bodies)tumble(svg,end)
   if(t>=d){
-   // Always start inside the bore, even after a delayed frame at spin-down.
-   if(fallingAt===null){fallingAt=now;play('fall')}
-   if(place((now-fallingAt)/(1000*fall))&&!landed){play('tray');landed=true}
+   if(lastDropFrame===null){lastDropFrame=now;play('fall')}
+   // A delayed first frame must not skip straight from the bore to the result.
+   const step=Math.max(0,now-lastDropFrame)/(1000*fall)
+   dropTime+=manual?Math.min(.2,step):step
+   lastDropFrame=Math.max(lastDropFrame,now)
+   const ball=place(dropTime)
+   if(ball.released&&!emitted){crank.reset();emitted=true}
+   if(ball.landed&&!landed){play('tray');landed=true}
   }
-  if(fallingAt===null||now-fallingAt<1050*fall)requestAnimationFrame(frame)
+  if(dropTime<1.05)requestAnimationFrame(frame)
   else celebrate(p)
  }
- requestAnimationFrame(frame)
+ if(manual&&!d)frame(start)
+ else requestAnimationFrame(frame)
 }
 function specialPrize(c){
  const eligible=p=>p.enabled&&!p.miss
