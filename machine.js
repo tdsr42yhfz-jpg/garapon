@@ -275,7 +275,8 @@ function tumble(svg,deg){
  }
  const steps=svg.time?Math.max(1,Math.min(6,Math.round((performance.now()-svg.time)/8))):100
  svg.time=performance.now()
- const spin=(deg-svg.last)/steps*Math.PI/180
+ // Limit wall impulse on a dropped frame without discarding actual turns.
+ const spin=Math.max(-.24,Math.min(.24,(deg-svg.last)/steps*Math.PI/180))
  svg.last=deg
  const bodies=svg.bodies
  for(let j=0;j<steps;j++){

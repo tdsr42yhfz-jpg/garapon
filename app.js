@@ -54,7 +54,13 @@ function render(root,c,imgs){
  root.classList.toggle('custom',!!imgs.background)
  root.classList.toggle('banner',c.showCover&&!c.showTitle)
  root.classList.toggle('widePrizes',prizes.some(p=>p.name.length>3||p.balls>99))
- root.classList.toggle('reverse',c.direction==='ccw')
+ if(root===game){
+  stopTurning()
+  if(crank.event!==state.active||!c.handle||!c.drag){
+   crank.event=state.active
+   crank.angle=crank.progress=0
+  }
+ }
  root.dataset.size=c.size*.092*c.text/100
  const logo=c.store&&imgs.logo?'<img class="logo" alt="" src="'+imgs.logo+'">':''
  const host=c.store?escapeText(c.host.trim()):''
@@ -69,12 +75,12 @@ function render(root,c,imgs){
  (c.list?'<div class="prizes '+(prizes.length>5?'many':'')+'">'+prizes.map(p=>
  '<div class="prize">'+(imgs[p.id]?'<img class="prizeImg" src="'+imgs[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<div><small>'+escapeText(p.name)+'</small>'+(p.miss?'―':p.item?escapeText(p.item):'<strong>'+p.balls+'</strong>球')+'</div></div>').join('')+'</div>':'')+
  '<button class="start"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.8M20 5v6h-6"/></svg><span></span></button>'+
- '<div class="hint">'+(c.notice?'<button class="notice">注意事項</button>':'')+(c.guide?(c.drag&&c.handle?'<svg viewBox="0 0 24 24"><path d="M9 13V5a1.6 1.6 0 0 1 3.2 0v6-2q2-2 3 1 2-2 3 1 3-1 3 2l-1 6-2 3H10l-7-8q-.5-3 3-1l3 2ZM5 8a6 6 0 1 1 11-2"/></svg>ハンドルを回して'+(c.tap?'も抽選できます':'ください'):'ボタンをタップして抽選'):'')+'</div>'+(c.test?'<div class="test">テスト中</div>':'')
+ '<div class="hint">'+(c.notice?'<button class="notice">注意事項</button>':'')+(c.guide?(c.drag&&c.handle?'<svg viewBox="0 0 24 24"><path d="M9 13V5a1.6 1.6 0 0 1 3.2 0v6-2q2-2 3 1 2-2 3 1 3-1 3 2l-1 6-2 3H10l-7-8q-.5-3 3-1l3 2ZM5 8a6 6 0 1 1 11-2"/></svg>ハンドルを左に3回回して'+(c.tap?'も抽選できます':'ください'):'ボタンをタップして抽選'):'')+'</div>'+(c.test?'<div class="test">テスト中</div>':'')
  if(c.notice)root.querySelector('.notice').onclick=()=>{if(!busy)alert(c.notice)}
  const handle=root.querySelector('.handle')
  if(!c.handle)root.querySelector('.arm').style.display='none'
  if(!c.handle||!c.drag)root.querySelector('.arrow').style.display='none'
- rotate(root,0)
+ rotate(root,root===game?crank.angle:0)
  root.querySelectorAll('img').forEach(img=>img.onload=()=>fit(root))
  fit(root)
  const btn=root.querySelector('.start')
@@ -84,26 +90,101 @@ function render(root,c,imgs){
  const rgb=c.btn.slice(1).match(/../g).map(n=>parseInt(n,16))
  if(rgb[0]*.3+rgb[1]*.6+rgb[2]*.1<130)btn.style.color='white'
  fit(root);if(root!==game)return
- btn.onclick=()=>draw(0)
- if(!c.drag||!c.handle)return
- let initial
- function angle(e){
-  const r=game.querySelector('.arm').ownerSVGElement.getScreenCTM().inverse()
-  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(r)
-  return Math.atan2(p.y-205,p.x-340)*180/Math.PI
+ btn.onclick=()=>{if(!crank.release)draw(crank.angle)}
+ if(c.drag&&c.handle)bindCrank(handle)
+}
+// SVG angles increase clockwise. Keep the physical angle separate from the
+// counter so that the knob can turn freely even at zero progress.
+// Allow only sub-pixel rounding when client coordinates cross SVG transforms.
+const turnEpsilon=.0001
+const crank={angle:0,progress:0,event:null,release:null}
+function stopTurning(){crank.release?.()}
+addEventListener('blur',stopTurning)
+addEventListener('resize',stopTurning)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTurning()})
+function bindCrank(handle){
+ const svg=handle.ownerSVGElement,arrow=svg.querySelector('.arrow')
+ if(crank.progress>0)arrow.style.visibility='hidden'
+ const loose=!!svg.querySelector('.inside')
+ let pointer=null,inverse,lastAngle,lastTime,frame=0,lastMove=0,painted=crank.angle
+ function paint(){
+  frame=0
+  if(!svg.isConnected||busy)return
+  if(crank.angle!==painted){
+   rotate(game,crank.angle)
+   painted=crank.angle
+  }else if(loose)tumble(svg,painted)
+  // Only the loose balls coast after the hand stops, never the drum itself.
+  if(loose&&performance.now()-lastMove<750)frame=requestAnimationFrame(paint)
+ }
+ function sample(point){
+  const x=inverse.a*point.clientX+inverse.c*point.clientY+inverse.e-340
+  const y=inverse.b*point.clientX+inverse.d*point.clientY+inverse.f-205
+  // A finger crossing the axle has no well-defined angle.
+  if(x*x+y*y<32*32){lastAngle=null;return}
+  const angle=Math.atan2(y,x)*180/Math.PI
+  const delta=lastAngle===null?0:(angle-lastAngle+540)%360-180
+  lastAngle=angle
+  if(!delta||Math.abs(delta)>180-turnEpsilon)return
+  const next=crank.progress-delta
+  if(delta<0&&next>=1080-turnEpsilon){
+   // Stop on the exact crossing, not the end of a fast or batched sample.
+   crank.angle-=1080-crank.progress
+   crank.progress=0
+   finish()
+   draw(crank.angle,null,true)
+   return
+  }
+  crank.progress=Math.max(0,next)
+  crank.angle+=delta
+  const dt=point.timeStamp-lastTime
+  lastTime=point.timeStamp
+  lastMove=performance.now()
+  soundTurn(Math.abs(delta)*1000/Math.max(4,dt))
+  if(!frame)frame=requestAnimationFrame(paint)
+ }
+ function move(e){
+  if(pointer!==e.pointerId)return
+  if(busy||!svg.isConnected||!$('#pin').hidden||admin.open){finish();return}
+  // Process every hardware position, but paint at most once per display frame.
+  for(const point of e.getCoalescedEvents?.()||[]){
+   sample(point)
+   if(pointer===null)return
+  }
+  sample(e)
+ }
+ function finish(){
+  const id=pointer
+  if(id===null)return
+  pointer=null
+  crank.release=null
+  stopTurnSound()
+  if(handle.hasPointerCapture(id))handle.releasePointerCapture(id)
+  if(frame)cancelAnimationFrame(frame)
+  paint()
+  arrow.style.visibility=crank.progress>0?'hidden':''
  }
  handle.onpointerdown=e=>{
-  if(busy||stop||!e.isPrimary)return
+  if(busy||crank.release||!e.isPrimary||e.button!==0||stopped(active(state)))return
+  e.preventDefault()
+  inverse=svg.getScreenCTM().inverse()
+  handle.setPointerCapture(e.pointerId)
+  pointer=e.pointerId
+  crank.release=finish
+  arrow.style.visibility='hidden'
+  lastAngle=null;lastTime=e.timeStamp
   prepareAudio()
-  initial=angle(e);handle.setPointerCapture(e.pointerId)
+  sample(e)
  }
- handle.onpointermove=e=>{
-  if(!handle.hasPointerCapture(e.pointerId)||busy||initial==null)return
-  const delta=(angle(e)-initial+540)%360-180
-  if(c.animate)rotate(root,delta)
-  if(Math.abs(delta)>22){initial=null;draw(delta)}
+ handle.onpointermove=move
+ handle.onpointerup=e=>{
+  if(pointer!==e.pointerId)return
+  audioReady()
+  move(e)
+  finish()
  }
- handle.onlostpointercapture=()=>{if(!busy)rotate(root,0);initial=null}
+ handle.onpointercancel=handle.onlostpointercapture=e=>{if(pointer===e.pointerId)finish()}
+ handle.oncontextmenu=e=>e.preventDefault()
 }
 // Roll along the bore normal, then leave the drum tangentially. All positions
 // use the machine's SVG coordinates, including the shadow on the felt.
@@ -145,26 +226,35 @@ function marbleMotion(svg,color){
  }
 }
 let audition=false
-async function draw(from=0,forced=null){
+async function draw(from=0,forced=null,manual=false){
  if(busy||!$('#pin').hidden||$('#admin').open)return
  busy=true;stopGearPress()
- prepareAudio();play('click')
+ stopTurning()
+ prepareAudio();if(!manual)play('click')
  let p
  try{
   p=forced||(config.test?choose(active(state)):await commitDraw())
   if(!p)throw Error('抽選終了')
  }catch(e){busy=false;alert(e.message);location.reload();return}
+ crank.angle=crank.progress=0
  if(!config.animate){celebrate(p);return}
- const d=config.duration,fall=100/config.drop
+ // Normally the bore is already at the tray after three full turns.
+ // Turning past zero clockwise can change the starting phase. Only then
+ // finish the short leftward travel necessary to align the outlet.
+ const turns=Math.max(1,Math.round(config.duration*config.speed/100))
+ const phase=((from%360)+360)%360
+ const align=phase<turnEpsilon||360-phase<turnEpsilon?0:phase
+ const end=manual?360*Math.round((from-align)/360):360*(Math.round(from/360)+(config.direction==='ccw'?-turns:turns))
+ const d=manual?(align?Math.max(.12,align/720):0):config.duration,fall=100/config.drop
  game.querySelector('.arrow').style.visibility='hidden'
  game.querySelector('.start').disabled=true
  game.querySelector('.start span').textContent='抽選中…'
  const place=marbleMotion(game.querySelector('.machine'),p.color)
- play('spin',d)
+ if(d)play('spin',d)
  let fallingAt=null,landed=false
- const start=performance.now(),end=(config.direction==='ccw'?-1:1)*360*Math.max(1,Math.round(d*config.speed/100))
+ const start=performance.now()
  function frame(now){
-  const t=Math.max(0,(now-start)/1000),s=Math.min(1,t/d)
+  const t=Math.max(0,(now-start)/1000),s=d?Math.min(1,t/d):1
   rotate(game,from+(end-from)*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)))
   if(t>=d){
    // Always start inside the bore, even after a delayed frame at spin-down.

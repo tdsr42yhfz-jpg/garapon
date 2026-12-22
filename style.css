@@ -28,7 +28,8 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 .subtitle{font-size:calc(3.15 * var(--unit));letter-spacing:.09em;font-weight:600}
 .device{width:100%;min-height:0;flex:1;margin:.8vh 0;touch-action:none}
 .machine{width:100%;height:100%;display:block;overflow:visible}
-.handle{cursor:grab;pointer-events:all}
+.handle{cursor:grab;pointer-events:all;touch-action:none;-webkit-tap-highlight-color:transparent}
+.handle:active{cursor:grabbing}
 .prizes{display:flex;width:min(95%,100 * var(--unit));justify-content:center;margin:1vh 0 3vh}
 .prize{flex:1;display:flex;justify-content:center;align-items:center;gap:calc(var(--unit)*1.3);font-size:calc(var(--unit)*2.65);font-weight:bold;line-height:1.3;position:relative}
 .prize+.prize:before{position:absolute;left:0;content:"";height:85%;width:1px;background:linear-gradient(transparent,#ffdf8580,transparent)}
@@ -93,7 +94,7 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 .stage h1{color:var(--title);font-weight:var(--bold)}
 .stage .brand,.stage .prize small{color:var(--accent)}
 .stage .start{border-radius:var(--buttonRadius)}
-.stage.reverse .arrow{transform:translateY(414px) scaleY(-1)}
+.stage .arrow{pointer-events:none;transform:translate(340px,205px) rotate(20deg) scaleY(-1) translate(-340px,-205px)}
 .heading{max-height:32%;flex-shrink:0}
 .org{height:4vh;display:flex;gap:10px;justify-content:center;align-items:center;font-weight:600;font-size:calc(2.8*var(--unit)*var(--text))}
 .org img{height:100%;max-width:30vw;object-fit:contain}

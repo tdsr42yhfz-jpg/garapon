@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2.9.0">
+<meta name="app-version" content="2.10.0">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>管理者ログイン | ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
@@ -32,7 +32,8 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 .subtitle{font-size:calc(3.15 * var(--unit));letter-spacing:.09em;font-weight:600}
 .device{width:100%;min-height:0;flex:1;margin:.8vh 0;touch-action:none}
 .machine{width:100%;height:100%;display:block;overflow:visible}
-.handle{cursor:grab;pointer-events:all}
+.handle{cursor:grab;pointer-events:all;touch-action:none;-webkit-tap-highlight-color:transparent}
+.handle:active{cursor:grabbing}
 .prizes{display:flex;width:min(95%,100 * var(--unit));justify-content:center;margin:1vh 0 3vh}
 .prize{flex:1;display:flex;justify-content:center;align-items:center;gap:calc(var(--unit)*1.3);font-size:calc(var(--unit)*2.65);font-weight:bold;line-height:1.3;position:relative}
 .prize+.prize:before{position:absolute;left:0;content:"";height:85%;width:1px;background:linear-gradient(transparent,#ffdf8580,transparent)}
@@ -97,7 +98,7 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 .stage h1{color:var(--title);font-weight:var(--bold)}
 .stage .brand,.stage .prize small{color:var(--accent)}
 .stage .start{border-radius:var(--buttonRadius)}
-.stage.reverse .arrow{transform:translateY(414px) scaleY(-1)}
+.stage .arrow{pointer-events:none;transform:translate(340px,205px) rotate(20deg) scaleY(-1) translate(-340px,-205px)}
 .heading{max-height:32%;flex-shrink:0}
 .org{height:4vh;display:flex;gap:10px;justify-content:center;align-items:center;font-weight:600;font-size:calc(2.8*var(--unit)*var(--text))}
 .org img{height:100%;max-width:30vw;object-fit:contain}
@@ -627,7 +628,7 @@ summary:after{margin-left:auto}
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.9.0</div>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.10.0</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
@@ -1072,7 +1073,8 @@ function tumble(svg,deg){
  }
  const steps=svg.time?Math.max(1,Math.min(6,Math.round((performance.now()-svg.time)/8))):100
  svg.time=performance.now()
- const spin=(deg-svg.last)/steps*Math.PI/180
+ // Limit wall impulse on a dropped frame without discarding actual turns.
+ const spin=Math.max(-.24,Math.min(.24,(deg-svg.last)/steps*Math.PI/180))
  svg.last=deg
  const bodies=svg.bodies
  for(let j=0;j<steps;j++){
@@ -1380,6 +1382,7 @@ function audioReady(){
  }catch{}
 }
 function stopSound(){
+ stopTurnSound()
  epoch++
  for(const node of playing)try{node.stop()}catch{}
  playing.clear()
@@ -1419,6 +1422,47 @@ async function play(k,length=0,c=config,data=pictures,preview=false){
    node.stop(t)
   }
  }catch{if(preview)alert('この音声を再生できません。MP3またはWAVをお試しください。')}
+}
+
+// A hand-driven spin uses the configured loop, with a short release so a
+// pause or a lost pointer never leaves the loop running.
+let turning=null
+function stopTurnSound(){
+ const track=turning
+ if(!track)return
+ turning=null
+ clearTimeout(track.timer)
+ if(!track.node)return
+ const now=audio.currentTime
+ track.amp.gain.setTargetAtTime(0,now,.012)
+ track.node.stop(now+.06)
+}
+async function soundTurn(speed){
+ if(!audio||muted||!config.spinSound||!config.volume)return
+ const track=turning??={speed:0}
+ track.speed=.65*track.speed+.35*Math.min(1250,speed)
+ clearTimeout(track.timer)
+ track.timer=setTimeout(stopTurnSound,100)
+ if(!track.node){
+  if(track.loading)return
+  track.loading=true
+  try{
+   const clip=await decode(pictures.sndspin||sources.spin)
+   if(track!==turning)return
+   const node=audio.createBufferSource(),amp=audio.createGain()
+   node.buffer=clip;node.loop=true
+   amp.gain.value=0
+   node.connect(amp).connect(audio.destination)
+   node.onended=()=>playing.delete(node)
+   node.start()
+   playing.add(node)
+   track.node=node;track.amp=amp
+  }catch{if(turning===track)stopTurnSound();return}
+ }
+ const rate=Math.min(1.65,.55+track.speed/800)
+ const gain=config.volume/100*.57*Math.min(1,Math.sqrt(track.speed/360))
+ track.node.playbackRate.setTargetAtTime(rate,audio.currentTime,.035)
+ track.amp.gain.setTargetAtTime(gain,audio.currentTime,.022)
 }
 </script><script>function photo(type,src,c){
  const {x,y,z}=c[type]
@@ -1476,7 +1520,13 @@ function render(root,c,imgs){
  root.classList.toggle('custom',!!imgs.background)
  root.classList.toggle('banner',c.showCover&&!c.showTitle)
  root.classList.toggle('widePrizes',prizes.some(p=>p.name.length>3||p.balls>99))
- root.classList.toggle('reverse',c.direction==='ccw')
+ if(root===game){
+  stopTurning()
+  if(crank.event!==state.active||!c.handle||!c.drag){
+   crank.event=state.active
+   crank.angle=crank.progress=0
+  }
+ }
  root.dataset.size=c.size*.092*c.text/100
  const logo=c.store&&imgs.logo?'<img class="logo" alt="" src="'+imgs.logo+'">':''
  const host=c.store?escapeText(c.host.trim()):''
@@ -1491,12 +1541,12 @@ function render(root,c,imgs){
  (c.list?'<div class="prizes '+(prizes.length>5?'many':'')+'">'+prizes.map(p=>
  '<div class="prize">'+(imgs[p.id]?'<img class="prizeImg" src="'+imgs[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<div><small>'+escapeText(p.name)+'</small>'+(p.miss?'―':p.item?escapeText(p.item):'<strong>'+p.balls+'</strong>球')+'</div></div>').join('')+'</div>':'')+
  '<button class="start"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.8M20 5v6h-6"/></svg><span></span></button>'+
- '<div class="hint">'+(c.notice?'<button class="notice">注意事項</button>':'')+(c.guide?(c.drag&&c.handle?'<svg viewBox="0 0 24 24"><path d="M9 13V5a1.6 1.6 0 0 1 3.2 0v6-2q2-2 3 1 2-2 3 1 3-1 3 2l-1 6-2 3H10l-7-8q-.5-3 3-1l3 2ZM5 8a6 6 0 1 1 11-2"/></svg>ハンドルを回して'+(c.tap?'も抽選できます':'ください'):'ボタンをタップして抽選'):'')+'</div>'+(c.test?'<div class="test">テスト中</div>':'')
+ '<div class="hint">'+(c.notice?'<button class="notice">注意事項</button>':'')+(c.guide?(c.drag&&c.handle?'<svg viewBox="0 0 24 24"><path d="M9 13V5a1.6 1.6 0 0 1 3.2 0v6-2q2-2 3 1 2-2 3 1 3-1 3 2l-1 6-2 3H10l-7-8q-.5-3 3-1l3 2ZM5 8a6 6 0 1 1 11-2"/></svg>ハンドルを左に3回回して'+(c.tap?'も抽選できます':'ください'):'ボタンをタップして抽選'):'')+'</div>'+(c.test?'<div class="test">テスト中</div>':'')
  if(c.notice)root.querySelector('.notice').onclick=()=>{if(!busy)alert(c.notice)}
  const handle=root.querySelector('.handle')
  if(!c.handle)root.querySelector('.arm').style.display='none'
  if(!c.handle||!c.drag)root.querySelector('.arrow').style.display='none'
- rotate(root,0)
+ rotate(root,root===game?crank.angle:0)
  root.querySelectorAll('img').forEach(img=>img.onload=()=>fit(root))
  fit(root)
  const btn=root.querySelector('.start')
@@ -1506,26 +1556,101 @@ function render(root,c,imgs){
  const rgb=c.btn.slice(1).match(/../g).map(n=>parseInt(n,16))
  if(rgb[0]*.3+rgb[1]*.6+rgb[2]*.1<130)btn.style.color='white'
  fit(root);if(root!==game)return
- btn.onclick=()=>draw(0)
- if(!c.drag||!c.handle)return
- let initial
- function angle(e){
-  const r=game.querySelector('.arm').ownerSVGElement.getScreenCTM().inverse()
-  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(r)
-  return Math.atan2(p.y-205,p.x-340)*180/Math.PI
+ btn.onclick=()=>{if(!crank.release)draw(crank.angle)}
+ if(c.drag&&c.handle)bindCrank(handle)
+}
+// SVG angles increase clockwise. Keep the physical angle separate from the
+// counter so that the knob can turn freely even at zero progress.
+// Allow only sub-pixel rounding when client coordinates cross SVG transforms.
+const turnEpsilon=.0001
+const crank={angle:0,progress:0,event:null,release:null}
+function stopTurning(){crank.release?.()}
+addEventListener('blur',stopTurning)
+addEventListener('resize',stopTurning)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTurning()})
+function bindCrank(handle){
+ const svg=handle.ownerSVGElement,arrow=svg.querySelector('.arrow')
+ if(crank.progress>0)arrow.style.visibility='hidden'
+ const loose=!!svg.querySelector('.inside')
+ let pointer=null,inverse,lastAngle,lastTime,frame=0,lastMove=0,painted=crank.angle
+ function paint(){
+  frame=0
+  if(!svg.isConnected||busy)return
+  if(crank.angle!==painted){
+   rotate(game,crank.angle)
+   painted=crank.angle
+  }else if(loose)tumble(svg,painted)
+  // Only the loose balls coast after the hand stops, never the drum itself.
+  if(loose&&performance.now()-lastMove<750)frame=requestAnimationFrame(paint)
+ }
+ function sample(point){
+  const x=inverse.a*point.clientX+inverse.c*point.clientY+inverse.e-340
+  const y=inverse.b*point.clientX+inverse.d*point.clientY+inverse.f-205
+  // A finger crossing the axle has no well-defined angle.
+  if(x*x+y*y<32*32){lastAngle=null;return}
+  const angle=Math.atan2(y,x)*180/Math.PI
+  const delta=lastAngle===null?0:(angle-lastAngle+540)%360-180
+  lastAngle=angle
+  if(!delta||Math.abs(delta)>180-turnEpsilon)return
+  const next=crank.progress-delta
+  if(delta<0&&next>=1080-turnEpsilon){
+   // Stop on the exact crossing, not the end of a fast or batched sample.
+   crank.angle-=1080-crank.progress
+   crank.progress=0
+   finish()
+   draw(crank.angle,null,true)
+   return
+  }
+  crank.progress=Math.max(0,next)
+  crank.angle+=delta
+  const dt=point.timeStamp-lastTime
+  lastTime=point.timeStamp
+  lastMove=performance.now()
+  soundTurn(Math.abs(delta)*1000/Math.max(4,dt))
+  if(!frame)frame=requestAnimationFrame(paint)
+ }
+ function move(e){
+  if(pointer!==e.pointerId)return
+  if(busy||!svg.isConnected||!$('#pin').hidden||admin.open){finish();return}
+  // Process every hardware position, but paint at most once per display frame.
+  for(const point of e.getCoalescedEvents?.()||[]){
+   sample(point)
+   if(pointer===null)return
+  }
+  sample(e)
+ }
+ function finish(){
+  const id=pointer
+  if(id===null)return
+  pointer=null
+  crank.release=null
+  stopTurnSound()
+  if(handle.hasPointerCapture(id))handle.releasePointerCapture(id)
+  if(frame)cancelAnimationFrame(frame)
+  paint()
+  arrow.style.visibility=crank.progress>0?'hidden':''
  }
  handle.onpointerdown=e=>{
-  if(busy||stop||!e.isPrimary)return
+  if(busy||crank.release||!e.isPrimary||e.button!==0||stopped(active(state)))return
+  e.preventDefault()
+  inverse=svg.getScreenCTM().inverse()
+  handle.setPointerCapture(e.pointerId)
+  pointer=e.pointerId
+  crank.release=finish
+  arrow.style.visibility='hidden'
+  lastAngle=null;lastTime=e.timeStamp
   prepareAudio()
-  initial=angle(e);handle.setPointerCapture(e.pointerId)
+  sample(e)
  }
- handle.onpointermove=e=>{
-  if(!handle.hasPointerCapture(e.pointerId)||busy||initial==null)return
-  const delta=(angle(e)-initial+540)%360-180
-  if(c.animate)rotate(root,delta)
-  if(Math.abs(delta)>22){initial=null;draw(delta)}
+ handle.onpointermove=move
+ handle.onpointerup=e=>{
+  if(pointer!==e.pointerId)return
+  audioReady()
+  move(e)
+  finish()
  }
- handle.onlostpointercapture=()=>{if(!busy)rotate(root,0);initial=null}
+ handle.onpointercancel=handle.onlostpointercapture=e=>{if(pointer===e.pointerId)finish()}
+ handle.oncontextmenu=e=>e.preventDefault()
 }
 // Roll along the bore normal, then leave the drum tangentially. All positions
 // use the machine's SVG coordinates, including the shadow on the felt.
@@ -1567,26 +1692,35 @@ function marbleMotion(svg,color){
  }
 }
 let audition=false
-async function draw(from=0,forced=null){
+async function draw(from=0,forced=null,manual=false){
  if(busy||!$('#pin').hidden||$('#admin').open)return
  busy=true;stopGearPress()
- prepareAudio();play('click')
+ stopTurning()
+ prepareAudio();if(!manual)play('click')
  let p
  try{
   p=forced||(config.test?choose(active(state)):await commitDraw())
   if(!p)throw Error('抽選終了')
  }catch(e){busy=false;alert(e.message);location.reload();return}
+ crank.angle=crank.progress=0
  if(!config.animate){celebrate(p);return}
- const d=config.duration,fall=100/config.drop
+ // Normally the bore is already at the tray after three full turns.
+ // Turning past zero clockwise can change the starting phase. Only then
+ // finish the short leftward travel necessary to align the outlet.
+ const turns=Math.max(1,Math.round(config.duration*config.speed/100))
+ const phase=((from%360)+360)%360
+ const align=phase<turnEpsilon||360-phase<turnEpsilon?0:phase
+ const end=manual?360*Math.round((from-align)/360):360*(Math.round(from/360)+(config.direction==='ccw'?-turns:turns))
+ const d=manual?(align?Math.max(.12,align/720):0):config.duration,fall=100/config.drop
  game.querySelector('.arrow').style.visibility='hidden'
  game.querySelector('.start').disabled=true
  game.querySelector('.start span').textContent='抽選中…'
  const place=marbleMotion(game.querySelector('.machine'),p.color)
- play('spin',d)
+ if(d)play('spin',d)
  let fallingAt=null,landed=false
- const start=performance.now(),end=(config.direction==='ccw'?-1:1)*360*Math.max(1,Math.round(d*config.speed/100))
+ const start=performance.now()
  function frame(now){
-  const t=Math.max(0,(now-start)/1000),s=Math.min(1,t/d)
+  const t=Math.max(0,(now-start)/1000),s=d?Math.min(1,t/d):1
   rotate(game,from+(end-from)*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)))
   if(t>=d){
    // Always start inside the bore, even after a delayed frame at spin-down.
@@ -2258,7 +2392,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.9.0 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.10.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -2332,6 +2466,7 @@ function cancelPin(){
 $('#pinCancel').onclick=cancelPin
 function showPin(){
  if(admin.open||!result.hidden||!config)return
+ stopTurning()
  directLogin=false
  pinInput.value=''
  pinNote.textContent=pinHint
@@ -2748,7 +2883,7 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.9.0')
+  const cache=await caches.open('garapon:'+reg.scope+':2.10.0')
   el.textContent=reg.active&&(await cache.keys()).length>=28?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
