@@ -614,3 +614,74 @@ summary:after{margin-left:auto}
 @media(max-width:600px) and (orientation:portrait){
  .heading.withShop{padding-top:max(7vh,54px)}
 }
+
+/* Shared inventory footer and near-pin probability editor. */
+#admin:not(.oddsMode) :is(#oddsPanel,#backOdds),
+#admin.oddsMode :is(nav,#stockColumns,#panel,#stockMessage,#preview,#resetWins,#restock,#cancel){display:none}
+#admin.inventoryMode #saveState{min-width:0;flex:1}
+#admin #openOdds,#admin .editOdds{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:11px;font-size:clamp(14px,3.9vw,17px);color:var(--action);font-weight:700;line-height:1.3;padding:5px}
+#admin #openOdds{min-height:54px}
+#admin #openOdds small{font-weight:500;font-size:clamp(11px,3.25vw,14px);margin:1px 0 0;color:var(--low)}
+#admin .red #openOdds{border-color:var(--alert)}
+#admin .red #openOdds small{color:var(--alert)}
+#admin .editOdds{margin:6px 0}
+#admin.inventoryMode.oddsMode header{grid-template-columns:1fr auto}
+#admin.oddsMode header h2{font-size:clamp(17px,4.7vw,22px)}
+#admin.oddsMode #backOdds{padding:0 14px;font-size:clamp(14px,3.7vw,17px)}
+#oddsPanel{--pad:clamp(10px,3.5vw,24px);padding:0 var(--pad) 6px;min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;background:var(--paper)}
+#admin #oddsPanel button,.chanceStep>div{border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--action);padding:0;line-height:1.25;font-weight:600}
+.oddsChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;gap:3px;background:var(--sheet);border-radius:14px;margin-top:14px}
+#admin #oddsPanel .oddsChoices button{min-width:0;background:transparent;border:0;color:var(--low);font-size:clamp(13px,3.55vw,17px);min-height:50px;word-break:keep-all}
+.oddsChoices small{display:block;font-size:.8em}
+#admin #oddsPanel button[aria-pressed=true]{background:var(--action);color:var(--paper);box-shadow:0 2px 5px #002b191a}
+#oddsHint{font-size:clamp(12px,3.4vw,15px);margin:8px 0 12px;color:var(--low);text-align:center;line-height:1.5}
+.oddsActions{display:grid;grid-template-columns:1.45fr 1fr 1.24fr;gap:7px;margin:0 0 10px;font-size:clamp(12px,3.5vw,16px)}
+#admin #oddsPanel [data-balance=adjust]{color:var(--action);background:var(--chip);border-color:var(--chip)}
+.chance{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1.45fr) 180px 48px;gap:0 14px;align-items:center;padding:12px 0;border-top:var(--border)}
+.chanceName{overflow-wrap:anywhere;line-height:1.35}
+.chanceName b{display:block;font-size:17px;border-left:5px solid;border-radius:2px;padding-left:7px}
+.chanceName small{display:block;font-size:13px;color:var(--low);margin-top:3px}
+.chanceName .effective{color:var(--action);font-weight:600}
+.chanceName small:empty{display:none}
+.chanceRange{width:100%;min-width:0;min-height:44px;margin:0;padding:0;cursor:pointer;accent-color:var(--action);background:none;border:0}
+.chanceStep{display:grid;align-items:center;grid-template-columns:44px minmax(0,1fr) 44px;gap:3px}
+.chanceStep>div{display:flex;align-items:center}
+.chanceStep span{font-size:14px;color:var(--low);margin-right:5px}
+.chanceStep input[type=number]{appearance:textfield;-moz-appearance:textfield;width:100%;min-width:0;min-height:43px;color:var(--ink);font:700 18px Arial,sans-serif;text-align:center;padding:0;background:none;border:none;border-radius:9px}
+.chanceValue[aria-invalid=true]{outline:2px solid var(--alert)}
+.chanceStep input::-webkit-inner-spin-button,.chanceStep input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#admin #oddsPanel .chanceStep button{font-size:21px;background:var(--sheet)}
+.chanceLock{display:grid;justify-items:center;align-content:center;font-size:11px}
+.chanceLock[aria-pressed=false] .shackle{transform:translate(8px,-2px)}
+.chance input:disabled{-webkit-text-fill-color:currentColor;opacity:.7}
+.chanceRange:disabled{opacity:.45}
+@media(max-width:585px){
+ .chance{grid-template-columns:minmax(0,1fr) 168px 44px;padding:8px 0 0;column-gap:7px}
+ .chanceRange{grid-row:2;grid-column:1/-1}
+ .chanceName small{font-size:12px}
+ .chanceStep input[type=number]{font-size:16px}
+ .oddsActions{gap:5px}
+}
+@media(max-width:365px){
+ #oddsPanel{--pad:7px}
+ .oddsChoices{gap:1px}
+ #admin #oddsPanel .oddsChoices button{font-size:12px}
+ .chance{column-gap:4px;grid-template-columns:minmax(0,1fr) 162px 44px}
+ .chanceName small{font-size:11px}
+ .chanceStep span{margin-right:3px}
+}
+@media(max-height:720px){
+ #admin #openOdds{min-height:44px;padding:3px 1px}
+ .oddsChoices{margin-top:6px}
+ #oddsHint{margin:4px 0}
+ .oddsActions{margin-bottom:5px}
+ .chance{padding-block:5px}
+}
+@media(max-height:720px) and (max-width:585px){
+ .chance{padding-block:4px 0}
+ .chanceRange{min-height:35px}
+}
+@media(max-height:480px) and (min-width:600px){
+ .oddsChoices small{display:inline}
+ #admin #oddsPanel .oddsChoices button{min-height:42px}
+}

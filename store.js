@@ -148,6 +148,8 @@ function distribution(ev){
   const weight=done||!p.enabled||!(left>0)||!(p.rate>0)?0:Math.round(100*p.rate)
   return {...p,left,weight}
  })
+ // An enabled miss must not keep the event running once all prizes are gone.
+ if(!list.some(p=>p.enabled&&!p.miss&&p.left>0))for(const p of list)p.weight=0
  const total=list.reduce((a,p)=>a+p.weight,0)
  for(const p of list)p.chance=total?p.weight/total:0
  return {list,total,mean:list.reduce((a,p)=>a+p.chance*p.balls,0)}

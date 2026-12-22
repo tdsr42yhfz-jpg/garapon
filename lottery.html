@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2.10.2">
+<meta name="app-version" content="2.11.0">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
@@ -618,6 +618,77 @@ summary:after{margin-left:auto}
 @media(max-width:600px) and (orientation:portrait){
  .heading.withShop{padding-top:max(7vh,54px)}
 }
+
+/* Shared inventory footer and near-pin probability editor. */
+#admin:not(.oddsMode) :is(#oddsPanel,#backOdds),
+#admin.oddsMode :is(nav,#stockColumns,#panel,#stockMessage,#preview,#resetWins,#restock,#cancel){display:none}
+#admin.inventoryMode #saveState{min-width:0;flex:1}
+#admin #openOdds,#admin .editOdds{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:11px;font-size:clamp(14px,3.9vw,17px);color:var(--action);font-weight:700;line-height:1.3;padding:5px}
+#admin #openOdds{min-height:54px}
+#admin #openOdds small{font-weight:500;font-size:clamp(11px,3.25vw,14px);margin:1px 0 0;color:var(--low)}
+#admin .red #openOdds{border-color:var(--alert)}
+#admin .red #openOdds small{color:var(--alert)}
+#admin .editOdds{margin:6px 0}
+#admin.inventoryMode.oddsMode header{grid-template-columns:1fr auto}
+#admin.oddsMode header h2{font-size:clamp(17px,4.7vw,22px)}
+#admin.oddsMode #backOdds{padding:0 14px;font-size:clamp(14px,3.7vw,17px)}
+#oddsPanel{--pad:clamp(10px,3.5vw,24px);padding:0 var(--pad) 6px;min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;background:var(--paper)}
+#admin #oddsPanel button,.chanceStep>div{border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--action);padding:0;line-height:1.25;font-weight:600}
+.oddsChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;gap:3px;background:var(--sheet);border-radius:14px;margin-top:14px}
+#admin #oddsPanel .oddsChoices button{min-width:0;background:transparent;border:0;color:var(--low);font-size:clamp(13px,3.55vw,17px);min-height:50px;word-break:keep-all}
+.oddsChoices small{display:block;font-size:.8em}
+#admin #oddsPanel button[aria-pressed=true]{background:var(--action);color:var(--paper);box-shadow:0 2px 5px #002b191a}
+#oddsHint{font-size:clamp(12px,3.4vw,15px);margin:8px 0 12px;color:var(--low);text-align:center;line-height:1.5}
+.oddsActions{display:grid;grid-template-columns:1.45fr 1fr 1.24fr;gap:7px;margin:0 0 10px;font-size:clamp(12px,3.5vw,16px)}
+#admin #oddsPanel [data-balance=adjust]{color:var(--action);background:var(--chip);border-color:var(--chip)}
+.chance{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1.45fr) 180px 48px;gap:0 14px;align-items:center;padding:12px 0;border-top:var(--border)}
+.chanceName{overflow-wrap:anywhere;line-height:1.35}
+.chanceName b{display:block;font-size:17px;border-left:5px solid;border-radius:2px;padding-left:7px}
+.chanceName small{display:block;font-size:13px;color:var(--low);margin-top:3px}
+.chanceName .effective{color:var(--action);font-weight:600}
+.chanceName small:empty{display:none}
+.chanceRange{width:100%;min-width:0;min-height:44px;margin:0;padding:0;cursor:pointer;accent-color:var(--action);background:none;border:0}
+.chanceStep{display:grid;align-items:center;grid-template-columns:44px minmax(0,1fr) 44px;gap:3px}
+.chanceStep>div{display:flex;align-items:center}
+.chanceStep span{font-size:14px;color:var(--low);margin-right:5px}
+.chanceStep input[type=number]{appearance:textfield;-moz-appearance:textfield;width:100%;min-width:0;min-height:43px;color:var(--ink);font:700 18px Arial,sans-serif;text-align:center;padding:0;background:none;border:none;border-radius:9px}
+.chanceValue[aria-invalid=true]{outline:2px solid var(--alert)}
+.chanceStep input::-webkit-inner-spin-button,.chanceStep input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#admin #oddsPanel .chanceStep button{font-size:21px;background:var(--sheet)}
+.chanceLock{display:grid;justify-items:center;align-content:center;font-size:11px}
+.chanceLock[aria-pressed=false] .shackle{transform:translate(8px,-2px)}
+.chance input:disabled{-webkit-text-fill-color:currentColor;opacity:.7}
+.chanceRange:disabled{opacity:.45}
+@media(max-width:585px){
+ .chance{grid-template-columns:minmax(0,1fr) 168px 44px;padding:8px 0 0;column-gap:7px}
+ .chanceRange{grid-row:2;grid-column:1/-1}
+ .chanceName small{font-size:12px}
+ .chanceStep input[type=number]{font-size:16px}
+ .oddsActions{gap:5px}
+}
+@media(max-width:365px){
+ #oddsPanel{--pad:7px}
+ .oddsChoices{gap:1px}
+ #admin #oddsPanel .oddsChoices button{font-size:12px}
+ .chance{column-gap:4px;grid-template-columns:minmax(0,1fr) 162px 44px}
+ .chanceName small{font-size:11px}
+ .chanceStep span{margin-right:3px}
+}
+@media(max-height:720px){
+ #admin #openOdds{min-height:44px;padding:3px 1px}
+ .oddsChoices{margin-top:6px}
+ #oddsHint{margin:4px 0}
+ .oddsActions{margin-bottom:5px}
+ .chance{padding-block:5px}
+}
+@media(max-height:720px) and (max-width:585px){
+ .chance{padding-block:4px 0}
+ .chanceRange{min-height:35px}
+}
+@media(max-height:480px) and (min-width:600px){
+ .oddsChoices small{display:inline}
+ #admin #oddsPanel .oddsChoices button{min-height:42px}
+}
 </style>
 </head><body>
 <main id="game" class="stage"></main>
@@ -628,7 +699,7 @@ summary:after{margin-left:auto}
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.10.2</div>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.11.0</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
@@ -636,10 +707,11 @@ summary:after{margin-left:auto}
 </form></div>
 <dialog id="admin">
 <header><button id="cancel">閉じる</button><h2>設定</h2>
-<button id="resetWins" data-action="resetWins">当選済み<br>一括リセット</button><button id="restock" data-action="resetAllStock">一括補充</button><button id="preview">プレビュー</button></header>
+<button id="backOdds">在庫に戻る</button><button id="resetWins" data-action="resetWins">当選済み<br>一括リセット</button><button id="restock" data-action="resetAllStock">一括補充</button><button id="preview">プレビュー</button></header>
 <nav aria-label="設定カテゴリー"></nav>
 <div id="stockColumns"><span>等級・景品</span><span>初期</span><span>当選済</span><span>残り</span></div>
 <section id="panel"></section>
+<section id="oddsPanel" aria-label="当選確率の設定"></section>
 <div id="stockMessage" role="status"></div>
 <footer id="saveBar"><div id="saveState" aria-live="polite"></div><button id="save">設定を保存</button></footer>
 <dialog id="calendar" aria-labelledby="dateTitle"></dialog>
@@ -1260,6 +1332,8 @@ function distribution(ev){
   const weight=done||!p.enabled||!(left>0)||!(p.rate>0)?0:Math.round(100*p.rate)
   return {...p,left,weight}
  })
+ // An enabled miss must not keep the event running once all prizes are gone.
+ if(!list.some(p=>p.enabled&&!p.miss&&p.left>0))for(const p of list)p.weight=0
  const total=list.reduce((a,p)=>a+p.weight,0)
  for(const p of list)p.chance=total?p.weight/total:0
  return {list,total,mean:list.reduce((a,p)=>a+p.chance*p.balls,0)}
@@ -2151,6 +2225,219 @@ function csv(){
  download('\ufeff日時,等級,景品,球数\r\n'+filtered.map(r=>[dateTime(r.time),quote(r.name),quote(r.item),r.balls].join(',')).join('\r\n'),'text/csv;charset=utf-8','抽選履歴'+today()+'.csv')
 }
 </script><script>'use strict'
+// One unit is 0.01 percentage point. The draw reads only prizes[].rate.
+// Match the near-pin profiles, with an intermediate level between hard and extreme.
+const oddsLabels=['普通（標準）','難しい','かなり難しい','激ムズ','カスタム']
+const customLevel=4
+const oddsPresets=[
+ [500,1000,1500,3000,4000],
+ [200,500,1000,2800,5500],
+ [125,325,750,2300,6500],
+ [50,150,500,1800,7500]
+]
+const oddsUnits=n=>Math.round(n*100)
+const oddsPrizes=c=>c.prizes.filter(p=>p.enabled).sort((a,b)=>Number(a.miss)-Number(b.miss))
+function presetRates(level,n){
+ if(n<2)return n?[10000]:[]
+ const weights=oddsPresets[level]
+ // Keep first prize intact and resample the other four cumulative intervals.
+ let previous=0
+ const result=[weights[0]]
+ for(let i=1;i<n;i++){
+  const x=4*i/(n-1),k=Math.floor(x)
+  const cumulative=weights.slice(1,k+1).reduce((a,b)=>a+b,0)+Math.round((x-k)*(weights[k+1]||0))
+  result.push(cumulative-previous)
+  previous=cumulative
+ }
+ return result
+}
+function oddsLevel(c){
+ if(c.drawOdds?.selected===customLevel)return customLevel
+ const list=oddsPrizes(c)
+ if(list.length<2)return c.drawOdds?.selected??customLevel
+ const match=oddsPresets.findIndex((_,level)=>presetRates(level,list.length).every((v,i)=>v/100===list[i].rate))
+ return match<0?customLevel:match
+}
+function oddsLocked(c,id){
+ return c.drawOdds?.selected===customLevel&&c.drawOdds.locks.includes(id)
+}
+function customOdds(c){
+ if(c.drawOdds?.selected!==customLevel)c.drawOdds={selected:customLevel,locks:[]}
+ return c.drawOdds
+}
+function validOdds(data){
+ return data===undefined||(
+  Number.isInteger(data?.selected)&&data.selected>=0&&data.selected<=customLevel&&
+  Array.isArray(data.locks)&&data.locks.every(safeId)&&
+  (data.custom===undefined||Array.isArray(data.custom)&&data.custom.every(row=>safeId(row?.id)&&validRate(row.rate))))
+}
+function applyPreset(c,level){
+ const list=oddsPrizes(c),values=presetRates(level,list.length)
+ list.forEach((p,i)=>p.rate=values[i]/100)
+}
+function selectOdds(c,level){
+ const was=oddsLevel(c)
+ if(level===was)return
+ if(level===customLevel){
+  const rates=new Map(c.drawOdds?.custom?.map(row=>[row.id,row.rate]))
+  const locks=c.drawOdds?.locks||[]
+  if(c.drawOdds?.custom)for(const p of c.prizes)p.rate=rates.get(p.id)??0
+  c.drawOdds={selected:level,locks}
+ }else{
+  // Keep a separate custom allocation by prize ID across preset switches.
+  if(was===customLevel)c.drawOdds={
+   selected:level,locks:c.drawOdds?.locks||[],
+   custom:c.prizes.filter(p=>validRate(p.rate)).map(p=>({id:p.id,rate:p.rate}))
+  }
+  else c.drawOdds={locks:[],...c.drawOdds,selected:level}
+  applyPreset(c,level)
+ }
+}
+// Follow configured grades, not remaining stock. Inventory only affects distribution().
+function resizeOdds(c,level){
+ if(!c.drawOdds&&level===customLevel)return
+ c.drawOdds??={selected:level,locks:[]}
+ const ids=new Set(c.prizes.map(p=>p.id))
+ c.drawOdds.locks=c.drawOdds.locks.filter(id=>ids.has(id))
+ if(c.drawOdds.custom)c.drawOdds.custom=c.drawOdds.custom.filter(p=>ids.has(p.id))
+ if(level!==customLevel)applyPreset(c,level)
+}
+// Largest remainders produce exactly 10,000 units even for e.g. three equal shares.
+function oddsShares(weights,units){
+ if(!weights.some(Boolean))weights=weights.map(()=>1)
+ const sum=weights.reduce((a,b)=>a+b,0)
+ const parts=weights.map(w=>Math.floor(w*units/sum))
+ const order=weights.map((w,i)=>({i,r:(w*units)%sum})).sort((a,b)=>b.r-a.r||a.i-b.i)
+ const extra=units-parts.reduce((a,b)=>a+b,0)
+ for(let i=0;i<extra;i++)parts[order[i].i]++
+ return parts
+}
+function balanceOdds(c,how){
+ const list=oddsPrizes(c),free=list.filter(p=>!oddsLocked(c,p.id))
+ const left=10000-list.reduce((a,p)=>a+(oddsLocked(c,p.id)?oddsUnits(p.rate):0),0)
+ if(!free.length||left<0)return
+ const normal=presetRates(0,list.length)
+ const weights=free.map(p=>how==='equal'?1:how==='normal'?normal[list.indexOf(p)]:oddsUnits(p.rate))
+ const rates=oddsShares(weights,left)
+ customOdds(c)
+ free.forEach((p,i)=>p.rate=rates[i]/100)
+}
+function oddsRow(p){
+ const title=E(p.name),detail=[p.item,!p.miss?p.balls+'球':''].filter(Boolean).join(' ')
+ return '<div class="chance" data-chance="'+p.id+'">'+
+  '<div class="chanceName"><b style="border-color:'+p.color+'">'+title+'</b><small>'+E(detail)+'</small><small class="effective"></small></div>'+
+  '<input class="chanceRange" type="range" min="0" max="100" step="0.01" aria-label="'+title+'の確率スライダー">'+
+  '<div class="chanceStep"><button type="button" data-delta="-1" aria-label="'+title+'を1ポイント下げる">−</button>'+
+  '<div><input class="chanceValue" type="number" inputmode="decimal" min="0" max="100" step="0.01" aria-label="'+title+'の当選確率（%）"><span>%</span></div>'+
+  '<button type="button" data-delta="1" aria-label="'+title+'を1ポイント上げる">＋</button></div>'+
+  '<button type="button" class="chanceLock" aria-label="'+title+'の確率を固定">'+
+  '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M12 14v3"/><path class="shackle" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span></span></button></div>'
+}
+function oddsOpen(){return admin.classList.contains('oddsMode')}
+let oddsCaller
+function openOdds(caller,id){
+ if(loading||oddsOpen())return
+ oddsCaller=caller
+ const view=$('#oddsPanel')
+ admin.classList.add('inventoryMode','oddsMode')
+ admin.querySelector('header h2').textContent='当選確率の設定'
+ $('#backOdds').textContent=tab===0?'在庫に戻る':'基本設定に戻る'
+ view.innerHTML='<div class="oddsChoices" role="group" aria-label="抽選の難易度">'+
+  oddsLabels.map((name,i)=>'<button type="button" data-level="'+i+'" aria-label="'+name+'">'+(i===0?'普通<small>（標準）</small>':i===2?'かなり<wbr>難しい':name)+'</button>').join('')+
+  '</div><p id="oddsHint"></p><div class="oddsActions">'+
+  '<button type="button" data-balance="adjust">100%に自動調整</button><button type="button" data-balance="equal">均等配分</button><button type="button" data-balance="normal">初期値に戻す</button></div>'+
+  oddsPrizes(ev.c).map(oddsRow).join('')
+ view.oninput=editOdds
+ view.onclick=clickOdds
+ view.scrollTop=0
+ paintOdds()
+ $('#backOdds').focus({preventScroll:true})
+ if(id)view.querySelector('[data-chance="'+id+'"]')?.scrollIntoView({block:'nearest'})
+}
+function leaveOdds(){
+ if(!oddsOpen())return
+ admin.classList.remove('oddsMode')
+ admin.classList.toggle('inventoryMode',tab===0)
+ admin.querySelector('header h2').textContent=tab===0?'管理者設定':'設定'
+ $('#oddsPanel').replaceChildren()
+}
+function closeOdds(){
+ leaveOdds()
+ for(const line of panel.querySelectorAll('.prizeEdit')){
+  const p=ev.c.prizes.find(p=>p.id===line.dataset.pid)
+  const input=line.querySelector('[data-field$=".rate"]')
+  input.value=Number.isFinite(p.rate)?p.rate:''
+  input.disabled=oddsLocked(ev.c,p.id)
+ }
+ probability()
+ const caller=oddsCaller?.isConnected?oddsCaller:$('#openOdds')
+ caller?.focus({preventScroll:true})
+}
+function editOdds(e){
+ if(loading)return
+ const input=e.target,row=input.closest('.chance')
+ if(!row||!input.matches('input'))return
+ const p=ev.c.prizes.find(p=>p.id===row.dataset.chance)
+ if(oddsLocked(ev.c,p.id))return
+ customOdds(ev.c)
+ p.rate=input.valueAsNumber
+ dirty=true
+ paintOdds(input)
+}
+function clickOdds(e){
+ const button=e.target.closest('button')
+ if(!button||loading)return
+ const c=ev.c,d=button.dataset
+ if(d.level!==undefined)selectOdds(c,+d.level)
+ else if(d.balance)balanceOdds(c,d.balance)
+ else{
+  const p=c.prizes.find(p=>p.id===button.closest('.chance').dataset.chance)
+  const data=customOdds(c)
+  if(d.delta){
+   p.rate=Math.min(10000,Math.max(0,oddsUnits(p.rate||0)+100*Number(d.delta)))/100
+  }else if(oddsLocked(c,p.id))data.locks=data.locks.filter(id=>id!==p.id)
+  else data.locks.push(p.id)
+ }
+ dirty=true
+ paintOdds()
+}
+function paintOdds(editing){
+ const c=ev.c,view=$('#oddsPanel'),level=oddsLevel(c),{list,total}=distribution(ev)
+ const enabled=list.filter(p=>p.enabled),locked=enabled.filter(p=>oddsLocked(c,p.id))
+ const available=enabled.some(p=>!p.miss)
+ const fixed=locked.reduce((sum,p)=>sum+oddsUnits(p.rate),0)
+ const invalid=enabled.some(p=>!validRate(p.rate))
+ const noSpace=fixed>10000||locked.length===enabled.length
+ const normalizing=enabled.some(p=>p.left===0&&p.rate>0)
+ view.querySelectorAll('[data-level]').forEach(b=>{
+  b.setAttribute('aria-pressed',String(+b.dataset.level===level))
+  b.disabled=!available
+ })
+ const hint=['標準の配分','上位が当たりにくい配分','上位がさらに当たりにくい配分','上位が最も当たりにくい配分','固定した等級は自動調整の対象外です'][level]
+ $('#oddsHint').textContent=!available?'在庫管理で景品を有効にしてください':noSpace?'調整するには固定を解除してください':hint
+ for(const b of view.querySelectorAll('[data-balance]'))b.disabled=!available||noSpace||(invalid&&b.dataset.balance==='adjust')
+ const byId=new Map(enabled.map(p=>[p.id,p]))
+ for(const row of view.querySelectorAll('.chance')){
+  const p=byId.get(row.dataset.chance),lock=oddsLocked(c,p.id)
+  const [minus,plus,button]=row.querySelectorAll('button')
+  const [range,number]=row.querySelectorAll('input')
+  button.setAttribute('aria-pressed',String(lock))
+  button.querySelector('span').textContent=lock?'固定中':'固定'
+  button.disabled=!validRate(p.rate)
+  minus.disabled=lock||p.rate<=0
+  plus.disabled=lock||p.rate>=100
+  range.disabled=number.disabled=lock
+  if(editing!==range)range.value=p.rate||0
+  range.setAttribute('aria-valuetext',range.value+'%')
+  if(editing!==number)number.value=Number.isFinite(p.rate)?p.rate:''
+  number.setAttribute('aria-invalid',String(!validRate(p.rate)))
+  const note=row.querySelector('.effective')
+  note.textContent=!p.left?'在庫切れ':normalizing&&!invalid&&total&&totalRate(c)===10000?'現在 '+Number((p.chance*100).toFixed(2))+'%':''
+  note.classList.toggle('red',!p.left)
+ }
+ probability()
+}
+</script><script>'use strict'
 const admin=$('#admin'),panel=$('#panel'),gear=$('#gear'),pinDialog=$('#pin')
 let draft,ev,assets,edit,tab=0,timer,dirty=false,loading=false,lockAt,lockTimer,savedMedia,reviewFrame
 const E=escapeText
@@ -2331,7 +2618,8 @@ function prizeEditor(p,i,visible){
  '<button type="button" class="sortGrip" aria-keyshortcuts="ArrowUp ArrowDown">'+icon('M3 6h18M3 12h18M3 18h18')+'</button></div>'+
  '<div hidden class="fields" id="fields-'+p.id+'">'+
  txt(k+'name','等級名',8)+(p.miss?'':txt(k+'item','景品内容',24)+num(k+'balls','獲得球数',9999))+
- num(k+'rate','当選確率（%）',100,0,.01)+field(k+'color','玉の色','color')+
+ field(k+'rate','当選確率（%）','number','min="0" max="100" step="0.01" inputmode="decimal"'+(oddsLocked(ev.c,p.id)?' disabled':''))+
+ (p.enabled?action('odds:'+p.id,'当選確率を設定　›','editOdds'):'')+field(k+'color','玉の色','color')+
  toggle(k+'limited','個数制限')+num(k+'initial','初期在庫数',9999999)+
  (canSupply?'<div class="individual"><div class="quick">'+[1,5,10].map(n=>action('supply:'+p.id+':'+n,'＋'+n)).join('')+action('custom:'+p.id,'個数指定')+'</div>'+
  '<div class="customSupply" hidden><input inputmode="numeric" type="number" min="1" step="1" placeholder="個数" aria-label="'+E(p.name)+'の補充個数">'+action('supply:'+p.id,'補充する')+'</div>'+
@@ -2406,6 +2694,7 @@ async function toggleFullScreen(){
 }
 function basicPage(){
  return block('音と画面',toggle('sound','効果音')+toggle('winEffects','当選演出')+field('general.mode','表示モード',{system:'端末に合わせる',light:'ライト',dark:'ダーク'})+action('full',fullScreenLabel(),'fullScreenAction'))+
+ block('当選確率',action('odds','当選確率を設定　'+oddsLabels[oddsLevel(ev.c)]+'　›','basicOdds'))+
  block('初期画面に戻るまでの待機時間',
  '<label class="row timerRow"><span>待機時間</span><input type="number" data-field="delay" aria-label="初期画面に戻るまでの待機時間" min="1" max="60" step="1" inputmode="numeric" value="'+ev.c.delay+'">秒</label>',
  '結果が表示されてから、画面をタップして戻れるまでの時間です（1〜60秒、標準2秒）。自動では戻りません。')+
@@ -2416,7 +2705,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.10.2 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.11.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -2440,6 +2729,7 @@ function checkConfig(c){
  for(const p of c.prizes){
   if(typeof p.limited!=='boolean'||!int(p.initial,0,9999999)||!safeId(p.id)||!str(p.name,8)||!p.name.trim()||!str(p.item,24)||!color(p.color)||typeof p.enabled!=='boolean'||typeof p.miss!=='boolean'||(p.miss&&p.balls!==0)||!int(p.balls,0,9999)||!int(p.limit,0,9999999)||!int(p.stock,0,9999999)||!validRate(p.rate))return '等級名・初期個数・獲得球数・確率（小数第2位まで）を確認してください。'
  }
+ if(!validOdds(c.drawOdds))return '当選確率の設定を確認してください。'
  if(totalRate(c)!==10000)return '有効な景品の確率合計を100%にしてください。'
 
 }
@@ -2575,30 +2865,44 @@ function discard(){
 $('#cancel').onclick=discard
 admin.oncancel=e=>{
  e.preventDefault()
- if(panel.querySelector('.quantityPanel'))closeStockPanel(true)
+ if(oddsOpen())closeOdds()
+ else if(panel.querySelector('.quantityPanel'))closeStockPanel(true)
  else discard()
+}
+$('#backOdds').onclick=closeOdds
+$('#saveState').onclick=e=>{
+ const b=e.target.closest('#openOdds')
+ if(b)openOdds(b)
 }
 let messageTimer,lastOperation='',lastAt=0,restoringSettings=false
 function probability(){
  const c=ev.c,sum=totalRate(c)
- const invalid=c.prizes.some(p=>p.enabled&&!validRate(p.rate))
+ const invalid=c.prizes.some(p=>!validRate(p.rate))||!c.prizes.some(p=>p.enabled&&!p.miss)
  const bad=invalid||sum!==10000
- const total=(tab===0?'抽選確率 合計 ':'確率合計 ')+(tab===0?sum/100:(sum/100).toFixed(2))+'%'
- const warning=invalid?'確率は0〜100%で小数第2位までです。':'合計を100%にしてください。'
+ const total='確率合計 '+sum/100+'%'
+ const warning=!c.prizes.some(p=>p.enabled&&!p.miss)?'景品を有効にしてください。':invalid?'確率は0〜100%で小数第2位までです。':'合計を100%にしてください。'
  const saveState=$('#saveState')
  const saved=savedEvent(),canUpdate=saved&&!restoringSettings&&!restored[ev.id]&&!loading
  $('#resetWins').disabled=!canUpdate||!!resets[ev.id]
  $('#restock').disabled=!canUpdate||!c.prizes.some(p=>p.limited)
  saveState.classList.toggle('red',bad)
- saveState.innerHTML=(bad||tab===0?'<b>'+total+'</b>':'')+(bad?'<small>'+warning+'</small>':tab===0?'':'<small>'+(dirty?'未保存の変更があります':'設定は保存済みです')+'</small>')
- if(!validDelay(c.delay)){
+ const basic=panel.querySelector('.basicOdds')
+ const label=oddsLabels[oddsLevel(c)]
+ if(basic)basic.textContent='当選確率を設定　'+label+'　›'
+ if(tab===0&&!oddsOpen()){
+  saveState.innerHTML='<button id="openOdds"><span>当選確率を設定　›</span><small>'+label+'　合計 '+sum/100+'%</small></button>'
+ }else{
+  saveState.innerHTML=(bad||oddsOpen()?'<b>'+total+'</b>':'')+(bad?'<small>'+warning+'</small>':oddsOpen()?'':'<small>'+(dirty?'未保存の変更があります':'設定は保存済みです')+'</small>')
+ }
+ if(!validDelay(c.delay)&&!oddsOpen()){
   saveState.classList.add('red')
   saveState.innerHTML='<b>初期画面に戻るまでの待機時間</b><small>1〜60秒の整数で入力してください。</small>'
  }
- $('#save').disabled=loading||bad||!validDelay(c.delay)
+ $('#save').disabled=loading||bad||!validDelay(c.delay)||draft.events.some(e=>e!==ev&&totalRate(e.c)!==10000)
  $('#cancel').textContent=tab!==0&&dirty?'キャンセル':'閉じる'
 }
 function showTab(i){
+ leaveOdds()
  cancelGradeDrag()
  tab=i;stopSound()
  admin.classList.toggle('inventoryMode',i===0)
@@ -2654,9 +2958,12 @@ panel.oninput=e=>{
  }
  if(!k)return
  const [obj,prop]=source(k)
+ const level=prop==='enabled'?oddsLevel(ev.c):null
+ if(prop==='rate')customOdds(ev.c)
  obj[prop]=el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?el.valueAsNumber:el.value
  dirty=true
  const line=el.closest('.prizeEdit')
+ if(prop==='enabled')resizeOdds(ev.c,level)
  if(k==='general.mode')document.documentElement.dataset.mode=el.value
  if(line)updateEditor(line,el)
  probability()
@@ -2726,9 +3033,8 @@ panel.onchange=e=>{
  if(el.id==='seasonAuto')return applySeason(ev.c.designTheme||'standard',el.checked)
  if(el.id==='eventChoice')return task(()=>switchEvent(el.value))
  if(el.dataset.field?.endsWith('.enabled')){
-  const [prize]=source(el.dataset.field)
   // Both miss switches control the same row. Keep the visible sort slots in sync.
-  if(prize.miss)refresh()
+  refresh()
  }
  if(!k||!file)return
  task(async()=>{
@@ -2810,6 +3116,7 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
  const button=e.target.closest('[data-action]')
  if(!button||loading)return
  const [cmd,arg,numText]=button.dataset.action.split(':'),i=Number(arg),c=ev.c,ps=c.prizes
+ if(cmd==='odds')return openOdds(button,arg)
  if(cmd==='theme')return previewSeason(arg)
  if(cmd==='resetTheme')return applySeason('standard',false)
  if(['supply','custom','undoStock','resetStock','resetAllStock','resetWins'].includes(cmd))return supplyAction(cmd,arg,numText,button)
@@ -2866,13 +3173,15 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
  }
  if(cmd==='newPrize'){
   const p={...newPrize(),limited:false,initial:0}
-  ps.push(p);dirty=true;refresh(p.id)
+  const level=oddsLevel(c)
+  ps.push(p);resizeOdds(c,level);dirty=true;refresh(p.id)
   panel.querySelector('[data-pid="'+p.id+'"]').scrollIntoView({block:'start'});return
  }
  if(cmd==='up'||cmd==='down')return stepGrade(button.closest('.prizeEdit'),cmd==='up'?-1:1)
  if(cmd==='delete'){
   if(!confirm(ps[i].name+' を削除しますか？ 過去の履歴は残ります。'))return
-  delete edit[ps[i].id];ps.splice(i,1)
+  const level=oddsLevel(c)
+  delete edit[ps[i].id];ps.splice(i,1);resizeOdds(c,level)
  }
  dirty=true;refresh()
 }
@@ -2907,8 +3216,8 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.10.2')
-  el.textContent=reg.active&&(await cache.keys()).length>=28?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
+  const cache=await caches.open('garapon:'+reg.scope+':2.11.0')
+  el.textContent=reg.active&&(await cache.keys()).length>=29?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
 if('serviceWorker' in navigator&&location.protocol!=='file:'){

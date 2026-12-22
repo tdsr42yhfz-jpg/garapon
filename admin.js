@@ -179,7 +179,8 @@ function prizeEditor(p,i,visible){
  '<button type="button" class="sortGrip" aria-keyshortcuts="ArrowUp ArrowDown">'+icon('M3 6h18M3 12h18M3 18h18')+'</button></div>'+
  '<div hidden class="fields" id="fields-'+p.id+'">'+
  txt(k+'name','等級名',8)+(p.miss?'':txt(k+'item','景品内容',24)+num(k+'balls','獲得球数',9999))+
- num(k+'rate','当選確率（%）',100,0,.01)+field(k+'color','玉の色','color')+
+ field(k+'rate','当選確率（%）','number','min="0" max="100" step="0.01" inputmode="decimal"'+(oddsLocked(ev.c,p.id)?' disabled':''))+
+ (p.enabled?action('odds:'+p.id,'当選確率を設定　›','editOdds'):'')+field(k+'color','玉の色','color')+
  toggle(k+'limited','個数制限')+num(k+'initial','初期在庫数',9999999)+
  (canSupply?'<div class="individual"><div class="quick">'+[1,5,10].map(n=>action('supply:'+p.id+':'+n,'＋'+n)).join('')+action('custom:'+p.id,'個数指定')+'</div>'+
  '<div class="customSupply" hidden><input inputmode="numeric" type="number" min="1" step="1" placeholder="個数" aria-label="'+E(p.name)+'の補充個数">'+action('supply:'+p.id,'補充する')+'</div>'+
@@ -254,6 +255,7 @@ async function toggleFullScreen(){
 }
 function basicPage(){
  return block('音と画面',toggle('sound','効果音')+toggle('winEffects','当選演出')+field('general.mode','表示モード',{system:'端末に合わせる',light:'ライト',dark:'ダーク'})+action('full',fullScreenLabel(),'fullScreenAction'))+
+ block('当選確率',action('odds','当選確率を設定　'+oddsLabels[oddsLevel(ev.c)]+'　›','basicOdds'))+
  block('初期画面に戻るまでの待機時間',
  '<label class="row timerRow"><span>待機時間</span><input type="number" data-field="delay" aria-label="初期画面に戻るまでの待機時間" min="1" max="60" step="1" inputmode="numeric" value="'+ev.c.delay+'">秒</label>',
  '結果が表示されてから、画面をタップして戻れるまでの時間です（1〜60秒、標準2秒）。自動では戻りません。')+
@@ -264,7 +266,7 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+toggle('general.icon','設定アイコンを表示')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.10.2 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 2.11.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
  const node=$('#quickStats'),rows=await historyOf(ev.id)
@@ -288,6 +290,7 @@ function checkConfig(c){
  for(const p of c.prizes){
   if(typeof p.limited!=='boolean'||!int(p.initial,0,9999999)||!safeId(p.id)||!str(p.name,8)||!p.name.trim()||!str(p.item,24)||!color(p.color)||typeof p.enabled!=='boolean'||typeof p.miss!=='boolean'||(p.miss&&p.balls!==0)||!int(p.balls,0,9999)||!int(p.limit,0,9999999)||!int(p.stock,0,9999999)||!validRate(p.rate))return '等級名・初期個数・獲得球数・確率（小数第2位まで）を確認してください。'
  }
+ if(!validOdds(c.drawOdds))return '当選確率の設定を確認してください。'
  if(totalRate(c)!==10000)return '有効な景品の確率合計を100%にしてください。'
 
 }
@@ -423,30 +426,44 @@ function discard(){
 $('#cancel').onclick=discard
 admin.oncancel=e=>{
  e.preventDefault()
- if(panel.querySelector('.quantityPanel'))closeStockPanel(true)
+ if(oddsOpen())closeOdds()
+ else if(panel.querySelector('.quantityPanel'))closeStockPanel(true)
  else discard()
+}
+$('#backOdds').onclick=closeOdds
+$('#saveState').onclick=e=>{
+ const b=e.target.closest('#openOdds')
+ if(b)openOdds(b)
 }
 let messageTimer,lastOperation='',lastAt=0,restoringSettings=false
 function probability(){
  const c=ev.c,sum=totalRate(c)
- const invalid=c.prizes.some(p=>p.enabled&&!validRate(p.rate))
+ const invalid=c.prizes.some(p=>!validRate(p.rate))||!c.prizes.some(p=>p.enabled&&!p.miss)
  const bad=invalid||sum!==10000
- const total=(tab===0?'抽選確率 合計 ':'確率合計 ')+(tab===0?sum/100:(sum/100).toFixed(2))+'%'
- const warning=invalid?'確率は0〜100%で小数第2位までです。':'合計を100%にしてください。'
+ const total='確率合計 '+sum/100+'%'
+ const warning=!c.prizes.some(p=>p.enabled&&!p.miss)?'景品を有効にしてください。':invalid?'確率は0〜100%で小数第2位までです。':'合計を100%にしてください。'
  const saveState=$('#saveState')
  const saved=savedEvent(),canUpdate=saved&&!restoringSettings&&!restored[ev.id]&&!loading
  $('#resetWins').disabled=!canUpdate||!!resets[ev.id]
  $('#restock').disabled=!canUpdate||!c.prizes.some(p=>p.limited)
  saveState.classList.toggle('red',bad)
- saveState.innerHTML=(bad||tab===0?'<b>'+total+'</b>':'')+(bad?'<small>'+warning+'</small>':tab===0?'':'<small>'+(dirty?'未保存の変更があります':'設定は保存済みです')+'</small>')
- if(!validDelay(c.delay)){
+ const basic=panel.querySelector('.basicOdds')
+ const label=oddsLabels[oddsLevel(c)]
+ if(basic)basic.textContent='当選確率を設定　'+label+'　›'
+ if(tab===0&&!oddsOpen()){
+  saveState.innerHTML='<button id="openOdds"><span>当選確率を設定　›</span><small>'+label+'　合計 '+sum/100+'%</small></button>'
+ }else{
+  saveState.innerHTML=(bad||oddsOpen()?'<b>'+total+'</b>':'')+(bad?'<small>'+warning+'</small>':oddsOpen()?'':'<small>'+(dirty?'未保存の変更があります':'設定は保存済みです')+'</small>')
+ }
+ if(!validDelay(c.delay)&&!oddsOpen()){
   saveState.classList.add('red')
   saveState.innerHTML='<b>初期画面に戻るまでの待機時間</b><small>1〜60秒の整数で入力してください。</small>'
  }
- $('#save').disabled=loading||bad||!validDelay(c.delay)
+ $('#save').disabled=loading||bad||!validDelay(c.delay)||draft.events.some(e=>e!==ev&&totalRate(e.c)!==10000)
  $('#cancel').textContent=tab!==0&&dirty?'キャンセル':'閉じる'
 }
 function showTab(i){
+ leaveOdds()
  cancelGradeDrag()
  tab=i;stopSound()
  admin.classList.toggle('inventoryMode',i===0)
@@ -502,9 +519,12 @@ panel.oninput=e=>{
  }
  if(!k)return
  const [obj,prop]=source(k)
+ const level=prop==='enabled'?oddsLevel(ev.c):null
+ if(prop==='rate')customOdds(ev.c)
  obj[prop]=el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?el.valueAsNumber:el.value
  dirty=true
  const line=el.closest('.prizeEdit')
+ if(prop==='enabled')resizeOdds(ev.c,level)
  if(k==='general.mode')document.documentElement.dataset.mode=el.value
  if(line)updateEditor(line,el)
  probability()
@@ -574,9 +594,8 @@ panel.onchange=e=>{
  if(el.id==='seasonAuto')return applySeason(ev.c.designTheme||'standard',el.checked)
  if(el.id==='eventChoice')return task(()=>switchEvent(el.value))
  if(el.dataset.field?.endsWith('.enabled')){
-  const [prize]=source(el.dataset.field)
   // Both miss switches control the same row. Keep the visible sort slots in sync.
-  if(prize.miss)refresh()
+  refresh()
  }
  if(!k||!file)return
  task(async()=>{
@@ -658,6 +677,7 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
  const button=e.target.closest('[data-action]')
  if(!button||loading)return
  const [cmd,arg,numText]=button.dataset.action.split(':'),i=Number(arg),c=ev.c,ps=c.prizes
+ if(cmd==='odds')return openOdds(button,arg)
  if(cmd==='theme')return previewSeason(arg)
  if(cmd==='resetTheme')return applySeason('standard',false)
  if(['supply','custom','undoStock','resetStock','resetAllStock','resetWins'].includes(cmd))return supplyAction(cmd,arg,numText,button)
@@ -714,13 +734,15 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
  }
  if(cmd==='newPrize'){
   const p={...newPrize(),limited:false,initial:0}
-  ps.push(p);dirty=true;refresh(p.id)
+  const level=oddsLevel(c)
+  ps.push(p);resizeOdds(c,level);dirty=true;refresh(p.id)
   panel.querySelector('[data-pid="'+p.id+'"]').scrollIntoView({block:'start'});return
  }
  if(cmd==='up'||cmd==='down')return stepGrade(button.closest('.prizeEdit'),cmd==='up'?-1:1)
  if(cmd==='delete'){
   if(!confirm(ps[i].name+' を削除しますか？ 過去の履歴は残ります。'))return
-  delete edit[ps[i].id];ps.splice(i,1)
+  const level=oddsLevel(c)
+  delete edit[ps[i].id];ps.splice(i,1);resizeOdds(c,level)
  }
  dirty=true;refresh()
 }
@@ -755,8 +777,8 @@ async function offlineStatus(){
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.10.2')
-  el.textContent=reg.active&&(await cache.keys()).length>=28?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
+  const cache=await caches.open('garapon:'+reg.scope+':2.11.0')
+  el.textContent=reg.active&&(await cache.keys()).length>=29?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
