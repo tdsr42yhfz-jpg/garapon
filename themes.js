@@ -124,17 +124,17 @@ function seasonalMachine(svg,t){
   .replace('<circle class="handle"',themeArt.place(t.mark,535,125,1.1)+'<circle class="handle"')
   .replace('</svg>','<path d="M71 409H219" stroke="'+t.lacquer+'" stroke-width="5" stroke-linecap="round"/></svg>')
 }
-function winAtmosphere(t){
+function winAtmosphere(t,light){
  const burst=t.flow==='fireworks'?loop(5,i=>'<b class="firework" style="left:'+ [17,83,55,7,91][i]+'%;top:'+ [26,39,13,65,73][i]+'%;animation-delay:-'+i*1.4+'s;color:'+['#ffc966','#ff72bd','#83fff8','#ff6b45','#fff1a2'][i]+'"></b>'):''
- const pieces=loop(15,i=>{
+ const pieces=loop(light?7:15,i=>{
   const mark=t.flow==='petals'?'petal':t.flow==='foil'||t.flow==='fireworks'?'star':i%4===0&&t.mark==='pumpkin'?'bat':t.mark
   return '<svg viewBox="-18 -18 36 36" style="left:'+(i*37+3)%100+'%;top:'+(i*23)%100+'%;width:'+(1.4+i%4*.73)+'%;animation-duration:'+(3+i%4)+'s;animation-delay:-'+(i*1.73)+'s">'+themeArt.marks[mark]+'</svg>'
  })
  return '<div class="seasonFX '+t.flow+'" aria-hidden="true">'+burst+pieces+'</div>'
 }
-function seasonalResult(t,animate){
- const flash=animate?'<div class="seasonBurst '+t.flow+'">'+loop(12,i=>'<svg viewBox="-18 -18 36 36" style="--angle:'+i*30+'deg">'+themeArt.marks[t.mark]+'</svg>')+'</div>':''
- return themeArt.scene(t)+'<div class="seasonShade"></div>'+(animate?winAtmosphere(t):'')+flash
+function seasonalResult(t,animate,light){
+ const flash=animate&&!light?'<div class="seasonBurst '+t.flow+'">'+loop(12,i=>'<svg viewBox="-18 -18 36 36" style="--angle:'+i*30+'deg">'+themeArt.marks[t.mark]+'</svg>')+'</div>':''
+ return themeArt.scene(t)+'<div class="seasonShade"></div>'+(animate?winAtmosphere(t,light):'')+flash
 }
 function themePicker(c){
  const current=themeFor(c)

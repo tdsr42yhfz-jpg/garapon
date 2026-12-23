@@ -1,20 +1,22 @@
 const scope=self.registration.scope
 const prefix='garapon:'+scope+':'
 const release='3.0.0'
-const version=prefix+release
+const build='3.0.0-r1'
+const version=prefix+build
+const ready=html=>html.includes('<meta name="app-build" content="'+build+'">')&&html.includes('<meta name="app-version" content="'+release+'">')
 const files=['./','index.html','settings.html','inventory.html','grades.html','lottery.html','start.html','themes.js','sort.js','style.css','store.js','audio.js','calendar.js','stats.js','app.js','admin.js','odds.js','machine.js','spin.mp3','fall.mp3','tray.mp3','win.mp3','jackpot.mp3','click.mp3','oak.jpg','course.jpg','manifest.webmanifest','icon-192.png','icon-512.png']
 const pages=files.filter(f=>f==='./'||f.endsWith('.html'))
 const paths=new Set(files.map(file=>new URL(file,scope).pathname))
 // Keep the last complete offline release until every new resource is available.
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  // Check all HTML entry points before activating a partially deployed site.
- const requests=files.map(file=>new Request(new URL(file+'?v='+release,scope),{cache:'reload'}))
+ const requests=files.map(file=>new Request(new URL(file+'?v='+build,scope),{cache:'reload'}))
  const cache=await caches.open(version)
  await cache.addAll(requests)
  for(const file of pages){
-  const request=new URL(file+'?v='+release,scope)
+  const request=new URL(file+'?v='+build,scope)
   const page=await cache.match(request)
-  if(!page||!(await page.text()).includes('<meta name="app-version" content="'+release+'">')){
+  if(!page||!ready(await page.text())){
    await caches.delete(version)
    throw Error('Incomplete application update')
   }
@@ -49,14 +51,14 @@ async function serve(request,url){
    if(response.ok&&response.headers.get('content-type')?.includes('text/html')){
     const html=await response.clone().text()
     const tag=html.match(/<meta name="app-version" content="([\d.]+)"/)
-    if(tag&&tag[1].localeCompare(release,'en',{numeric:true})>=0)return response
+    if(ready(html)||(tag&&tag[1].localeCompare(release,'en',{numeric:true})>0))return response
    }
   }catch{}finally{clearTimeout(timer)}
   return saved
  }
  // A freshly published page can request newer scripts before activation.
  const wanted=url.searchParams.get('v')
- if(wanted&&wanted!==release)return fetch(request)
+ if(wanted&&wanted!==build)return fetch(request)
  return saved||fetch(request)
 }
 self.addEventListener('fetch',e=>{

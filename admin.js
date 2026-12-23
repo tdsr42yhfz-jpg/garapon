@@ -273,6 +273,53 @@ async function toggleFullScreen(){
   syncFullScreen()
  }catch{alert('Safariの共有メニューから「ホーム画面に追加」を選択し、ホーム画面から開いてください。')}
 }
+// Staff-only, session-local diagnostics. With the switch off there is no
+// animation callback, timer, sample history or change to the business data.
+const fpsMonitor=(()=>{
+ const badge=document.createElement('output')
+ badge.id='fpsMeter';badge.hidden=true
+ badge.setAttribute('aria-hidden','true')
+ document.body.append(badge)
+ let enabled=false,frame=0,start=0,samples=0
+ function display(text){
+  badge.textContent=text
+  const value=$('#fpsValue')
+  if(value)value.textContent=text
+ }
+ function sample(now){
+  if(!enabled||document.hidden)return
+  if(!start)start=now
+  else samples++
+  const elapsed=now-start
+  if(elapsed>=700){
+   const ms=elapsed/samples
+   display((1000/ms).toFixed(1)+' FPS　'+ms.toFixed(2)+' ms')
+   start=now;samples=0
+  }
+  frame=requestAnimationFrame(sample)
+ }
+ function stop(){
+  cancelAnimationFrame(frame)
+  frame=start=samples=0
+  badge.hidden=true
+ }
+ function sync(){
+  stop()
+  if(enabled&&!document.hidden){
+   badge.hidden=false
+   display('計測中…')
+   frame=requestAnimationFrame(sample)
+  }else display('停止中')
+ }
+ document.addEventListener('visibilitychange',sync)
+ addEventListener('pagehide',stop)
+ addEventListener('pageshow',e=>{if(e.persisted)sync()})
+ return {
+  get enabled(){return enabled},
+  set enabled(v){enabled=v;sync()},
+  get text(){return enabled?badge.textContent:'停止中'}
+ }
+})()
 function basicPage(){
  return block('音と画面',toggle('sound','効果音')+toggle('winEffects','当選演出')+field('general.mode','表示モード',{system:'端末に合わせる',light:'ライト',dark:'ダーク'})+action('full',fullScreenLabel(),'fullScreenAction'))+
  block('当選確率',action('odds','当選確率を設定　'+oddsLabels[oddsLevel(ev.c)]+'　›','basicOdds'))+
@@ -285,6 +332,9 @@ function basicPage(){
  fold('スタッフ用の操作',toggle('paused','抽選を一時停止')+toggle('ended','イベント終了')+toggle('general.test','テストモード')+note('テスト中は在庫、履歴、当選数を変更しません。')+
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
+ fold('動作診断','<label class="row"><span>FPS・フレーム時間を表示</span><input id="fpsSwitch" type="checkbox"'+(fpsMonitor.enabled?' checked':'')+'></label>'+
+ '<div class="row"><span>直近の平均</span><output id="fpsValue">'+fpsMonitor.text+'</output></div>'+
+ note('抽選画面の左上に表示します。60 FPS の目安は 16.67 ms です。変更はすぐに反映され、再起動するとオフになります。'))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
  '<div class="version">ガラポン抽選会 3.0.0 <span id="offline"></span></div>'
 }
@@ -624,6 +674,7 @@ async function switchEvent(id){
 }
 panel.onchange=e=>{
  const el=e.target,k=el.dataset.upload,file=el.files?.[0]
+ if(el.id==='fpsSwitch'){fpsMonitor.enabled=el.checked;return}
  if(el.id==='seasonAuto')return applySeason(ev.c.designTheme||'standard',el.checked)
  if(el.id==='eventChoice')return task(()=>switchEvent(el.value))
  if(el.dataset.field?.endsWith('.enabled')){
