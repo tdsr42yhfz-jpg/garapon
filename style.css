@@ -58,20 +58,14 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 .hint{margin-bottom:2vh}.prizes{margin-bottom:2.5vh}.device{margin:0}
 }
 #result{z-index:3;justify-content:center;background:radial-gradient(circle,var(--glow),#00261d 68%);color:white;text-shadow:0 3px 9px #0008;touch-action:none}
-#result article{position:relative;animation:pop .5s ease-out;font-size:calc(5*var(--unit));font-weight:bold}
+#result article{position:relative;font-size:calc(5*var(--unit));font-weight:bold}
 #result h2{font:900 calc(19*var(--unit)) "Noto Serif CJK JP",serif;margin:0;color:#ffedab}
 #result strong{font:bold calc(23*var(--unit)) Georgia}
 #result .ball{width:calc(23*var(--unit));display:block;margin:5vh auto 0;box-shadow:0 0 80px var(--ball)}
 #result p{font-size:calc(3.5*var(--unit))}
-#result i{position:absolute;top:-6%;width:10px;height:18px;animation:fall linear infinite}
-@keyframes pop{from{transform:scale(.5);opacity:0}}
+#result i{position:absolute;top:-6%;width:10px;height:18px;animation:fall linear both}
+
 @keyframes fall{to{transform:translate(35px,112vh) rotate(680deg) rotateX(960deg)}}
-.machine{transform:translateX(2.5%)}
-@media(min-width:640px) and (orientation:portrait){
- .prize{flex-direction:row;font-size:2.85vw}.ball{width:6.3vw}
- .start{height:13vw;font-size:4.9vw}.hint{font-size:2.5vw;margin:2vh 0 2.5vh}.heading{padding-top:4vh}
- .device{margin:.5vh 0}.prizes{margin-bottom:2.8vh}
-}
 .machine{transform:translateX(2.5%)}
 @media(min-width:640px) and (orientation:portrait){
  .prize{flex-direction:row;font-size:2.85vw}.ball{width:6.3vw}
@@ -110,7 +104,7 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 #result h2{font-size:calc(var(--rank)*var(--unit))}
 #result strong{font-size:calc(var(--num)*var(--unit))}
 #result img{display:block;max-width:48vw;height:17vh;object-fit:contain;margin:2vh auto}
-#result article{max-width:95%;max-height:98%;overflow:auto;overflow-wrap:anywhere}
+#result article{max-width:95%;overflow-wrap:anywhere}
 #result.card article{padding:3vh 5vw;background:#111a;border:2px solid #fff7;border-radius:26px}
 #result.card{font-size:90%}
 .startup{margin:auto;color:white}
@@ -343,7 +337,7 @@ summary:after{margin-left:auto}
 .stage[data-season=newyear] h1,.stage[data-season=finale] h1{color:#fff7d3;text-shadow:0 1px 0 #cb8b2b,0 3px 5px var(--ground)}
 .stage[data-season=halloween] h1{color:#ffda87;text-shadow:0 2px 0 #ba5613,0 4px 4px #110010}
 .seasonFX svg,.seasonBurst svg{position:absolute;overflow:visible}
-.seasonFX svg{animation:drift linear infinite;opacity:.82;aspect-ratio:1}
+.seasonFX svg{animation:drift linear both;opacity:.82;aspect-ratio:1}
 .seasonFX.rise svg,.seasonFX.drive svg{animation-name:rise}
 .seasonFX.glint svg,.seasonFX.fireworks svg{animation-name:twinkle}
 .seasonFX.foil svg:nth-child(odd){background:var(--trim);clip-path:polygon(10% 20%,70% 0,97% 67%,22% 90%);max-width:2.3%}
@@ -685,3 +679,147 @@ summary:after{margin-left:auto}
  .oddsChoices small{display:inline}
  #admin #oddsPanel .oddsChoices button{min-height:42px}
 }
+
+/* The course is static. Keep the light source high on the left. */
+.stage .veil{background:linear-gradient(180deg,#001b1b90,transparent 42%,#031b1722 60%,#00160e72),radial-gradient(ellipse at 38% 42%,#fff2cc17,transparent 50%,#000f1455)}
+.stage:not([data-season=standard]) .veil{background:radial-gradient(ellipse at 42% 37%,transparent 25%,#070c1f30 68%,#040b19aa),linear-gradient(transparent 0%,#04121e42 14%,transparent 32%,transparent 52%,var(--ground) 84%,#08081733)}
+.stage.custom .veil{background:linear-gradient(#00130e40,transparent 43%,#000a1061)}
+.stage .heading{line-height:1.2;text-shadow:0 2px 5px #071816bf,0 3px 24px #001413b0}
+.stage h1{letter-spacing:.07em;margin:.1em auto .18em}
+.stage .brand{letter-spacing:.28em}
+.stage .subtitle{letter-spacing:.085em;font-weight:600}
+.stage .prizes{align-items:stretch;position:relative;flex:none;
+ margin:1.1vh 0 2.4vh;padding:calc(1.3 * var(--unit)) 0;
+ background:linear-gradient(105deg,#e2fff608,#ffffff14 40%,#051b260c),#00171036;
+ border-block:1px solid #ebd39957;
+ border-image:linear-gradient(90deg,transparent,var(--accent) 35%,var(--accent) 65%,transparent) 1;
+ font-variant-numeric:tabular-nums}
+.stage .prize{gap:calc(1.08 * var(--unit));line-height:1.2}
+.stage .prize .ball{flex:none;width:calc(5.8 * var(--unit))}
+.stage .prize small{font-weight:700;letter-spacing:.06em}
+.stage .prize strong{font-family:Georgia,"Yu Mincho",serif}
+.ball{background:radial-gradient(ellipse 14% 9% at 31% 22%,white,#fff6 60%,transparent 100%),radial-gradient(circle at 34% 26%,#ffffff9c,transparent 42%,#110b163b 60%,#17090f99 72%,#ffeed472 80%,#2a160960 90%),var(--ball);
+ box-shadow:inset 0 1px 2px #fff9,0 3px 5px #0008,0 7px 10px -6px #000c}
+.stage .start{position:relative;border:1px solid var(--trim);font-weight:800;letter-spacing:.09em;
+ background:linear-gradient(115deg,transparent 6%,#fff7da40 33%,transparent 58%),linear-gradient(#fff8,transparent 52%,#75220021 83%,#ffeabe47),var(--btn);
+ box-shadow:inset 0 1px 1px #ffffffe0,inset 0 -2px 1px #371e0060,0 4px 0 #72491b,0 9px 20px #0007}
+.stage .start:before{position:absolute;content:"";inset:4px;border:1px solid #3119115c;box-shadow:0 1px #fffdbe80;border-radius:inherit;pointer-events:none}
+.stage .start:active{box-shadow:inset 0 2px 4px #290e0026,0 2px 4px #0003}
+.stage .hint{font-weight:500;letter-spacing:.025em}
+.stage .hint svg{color:var(--accent)}
+#gear{border:1px solid #fff3;background:linear-gradient(150deg,#ffffff18,#0001),#05231c99}
+#gear svg{stroke-width:1.65}
+#gear:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(orientation:portrait) and (max-width:639px){
+ .stage .prize .ball{width:8vw}
+ .stage .hint{font-size:max(12px,3.2vw);margin-bottom:3dvh}
+ .stage .prizes{padding-block:2.3vw}
+ .stage .subtitle{font-size:max(13px,3.6vw)}
+}
+@media(orientation:landscape){
+ .stage{--unit:min(.85vw,.89dvh);padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ .stage .heading{padding-top:2vh;max-width:80%}
+ .stage .prizes{width:min(78vw,112 * var(--unit));margin-block:.5vh 1.7vh}
+ .stage .hint{font-size:max(12px,calc(2.8 * var(--unit)));margin:1.7vh 0 1.1vh}
+ .stage .start{height:max(44px,10vh);width:min(57vw,78vh)}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .stage{display:grid;grid-template-columns:49% 51%;grid-template-rows:1fr auto auto 1fr;align-items:center;justify-items:center;--unit:min(.79vw,1.45dvh)}
+ .stage .heading{grid-column:2;align-self:end;max-height:none;padding-top:0;max-width:96%}
+ .stage h1{line-height:1.14}
+ .stage .brand{font-size:clamp(9px,1.23vw,13px)}
+ .stage .shopBrand,.stage .subtitle{max-width:41vw}
+ .stage .subtitle{font-size:clamp(11px,1.85vw,16px)}
+ .stage .device{grid-area:1/1/5/2;height:100%;width:100%;margin:0}
+ .stage .machine{width:100%;margin:0}
+ .stage .prizes{grid-column:2;width:100%;margin:4vh 0;padding-block:1.7vh}
+ .stage .prize{flex-direction:column;font-size:clamp(12px,1.8vw,17px)}
+ .stage .prize .ball{width:clamp(20px,3.4vw,28px)}
+ .stage .prize small{font-size:.92em}
+ .stage .start{grid-column:2;font-size:clamp(18px,2.7vw,26px);height:max(44px,13vh);width:94%}
+ .stage .hint{grid-column:2;align-self:start;font-size:clamp(10px,1.6vw,15px);margin-top:3.6vh}
+ #gear{width:44px;height:44px}
+ .tools{top:calc(env(safe-area-inset-top) + 5px);right:calc(env(safe-area-inset-right) + 7px)}
+}
+
+/* Award typography is sized against the visual viewport on every resize. */
+#result{--metal:var(--trim,#ffe19b);background:radial-gradient(ellipse at 50% 32%,#ffffff14,transparent 70%),var(--result)}
+#result article{flex:none;max-width:92%;transform:scale(var(--fit,1));font-size:calc(4.8 * var(--unit));text-align:center;line-height:1.25}
+#result .congrats{letter-spacing:.085em;font-size:.94em;text-wrap:balance}
+#result .gift{font-size:1.1em;line-height:1.4;text-wrap:balance}
+#result .payout{font-size:.9em;white-space:nowrap}
+#result h2{letter-spacing:.035em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;text-shadow:0 2px 0 #73461c,0 5px 20px #0007}
+#result strong{font-variant-numeric:lining-nums;letter-spacing:-.032em}
+#result .awardMedal{display:grid;place-items:center;position:relative;width:calc(29 * var(--unit));aspect-ratio:1;margin:3.5vh auto 1vh;isolation:isolate}
+#result .awardMedal :is(.ball,img){margin:0;width:78%;height:auto;max-height:100%;object-fit:contain}
+#result .awardMedal:before,#result .awardMedal:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:-1}
+#result .awardMedal:after{border:1px solid var(--metal);box-shadow:0 0 0 5px #ffedb31a,inset 0 0 18px #ffecae25}
+#result:not(.noGlow) .awardMedal:before{inset:-120%;background:radial-gradient(closest-side,var(--glow),transparent);opacity:.46}
+#result.grand .awardMedal:after{inset:-6%;background:repeating-conic-gradient(from 2deg,var(--metal) 0 1.3deg,transparent 1.3deg 6deg);mask:radial-gradient(circle,transparent 57%,#000 58% 70%,transparent 71%);-webkit-mask:radial-gradient(circle,transparent 57%,#000 58% 70%,transparent 71%)}
+#result.grand .congrats{color:#ffedbe}
+#result p{display:inline-block;line-height:1.4;font-size:max(16px,calc(3.25 * var(--unit)));padding:.56em 1.65em;border:1px solid #fff3;background:#00190c70;border-radius:3em;font-weight:600}
+#result p.ready{color:#fff6cf;border-color:var(--metal)}
+#result:not(.quiet,.replay) .awardMedal{animation:medal .48s cubic-bezier(.2,.78,.28,1.15) both}
+#result.grand:not(.replay) .awardMedal:after{animation:corona 1.2s ease-out}
+#result .seasonFX *{animation-iteration-count:1;animation-fill-mode:both}
+@keyframes medal{from{opacity:0;transform:translateY(18px) scale(.76)}}
+@keyframes corona{from{transform:rotate(-22deg) scale(.66);opacity:.2}}
+@media(prefers-reduced-motion:reduce){#result *,#result *:after{animation:none!important}}
+
+/* Touch surfaces and stable widths for stock and probability changes. */
+#admin{font-variant-numeric:tabular-nums}
+#admin :is(input,select,button,summary):focus-visible{outline:2px solid var(--action);outline-offset:-3px}
+#admin header button:focus-visible,#admin #save:focus-visible{outline-color:white}
+#admin input[type=number]{font-variant-numeric:tabular-nums;appearance:textfield}
+#admin input::-webkit-inner-spin-button{appearance:none}
+#admin .quantityValue:focus,#admin .chanceValue:focus{outline:2px solid var(--action);outline-offset:-2px}
+#admin .stockLine .stockCell[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--action)}
+#admin .stockLine .sortGrip.arming{color:var(--action);background:var(--sheet)}
+#admin .stockLine .sortGrip svg{stroke-linecap:round;stroke-width:2.7}
+#gradeList .gradeName i{border-radius:6px;width:5px}
+#admin .leftCell[data-level=unlimited]{font-weight:500}
+#admin #stockColumns{font-weight:650;letter-spacing:.04em}
+#admin .quantityStep button:active{transform:scale(.96)}
+#admin #openOdds{border-color:var(--stockLine)}
+#admin .chance:focus-within{border-color:var(--action)}
+#admin #oddsHint{font-weight:500}
+@media(min-width:700px) and (min-height:640px){
+ #admin.inventoryMode{--columns:minmax(0,1fr) 14% 15% 17.5% 13% 10%;--stockHeight:clamp(76px,8.6dvh,100px)}
+ #admin .stockLine .gradeName b{font-size:23px;gap:10px}
+ #admin .stockLine .gradeName i{width:7px}
+ #admin .stockLine .gradeName small{padding-left:17px}
+ #admin .stockLine :is(.editGrade,.stockCell){height:60px;border-radius:13px}
+ #admin .stockLine .sortGrip svg{width:29px;height:29px}
+ #admin #stockColumns{min-height:49px}
+ #admin.inventoryMode header{padding:15px 18px;gap:9px}
+ #admin #gradeList .prizeEdit:has(.quantityPanel){background:var(--sheet)}
+}
+#modelPicker summary b{color:var(--action);font-weight:600}
+.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px}
+#modelPicker .models button{padding:4px 4px 9px;color:var(--ink);border:2px solid transparent;border-radius:14px;font-size:clamp(12px,2vw,16px);background:var(--sheet)}
+#modelPicker .models [aria-pressed=true]{color:var(--action);border-color:currentColor;font-weight:700}
+#modelPicker .models span{display:block;background:linear-gradient(148deg,#2c554b,#05251f);border-radius:9px;aspect-ratio:1.44;margin-bottom:6px}
+.models .machine{height:100%;width:97%;margin:0}
+.models svg,.models svg *{pointer-events:none!important}
+@media(max-width:580px){.models{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}}
+#admin #calendar.split[open]{display:grid;grid-template-columns:43% 1fr;grid-template-rows:24px auto auto 1fr;column-gap:12px;align-items:center;width:min(740px,96vw - env(safe-area-inset-left) - env(safe-area-inset-right));padding:10px 16px}
+.split .calTop{grid-area:1/1/3/2;padding:0 3px}
+.split .calNav{grid-area:3/1;margin:12px 0}
+.split .weekdays{grid-area:1/2}
+.split .calDays{grid-area:2/2/5/3}
+.split .calActions{grid-area:4/1;display:grid;grid-template-columns:1fr 1fr;padding:8px 0}
+#admin #calendar.split .calActions button{background:var(--sheet)}
+#admin #calendar.split .calActions [data-cal=ok]{background:#00634d}
+#admin #calendar.split .calNav select{padding:0;font-size:15px}
+#admin #calendar.split .calNav button{width:38px}
+#admin #calendar.split .calTop strong{font-size:15px}
+@media(orientation:landscape) and (max-height:560px){
+ .stage .heading{padding-top:1.8vh;max-width:92%}
+ .stage .prizes{margin-block:3.1vh}
+ .stage .shopBrand{max-width:calc(46vw - 96px)}
+}
+.noMotion #result *, .noMotion #result *:after,.noSwitch #result .awardMedal{animation:none!important}
+
+/* Keep the rotating layers separate from the static course and tray. */
+#game .machine :is(.rotor,.arm){will-change:transform}
+#game .machine{isolation:isolate}

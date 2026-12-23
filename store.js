@@ -59,7 +59,7 @@ function readStore(k,id){return sql(db.transaction(k).objectStore(k),'get',id)}
 const rangeFor=id=>IDBKeyRange.bound([id,0],[id,Number.MAX_SAFE_INTEGER])
 function getRows(id){return sql(db.transaction('rows').objectStore('rows'),'getAll',rangeFor(id))}
 // All draws and admin saves compete for one serialized read/write transaction.
-function write(fn){
+function write(fn,mirror=true){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(['meta','rows','media'],'readwrite')
   const meta=tx.objectStore('meta'),q=meta.get('state')
@@ -75,8 +75,10 @@ function write(fn){
   tx.onabort=()=>reject(reason||Error('保存できません。空き容量を確認してください。'))
   tx.oncomplete=()=>{
    if(next){
+    // Stock, history and pending results live in IndexedDB. Avoid re-serializing
+    // every event for the countdown of the same draw.
     state=next;config=merged(state)
-    try{localStorage.setItem(key+'v2',JSON.stringify({rev:state.rev,general:state.general,active:state.active,events:state.events.map(({id,c})=>({id,c}))}))}catch{}
+    try{if(mirror)localStorage.setItem(key+'v2',JSON.stringify({rev:state.rev,general:state.general,active:state.active,events:state.events.map(({id,c})=>({id,c}))}))}catch{}
    }
    resolve(next)
   }
@@ -216,9 +218,17 @@ async function changeStock(eventId,op,id,amount,rev){
  })
  return message
 }
+// Exact integer tickets in hundredths of a percentage point. Reject the
+// incomplete interval at the top so every remaining ticket is equiprobable.
+function ticket(total){
+ const word=new Uint32Array(1),limit=4294967296-4294967296%total
+ do{crypto.getRandomValues(word)}while(word[0]>=limit)
+ return word[0]%total
+}
 function choose(ev){
  const {list,total}=distribution(ev)
- let n=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*total
+ if(!Number.isSafeInteger(total)||total<1||total>4294967296)return
+ let n=ticket(total)
  return list.find(p=>(n-=p.weight)<0)
 }
 function today(t=Date.now()){
@@ -229,18 +239,20 @@ function stopped(ev){
  const c=ev.c
  return c.ended||c.end&&today()>c.end?'イベント終了':c.paused?'一時停止中':c.start&&today()<c.start?'開催前':!distribution(ev).total?'抽選終了':''
 }
-function checkRevision(s){
- if(s.rev!==state.rev||s.pending)throw Error('別の画面で更新されています。再読み込みしてください。')
+function checkRevision(s,expected=state.rev){
+ if(s.rev!==expected||s.pending)throw Error('別の画面で更新されています。再読み込みしてください。')
 }
 async function commitDraw(){
- await write((s,rows)=>{
-  checkRevision(s)
+ const expected=state.rev
+ const committed=await write((s,rows)=>{
+  checkRevision(s,expected)
+  if(s.general.test)throw Error('テストモードでは本番記録を作成できません。')
   const ev=active(s),stop=stopped(ev)
   if(stop)throw Error(stop)
   const p=choose(ev),time=Date.now()
   if(!p)throw Error('抽選終了')
   if(p.limited){
-   if(!(ev.inventory[p.id]>0))throw Error('在庫切れ')
+   if(!Number.isSafeInteger(ev.inventory[p.id])||ev.inventory[p.id]<=0)throw Error('在庫切れ')
    ev.inventory[p.id]--
   }
   delete ev.undo
@@ -249,7 +261,7 @@ async function commitDraw(){
   s.pending={p,token:uid(),until:null}
   return s
  })
- return state.pending.p
+ return committed.pending.p
 }
 async function startCountdown(deadline){
  const token=state.pending.token
@@ -258,12 +270,13 @@ async function startCountdown(deadline){
   // A second tab may have started this same countdown already.
   s.pending.until??=deadline
   return s
- })
+ },false)
  return state.pending.until
 }
 async function acknowledge(){
+ const token=state.pending?.token
  await write(s=>{
-  if(!s.pending||s.pending.token!==state.pending.token)throw Error('結果が更新されました。再読み込みしてください。')
+  if(!token||s.pending?.token!==token)throw Error('結果が更新されました。再読み込みしてください。')
   delete s.pending;return s
  })
 }

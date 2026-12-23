@@ -84,7 +84,7 @@ const themeArt=(()=>{
   const id='sc'+(++seq),sky=id+'sky',halo=id+'light'
   const motif=['newyear','summer','golden'].includes(t.id)?waves(t.trim):times(8,i=>place(t.mark,i*58,721+(i%2)*14,2,i*30))
   return '<svg class="themeScene" aria-hidden="true" viewBox="0 0 400 740" preserveAspectRatio="none"><defs><linearGradient id="'+sky+'" x2="0" y2="1"><stop stop-color="'+t.sky+'"/><stop offset=".34" stop-color="'+t.horizon+'"/><stop offset=".79" stop-color="'+t.base+'"/></linearGradient><radialGradient id="'+halo+'"><stop stop-color="'+t.trim+'" stop-opacity=".66"/><stop offset="1" stop-color="'+t.trim+'" stop-opacity="0"/></radialGradient></defs><path d="M0 0H400V740H0Z" fill="url(#'+sky+')"/>'+landscape(t,thumb)+
-  '<path d="M0 0H400V740H0Z" fill="url(#'+sky+')" opacity=".2"/>'+disk(200,331,231,'url(#'+halo+')')+'<g opacity=".19">'+(thumb?'':motif)+'</g></svg>'
+  '<path d="M0 0H400V740H0Z" fill="url(#'+sky+')" opacity=".27"/>'+disk(169,295,246,'url(#'+halo+')')+'<g opacity=".19">'+(thumb?'':motif)+'</g></svg>'
  }
  return {scene,place,marks}
 })()
@@ -113,9 +113,9 @@ function seasonalBand(t,band,metal){
   golf:line('M-15 -131H-5M5 -131H15M-7 -125L7 -137M7 -125L-7 -137')+'<circle cy="-131" r="2" fill="'+metal+'"/>'
  }
  const count=24
- const crest=standard?'':loop(4,i=>'<g transform="rotate('+90*i+')">'+(['sakura','white'].includes(t.id)?'<circle cy="-98" r="17" stroke="'+metal+'" fill="'+band+'"/>':'')+themeArt.place(t.mark,0,-98,1.05)+'</g>')
+ const crest=standard?'':loop(4,i=>'<g transform="rotate('+90*i+')">'+'<circle cy="-98" r="18" fill="url(#reverse)"/><circle cy="-98" r="16.2" stroke="'+metal+'" stroke-width=".7" fill="'+band+'"/>'+themeArt.place(t.mark,0,-98,1.05)+'</g>')
  const leaf=t.id==='newyear'?loop(70,i=>'<rect x="'+(i*71%201-100)+'" y="'+(i*47%193-96)+'" width="'+(.7+i%3)+'" height="'+(1+i%2)+'" transform="rotate('+i*37+')" fill="'+metal+'" opacity=".68"/>'):''
- return ring(131,band,20)+ring(142,'url(#metal)',2)+ring(139,metal,.8)+ring(122,metal,1.2)+ring(118,'url(#reverse)',2)+
+ return ring(131,band,20)+ring(137,'#fff5cb33',1.1)+ring(124,'#08050066',1.8)+ring(142,'url(#metal)',2)+ring(139,metal,.8)+ring(122,metal,1.2)+ring(118,'url(#reverse)',2)+
   loop(count,i=>'<g transform="rotate('+360*i/count+')">'+(patterns[t.id]||diamond)+'</g>')+leaf+crest
 }
 function seasonalMachine(svg,t){
@@ -126,7 +126,7 @@ function seasonalMachine(svg,t){
 }
 function winAtmosphere(t){
  const burst=t.flow==='fireworks'?loop(5,i=>'<b class="firework" style="left:'+ [17,83,55,7,91][i]+'%;top:'+ [26,39,13,65,73][i]+'%;animation-delay:-'+i*1.4+'s;color:'+['#ffc966','#ff72bd','#83fff8','#ff6b45','#fff1a2'][i]+'"></b>'):''
- const pieces=loop(27,i=>{
+ const pieces=loop(15,i=>{
   const mark=t.flow==='petals'?'petal':t.flow==='foil'||t.flow==='fireworks'?'star':i%4===0&&t.mark==='pumpkin'?'bat':t.mark
   return '<svg viewBox="-18 -18 36 36" style="left:'+(i*37+3)%100+'%;top:'+(i*23)%100+'%;width:'+(1.4+i%4*.73)+'%;animation-duration:'+(3+i%4)+'s;animation-delay:-'+(i*1.73)+'s">'+themeArt.marks[mark]+'</svg>'
  })

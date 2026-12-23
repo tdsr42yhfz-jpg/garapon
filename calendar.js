@@ -1,5 +1,10 @@
 'use strict'
 // Dates stay in the same local YYYY-MM-DD format as the event and history.
+function validDate(s){
+ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)||s.startsWith('0000'))return false
+ const d=new Date(s+'T00:00:00Z')
+ return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s
+}
 function dateRangeHTML(scope){
  const calendarIcon=icon('M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2')
  return '<div class="dateRange" id="'+scope+'">'+['開始日','終了日'].map((label,i)=>
@@ -33,6 +38,15 @@ function bindDateRange(node,range,changed){
 const calendar=$('#calendar')
 function fitCalendar(){
  if(!calendar.open)return
+ const wide=innerHeight<560&&innerWidth>=540
+ calendar.classList.toggle('split',wide)
+ if(wide){
+  calendar.style.top='50%'
+  calendar.style.maxHeight='calc(100dvh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom))'
+  calendar.style.setProperty('--cell','min(46px, (100dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 6)')
+  calendar.classList.add('tight')
+  return
+ }
  const box=panel.getBoundingClientRect()
  calendar.style.top=(box.top+box.height/2)+'px'
  calendar.style.maxHeight=Math.max(0,box.height-10)+'px'
@@ -55,11 +69,15 @@ function openCalendar(label,value,min,max,commit){
  const [yy,mm]=calendar.querySelectorAll('select'),grid=calendar.querySelector('.calDays')
  calendar.querySelector('[data-cal=today]').disabled=!allowed(now)
  function drawMonth(){
-  const first=Math.max(1,year-100),last=Math.min(9999,year+100)
+  const first=Math.max(min?+min.slice(0,4):1,year-100),last=Math.min(max?+max.slice(0,4):9999,year+100)
+  const low=min&&year===+min.slice(0,4)?+min.slice(5,7):1
+  const high=max&&year===+max.slice(0,4)?+max.slice(5,7):12
+  month=Math.min(high,Math.max(low,month))
+  for(const o of mm.options)o.disabled=+o.value<low||+o.value>high
   yy.innerHTML=options(first,last,year,'年')
   mm.value=month
-  calendar.querySelector('[data-step="-1"]').disabled=year===1&&month===1
-  calendar.querySelector('[data-step="1"]').disabled=year===9999&&month===12
+  calendar.querySelector('[data-step="-1"]').disabled=year===first&&month===low
+  calendar.querySelector('[data-step="1"]').disabled=year===last&&month===high
   calendar.querySelector('strong').textContent=selected?selected.replaceAll('-','/'):'日付を選択'
   const date=new Date(0)
   date.setUTCFullYear(year,month-1,1)
@@ -94,6 +112,7 @@ function openCalendar(label,value,min,max,commit){
   if(day)grid.querySelector('[aria-pressed=true]').focus({preventScroll:true})
  }
  drawMonth()
+ calendar.onclose=()=>{if(!calendar.open){calendar.onclick=null;calendar.replaceChildren()}}
  calendar.showModal()
  fitCalendar()
 }

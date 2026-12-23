@@ -1,8 +1,8 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2.11.1">
+<meta name="app-version" content="3.0.0">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>管理者ログイン | ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
+<title>管理者ログイン | ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest?v=3.0.0"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
 button,input,select{font:inherit}
 button{cursor:pointer;touch-action:manipulation;border:none;color:inherit;background:none}
@@ -62,20 +62,14 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 .hint{margin-bottom:2vh}.prizes{margin-bottom:2.5vh}.device{margin:0}
 }
 #result{z-index:3;justify-content:center;background:radial-gradient(circle,var(--glow),#00261d 68%);color:white;text-shadow:0 3px 9px #0008;touch-action:none}
-#result article{position:relative;animation:pop .5s ease-out;font-size:calc(5*var(--unit));font-weight:bold}
+#result article{position:relative;font-size:calc(5*var(--unit));font-weight:bold}
 #result h2{font:900 calc(19*var(--unit)) "Noto Serif CJK JP",serif;margin:0;color:#ffedab}
 #result strong{font:bold calc(23*var(--unit)) Georgia}
 #result .ball{width:calc(23*var(--unit));display:block;margin:5vh auto 0;box-shadow:0 0 80px var(--ball)}
 #result p{font-size:calc(3.5*var(--unit))}
-#result i{position:absolute;top:-6%;width:10px;height:18px;animation:fall linear infinite}
-@keyframes pop{from{transform:scale(.5);opacity:0}}
+#result i{position:absolute;top:-6%;width:10px;height:18px;animation:fall linear both}
+
 @keyframes fall{to{transform:translate(35px,112vh) rotate(680deg) rotateX(960deg)}}
-.machine{transform:translateX(2.5%)}
-@media(min-width:640px) and (orientation:portrait){
- .prize{flex-direction:row;font-size:2.85vw}.ball{width:6.3vw}
- .start{height:13vw;font-size:4.9vw}.hint{font-size:2.5vw;margin:2vh 0 2.5vh}.heading{padding-top:4vh}
- .device{margin:.5vh 0}.prizes{margin-bottom:2.8vh}
-}
 .machine{transform:translateX(2.5%)}
 @media(min-width:640px) and (orientation:portrait){
  .prize{flex-direction:row;font-size:2.85vw}.ball{width:6.3vw}
@@ -114,7 +108,7 @@ h1{margin:.08em 0 .15em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Ser
 #result h2{font-size:calc(var(--rank)*var(--unit))}
 #result strong{font-size:calc(var(--num)*var(--unit))}
 #result img{display:block;max-width:48vw;height:17vh;object-fit:contain;margin:2vh auto}
-#result article{max-width:95%;max-height:98%;overflow:auto;overflow-wrap:anywhere}
+#result article{max-width:95%;overflow-wrap:anywhere}
 #result.card article{padding:3vh 5vw;background:#111a;border:2px solid #fff7;border-radius:26px}
 #result.card{font-size:90%}
 .startup{margin:auto;color:white}
@@ -347,7 +341,7 @@ summary:after{margin-left:auto}
 .stage[data-season=newyear] h1,.stage[data-season=finale] h1{color:#fff7d3;text-shadow:0 1px 0 #cb8b2b,0 3px 5px var(--ground)}
 .stage[data-season=halloween] h1{color:#ffda87;text-shadow:0 2px 0 #ba5613,0 4px 4px #110010}
 .seasonFX svg,.seasonBurst svg{position:absolute;overflow:visible}
-.seasonFX svg{animation:drift linear infinite;opacity:.82;aspect-ratio:1}
+.seasonFX svg{animation:drift linear both;opacity:.82;aspect-ratio:1}
 .seasonFX.rise svg,.seasonFX.drive svg{animation-name:rise}
 .seasonFX.glint svg,.seasonFX.fireworks svg{animation-name:twinkle}
 .seasonFX.foil svg:nth-child(odd){background:var(--trim);clip-path:polygon(10% 20%,70% 0,97% 67%,22% 90%);max-width:2.3%}
@@ -689,6 +683,150 @@ summary:after{margin-left:auto}
  .oddsChoices small{display:inline}
  #admin #oddsPanel .oddsChoices button{min-height:42px}
 }
+
+/* The course is static. Keep the light source high on the left. */
+.stage .veil{background:linear-gradient(180deg,#001b1b90,transparent 42%,#031b1722 60%,#00160e72),radial-gradient(ellipse at 38% 42%,#fff2cc17,transparent 50%,#000f1455)}
+.stage:not([data-season=standard]) .veil{background:radial-gradient(ellipse at 42% 37%,transparent 25%,#070c1f30 68%,#040b19aa),linear-gradient(transparent 0%,#04121e42 14%,transparent 32%,transparent 52%,var(--ground) 84%,#08081733)}
+.stage.custom .veil{background:linear-gradient(#00130e40,transparent 43%,#000a1061)}
+.stage .heading{line-height:1.2;text-shadow:0 2px 5px #071816bf,0 3px 24px #001413b0}
+.stage h1{letter-spacing:.07em;margin:.1em auto .18em}
+.stage .brand{letter-spacing:.28em}
+.stage .subtitle{letter-spacing:.085em;font-weight:600}
+.stage .prizes{align-items:stretch;position:relative;flex:none;
+ margin:1.1vh 0 2.4vh;padding:calc(1.3 * var(--unit)) 0;
+ background:linear-gradient(105deg,#e2fff608,#ffffff14 40%,#051b260c),#00171036;
+ border-block:1px solid #ebd39957;
+ border-image:linear-gradient(90deg,transparent,var(--accent) 35%,var(--accent) 65%,transparent) 1;
+ font-variant-numeric:tabular-nums}
+.stage .prize{gap:calc(1.08 * var(--unit));line-height:1.2}
+.stage .prize .ball{flex:none;width:calc(5.8 * var(--unit))}
+.stage .prize small{font-weight:700;letter-spacing:.06em}
+.stage .prize strong{font-family:Georgia,"Yu Mincho",serif}
+.ball{background:radial-gradient(ellipse 14% 9% at 31% 22%,white,#fff6 60%,transparent 100%),radial-gradient(circle at 34% 26%,#ffffff9c,transparent 42%,#110b163b 60%,#17090f99 72%,#ffeed472 80%,#2a160960 90%),var(--ball);
+ box-shadow:inset 0 1px 2px #fff9,0 3px 5px #0008,0 7px 10px -6px #000c}
+.stage .start{position:relative;border:1px solid var(--trim);font-weight:800;letter-spacing:.09em;
+ background:linear-gradient(115deg,transparent 6%,#fff7da40 33%,transparent 58%),linear-gradient(#fff8,transparent 52%,#75220021 83%,#ffeabe47),var(--btn);
+ box-shadow:inset 0 1px 1px #ffffffe0,inset 0 -2px 1px #371e0060,0 4px 0 #72491b,0 9px 20px #0007}
+.stage .start:before{position:absolute;content:"";inset:4px;border:1px solid #3119115c;box-shadow:0 1px #fffdbe80;border-radius:inherit;pointer-events:none}
+.stage .start:active{box-shadow:inset 0 2px 4px #290e0026,0 2px 4px #0003}
+.stage .hint{font-weight:500;letter-spacing:.025em}
+.stage .hint svg{color:var(--accent)}
+#gear{border:1px solid #fff3;background:linear-gradient(150deg,#ffffff18,#0001),#05231c99}
+#gear svg{stroke-width:1.65}
+#gear:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(orientation:portrait) and (max-width:639px){
+ .stage .prize .ball{width:8vw}
+ .stage .hint{font-size:max(12px,3.2vw);margin-bottom:3dvh}
+ .stage .prizes{padding-block:2.3vw}
+ .stage .subtitle{font-size:max(13px,3.6vw)}
+}
+@media(orientation:landscape){
+ .stage{--unit:min(.85vw,.89dvh);padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ .stage .heading{padding-top:2vh;max-width:80%}
+ .stage .prizes{width:min(78vw,112 * var(--unit));margin-block:.5vh 1.7vh}
+ .stage .hint{font-size:max(12px,calc(2.8 * var(--unit)));margin:1.7vh 0 1.1vh}
+ .stage .start{height:max(44px,10vh);width:min(57vw,78vh)}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .stage{display:grid;grid-template-columns:49% 51%;grid-template-rows:1fr auto auto 1fr;align-items:center;justify-items:center;--unit:min(.79vw,1.45dvh)}
+ .stage .heading{grid-column:2;align-self:end;max-height:none;padding-top:0;max-width:96%}
+ .stage h1{line-height:1.14}
+ .stage .brand{font-size:clamp(9px,1.23vw,13px)}
+ .stage .shopBrand,.stage .subtitle{max-width:41vw}
+ .stage .subtitle{font-size:clamp(11px,1.85vw,16px)}
+ .stage .device{grid-area:1/1/5/2;height:100%;width:100%;margin:0}
+ .stage .machine{width:100%;margin:0}
+ .stage .prizes{grid-column:2;width:100%;margin:4vh 0;padding-block:1.7vh}
+ .stage .prize{flex-direction:column;font-size:clamp(12px,1.8vw,17px)}
+ .stage .prize .ball{width:clamp(20px,3.4vw,28px)}
+ .stage .prize small{font-size:.92em}
+ .stage .start{grid-column:2;font-size:clamp(18px,2.7vw,26px);height:max(44px,13vh);width:94%}
+ .stage .hint{grid-column:2;align-self:start;font-size:clamp(10px,1.6vw,15px);margin-top:3.6vh}
+ #gear{width:44px;height:44px}
+ .tools{top:calc(env(safe-area-inset-top) + 5px);right:calc(env(safe-area-inset-right) + 7px)}
+}
+
+/* Award typography is sized against the visual viewport on every resize. */
+#result{--metal:var(--trim,#ffe19b);background:radial-gradient(ellipse at 50% 32%,#ffffff14,transparent 70%),var(--result)}
+#result article{flex:none;max-width:92%;transform:scale(var(--fit,1));font-size:calc(4.8 * var(--unit));text-align:center;line-height:1.25}
+#result .congrats{letter-spacing:.085em;font-size:.94em;text-wrap:balance}
+#result .gift{font-size:1.1em;line-height:1.4;text-wrap:balance}
+#result .payout{font-size:.9em;white-space:nowrap}
+#result h2{letter-spacing:.035em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;text-shadow:0 2px 0 #73461c,0 5px 20px #0007}
+#result strong{font-variant-numeric:lining-nums;letter-spacing:-.032em}
+#result .awardMedal{display:grid;place-items:center;position:relative;width:calc(29 * var(--unit));aspect-ratio:1;margin:3.5vh auto 1vh;isolation:isolate}
+#result .awardMedal :is(.ball,img){margin:0;width:78%;height:auto;max-height:100%;object-fit:contain}
+#result .awardMedal:before,#result .awardMedal:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:-1}
+#result .awardMedal:after{border:1px solid var(--metal);box-shadow:0 0 0 5px #ffedb31a,inset 0 0 18px #ffecae25}
+#result:not(.noGlow) .awardMedal:before{inset:-120%;background:radial-gradient(closest-side,var(--glow),transparent);opacity:.46}
+#result.grand .awardMedal:after{inset:-6%;background:repeating-conic-gradient(from 2deg,var(--metal) 0 1.3deg,transparent 1.3deg 6deg);mask:radial-gradient(circle,transparent 57%,#000 58% 70%,transparent 71%);-webkit-mask:radial-gradient(circle,transparent 57%,#000 58% 70%,transparent 71%)}
+#result.grand .congrats{color:#ffedbe}
+#result p{display:inline-block;line-height:1.4;font-size:max(16px,calc(3.25 * var(--unit)));padding:.56em 1.65em;border:1px solid #fff3;background:#00190c70;border-radius:3em;font-weight:600}
+#result p.ready{color:#fff6cf;border-color:var(--metal)}
+#result:not(.quiet,.replay) .awardMedal{animation:medal .48s cubic-bezier(.2,.78,.28,1.15) both}
+#result.grand:not(.replay) .awardMedal:after{animation:corona 1.2s ease-out}
+#result .seasonFX *{animation-iteration-count:1;animation-fill-mode:both}
+@keyframes medal{from{opacity:0;transform:translateY(18px) scale(.76)}}
+@keyframes corona{from{transform:rotate(-22deg) scale(.66);opacity:.2}}
+@media(prefers-reduced-motion:reduce){#result *,#result *:after{animation:none!important}}
+
+/* Touch surfaces and stable widths for stock and probability changes. */
+#admin{font-variant-numeric:tabular-nums}
+#admin :is(input,select,button,summary):focus-visible{outline:2px solid var(--action);outline-offset:-3px}
+#admin header button:focus-visible,#admin #save:focus-visible{outline-color:white}
+#admin input[type=number]{font-variant-numeric:tabular-nums;appearance:textfield}
+#admin input::-webkit-inner-spin-button{appearance:none}
+#admin .quantityValue:focus,#admin .chanceValue:focus{outline:2px solid var(--action);outline-offset:-2px}
+#admin .stockLine .stockCell[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--action)}
+#admin .stockLine .sortGrip.arming{color:var(--action);background:var(--sheet)}
+#admin .stockLine .sortGrip svg{stroke-linecap:round;stroke-width:2.7}
+#gradeList .gradeName i{border-radius:6px;width:5px}
+#admin .leftCell[data-level=unlimited]{font-weight:500}
+#admin #stockColumns{font-weight:650;letter-spacing:.04em}
+#admin .quantityStep button:active{transform:scale(.96)}
+#admin #openOdds{border-color:var(--stockLine)}
+#admin .chance:focus-within{border-color:var(--action)}
+#admin #oddsHint{font-weight:500}
+@media(min-width:700px) and (min-height:640px){
+ #admin.inventoryMode{--columns:minmax(0,1fr) 14% 15% 17.5% 13% 10%;--stockHeight:clamp(76px,8.6dvh,100px)}
+ #admin .stockLine .gradeName b{font-size:23px;gap:10px}
+ #admin .stockLine .gradeName i{width:7px}
+ #admin .stockLine .gradeName small{padding-left:17px}
+ #admin .stockLine :is(.editGrade,.stockCell){height:60px;border-radius:13px}
+ #admin .stockLine .sortGrip svg{width:29px;height:29px}
+ #admin #stockColumns{min-height:49px}
+ #admin.inventoryMode header{padding:15px 18px;gap:9px}
+ #admin #gradeList .prizeEdit:has(.quantityPanel){background:var(--sheet)}
+}
+#modelPicker summary b{color:var(--action);font-weight:600}
+.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px}
+#modelPicker .models button{padding:4px 4px 9px;color:var(--ink);border:2px solid transparent;border-radius:14px;font-size:clamp(12px,2vw,16px);background:var(--sheet)}
+#modelPicker .models [aria-pressed=true]{color:var(--action);border-color:currentColor;font-weight:700}
+#modelPicker .models span{display:block;background:linear-gradient(148deg,#2c554b,#05251f);border-radius:9px;aspect-ratio:1.44;margin-bottom:6px}
+.models .machine{height:100%;width:97%;margin:0}
+.models svg,.models svg *{pointer-events:none!important}
+@media(max-width:580px){.models{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}}
+#admin #calendar.split[open]{display:grid;grid-template-columns:43% 1fr;grid-template-rows:24px auto auto 1fr;column-gap:12px;align-items:center;width:min(740px,96vw - env(safe-area-inset-left) - env(safe-area-inset-right));padding:10px 16px}
+.split .calTop{grid-area:1/1/3/2;padding:0 3px}
+.split .calNav{grid-area:3/1;margin:12px 0}
+.split .weekdays{grid-area:1/2}
+.split .calDays{grid-area:2/2/5/3}
+.split .calActions{grid-area:4/1;display:grid;grid-template-columns:1fr 1fr;padding:8px 0}
+#admin #calendar.split .calActions button{background:var(--sheet)}
+#admin #calendar.split .calActions [data-cal=ok]{background:#00634d}
+#admin #calendar.split .calNav select{padding:0;font-size:15px}
+#admin #calendar.split .calNav button{width:38px}
+#admin #calendar.split .calTop strong{font-size:15px}
+@media(orientation:landscape) and (max-height:560px){
+ .stage .heading{padding-top:1.8vh;max-width:92%}
+ .stage .prizes{margin-block:3.1vh}
+ .stage .shopBrand{max-width:calc(46vw - 96px)}
+}
+.noMotion #result *, .noMotion #result *:after,.noSwitch #result .awardMedal{animation:none!important}
+
+/* Keep the rotating layers separate from the static course and tray. */
+#game .machine :is(.rotor,.arm){will-change:transform}
+#game .machine{isolation:isolate}
 </style>
 </head><body>
 <main id="game" class="stage"></main>
@@ -699,7 +837,7 @@ summary:after{margin-left:auto}
 <div id="pin" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
 <form id="unlock">
 <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
-<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v2.11.1</div>
+<h2 id="loginTitle">管理者ログイン</h2><div class="accessVersion">景品・在庫管理　v3.0.0</div>
 <input type="password" inputmode="none" pattern="[0-9]{4,12}" maxlength="12" placeholder="PINコード" aria-label="管理者PINコード" required autocomplete="off">
 <p role="alert">準備中です。操作できない場合はSafariで開いてください。</p>
 <div id="digits"><button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button><button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button><button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button><button type="button" data-digit="clear">クリア</button><button type="button" data-digit="0">0</button><button type="button" data-digit="back">1字消す</button></div>
@@ -803,7 +941,7 @@ const themeArt=(()=>{
   const id='sc'+(++seq),sky=id+'sky',halo=id+'light'
   const motif=['newyear','summer','golden'].includes(t.id)?waves(t.trim):times(8,i=>place(t.mark,i*58,721+(i%2)*14,2,i*30))
   return '<svg class="themeScene" aria-hidden="true" viewBox="0 0 400 740" preserveAspectRatio="none"><defs><linearGradient id="'+sky+'" x2="0" y2="1"><stop stop-color="'+t.sky+'"/><stop offset=".34" stop-color="'+t.horizon+'"/><stop offset=".79" stop-color="'+t.base+'"/></linearGradient><radialGradient id="'+halo+'"><stop stop-color="'+t.trim+'" stop-opacity=".66"/><stop offset="1" stop-color="'+t.trim+'" stop-opacity="0"/></radialGradient></defs><path d="M0 0H400V740H0Z" fill="url(#'+sky+')"/>'+landscape(t,thumb)+
-  '<path d="M0 0H400V740H0Z" fill="url(#'+sky+')" opacity=".2"/>'+disk(200,331,231,'url(#'+halo+')')+'<g opacity=".19">'+(thumb?'':motif)+'</g></svg>'
+  '<path d="M0 0H400V740H0Z" fill="url(#'+sky+')" opacity=".27"/>'+disk(169,295,246,'url(#'+halo+')')+'<g opacity=".19">'+(thumb?'':motif)+'</g></svg>'
  }
  return {scene,place,marks}
 })()
@@ -832,9 +970,9 @@ function seasonalBand(t,band,metal){
   golf:line('M-15 -131H-5M5 -131H15M-7 -125L7 -137M7 -125L-7 -137')+'<circle cy="-131" r="2" fill="'+metal+'"/>'
  }
  const count=24
- const crest=standard?'':loop(4,i=>'<g transform="rotate('+90*i+')">'+(['sakura','white'].includes(t.id)?'<circle cy="-98" r="17" stroke="'+metal+'" fill="'+band+'"/>':'')+themeArt.place(t.mark,0,-98,1.05)+'</g>')
+ const crest=standard?'':loop(4,i=>'<g transform="rotate('+90*i+')">'+'<circle cy="-98" r="18" fill="url(#reverse)"/><circle cy="-98" r="16.2" stroke="'+metal+'" stroke-width=".7" fill="'+band+'"/>'+themeArt.place(t.mark,0,-98,1.05)+'</g>')
  const leaf=t.id==='newyear'?loop(70,i=>'<rect x="'+(i*71%201-100)+'" y="'+(i*47%193-96)+'" width="'+(.7+i%3)+'" height="'+(1+i%2)+'" transform="rotate('+i*37+')" fill="'+metal+'" opacity=".68"/>'):''
- return ring(131,band,20)+ring(142,'url(#metal)',2)+ring(139,metal,.8)+ring(122,metal,1.2)+ring(118,'url(#reverse)',2)+
+ return ring(131,band,20)+ring(137,'#fff5cb33',1.1)+ring(124,'#08050066',1.8)+ring(142,'url(#metal)',2)+ring(139,metal,.8)+ring(122,metal,1.2)+ring(118,'url(#reverse)',2)+
   loop(count,i=>'<g transform="rotate('+360*i/count+')">'+(patterns[t.id]||diamond)+'</g>')+leaf+crest
 }
 function seasonalMachine(svg,t){
@@ -845,7 +983,7 @@ function seasonalMachine(svg,t){
 }
 function winAtmosphere(t){
  const burst=t.flow==='fireworks'?loop(5,i=>'<b class="firework" style="left:'+ [17,83,55,7,91][i]+'%;top:'+ [26,39,13,65,73][i]+'%;animation-delay:-'+i*1.4+'s;color:'+['#ffc966','#ff72bd','#83fff8','#ff6b45','#fff1a2'][i]+'"></b>'):''
- const pieces=loop(27,i=>{
+ const pieces=loop(15,i=>{
   const mark=t.flow==='petals'?'petal':t.flow==='foil'||t.flow==='fireworks'?'star':i%4===0&&t.mark==='pumpkin'?'bat':t.mark
   return '<svg viewBox="-18 -18 36 36" style="left:'+(i*37+3)%100+'%;top:'+(i*23)%100+'%;width:'+(1.4+i%4*.73)+'%;animation-duration:'+(3+i%4)+'s;animation-delay:-'+(i*1.73)+'s">'+themeArt.marks[mark]+'</svg>'
  })
@@ -868,7 +1006,17 @@ function themePicker(c){
  '<details class="calendar"><summary>切り替え日を確認</summary>'+schedule+'</details>'+action('resetTheme','スタンダードに戻す'),
  '画像をタップしてプレビュー。「このテーマを使う」で自動保存し、季節の切り替えをオフにします。新規・復元中のイベントは「設定を保存」で確定します。')
 }
-</script><script>// The same opening defines the bore and the visible side of the ball path.
+</script><script>// A single source of truth for the lip, clip and flight. Coordinates are
+// measured in the projected SVG, not in CSS pixels. The felt is 15 below ground.
+const outlets={
+ wood:    {x:168.16,y:313.16,angle:32.19,depth:29,ground:376,friction:214,bounce:.24},
+ gold:    {x:207,y:298,angle:24,depth:36,ground:369,friction:165,bounce:.19},
+ festival:{x:201,y:303,angle:22,depth:37,ground:369,friction:166,bounce:.23},
+ clear:   {x:208,y:297,angle:24,depth:35,ground:370,friction:148,bounce:.28},
+ retro:   {x:198,y:301,angle:20,depth:37,ground:371,friction:145,bounce:.27},
+ future:  {x:201,y:296,angle:23,depth:36,ground:369,friction:160,bounce:.22}
+}
+// The same opening defines the bore and the visible side of the ball path.
 // SVG units for the classic drum are measured on the projected octagon.
 function releaseMask(x,y,angle,rx,ry){
  return '<clipPath id="release"><path transform="translate('+x+' '+y+') rotate('+angle+')" d="M-'+rx+' 0 A'+rx+' '+ry+' 0 0 1 '+rx+' 0 H180V180H-180V0Z"/></clipPath>'
@@ -897,6 +1045,7 @@ const alloys={
  rose:['#532926','#955143','#c78066','#f0b19a','#ffe2ce','#fff9ed']
 }
 function classic(t){
+ const {x,y,angle}=outlets.wood
  const [stain,opacity,band,velvet,alloy]=finishes[t.id]||finishes.standard
  const [dark,low,mid,warm,light,white]=alloys[alloy]
  const iron=[dark,low,warm,light,white,warm,mid,low,dark,mid,light,warm,low]
@@ -922,17 +1071,22 @@ function classic(t){
  const finish=({white:'.32',sakura:'.28',newyear:'.43',finale:'.40',christmas:'.29'})[t.id]||'.15'
  const stamp=seasonalBand(t,band,light)
  // Buffed radial machining on the spindle; tiny wedges approximate a polished annulus.
- const turned=repeat(96,i=>{
-  const a=i*2*Math.PI/96,brilliance=Math.max(0,Math.sin(2*a+.68))**7
+ const turned=repeat(48,i=>{
+  const a=i*2*Math.PI/48,brilliance=Math.max(0,Math.sin(2*a+.68))**7
   const color=brilliance>.1?white:dark
-  return '<path transform="rotate('+i*3.75+')" d="M0 0V-34L2.34 -34Z" fill="'+color+'" opacity="'+(.15+.68*brilliance+.06*Math.cos(a*16))+'"/>'
+  return '<path transform="rotate('+i*7.5+')" d="M0 0V-34L4.64 -34Z" fill="'+color+'" opacity="'+(.15+.68*brilliance+.06*Math.cos(a*16))+'"/>'
  })
  const foot=x=>rect(x,449,58,16,6,'#1c120f')+stripe(x+1,453,56,6)
  const shoe=x=>rect(x,420,37,26,3,'metal',dark)+rect(x+2,422,33,22,2,'none',light,.7)+screw(x+18,433,.84)
  const cheek=path('M-54 -163L-48 -171L48 -171L54 -163L46 -154L18 -150L10 -146H-10L-18 -150L-46 -154Z','metal',dark,1.2)+
   path('M-51 -163L-46 -169H45L51 -163','none',white,.9)+path('M-34 -159H-12L0 -153L12 -159H34','none',low,.9)+screw(-40,-162,.82)+screw(40,-162,.82)+screw(0,-161,.92)
+ // Contoured amber varnish and a narrow bevel on every stave.
+ const pores=repeat(56,i=>{
+  const x=-172+i*6.23,offset=i%6-3
+  return path('M'+x+' -174q'+offset+' 70 0 119t0 119t0 119','none',i%3?'#431a0520':'#ffeac536',i%3?.72:1.1)
+ })
  const cushion='M46 396L80 369H205L232 396Z'
- return `<svg data-x="168.16" data-y="313.16" viewBox="0 0 650 490" xmlns="http://www.w3.org/2000/svg" class="machine" aria-label="八角木製ガラポン抽選機">
+ return `<svg data-x="${x}" data-y="${y}" viewBox="0 0 650 490" xmlns="http://www.w3.org/2000/svg" class="machine" aria-label="八角木製ガラポン抽選機">
  <defs>
  ${grad('metal',iron,.93,.55)}${grad('cross',iron,1,0)}${grad('rolled',rolled,0,1)}
  ${grad('reverse',iron.slice().reverse(),.35,.92)}${grad('rim',[dark,mid,white,light,mid,low,warm],.25,.89)}
@@ -954,7 +1108,7 @@ function classic(t){
  <g id="keeper">${cheek}</g>
  <clipPath id="face"><path d="${oct(176)}"/></clipPath>
  <clipPath id="bore"><circle r="24"/></clipPath>
- ${releaseMask(168.16,313.16,32.19,28.4,9.77)}
+ ${releaseMask(x,y,angle,28.4,9.77)}
  </defs>
  ${oval(316,454,313,35,'shadow')}${foot(96)}${foot(514)}
  ${rect(71,409,523,46,8,'plank','#190902',1.6)}${rect(71,409,523,46,8,'plinth')}
@@ -978,6 +1132,7 @@ function classic(t){
    ${path(oct(187),'metal',dark,.9)}${path(oct(181),'plank',white,.66)}
    ${path(oct(176),'grain',dark,1.5)}
    <g clip-path="url(#face)">
+    ${pores}
     ${repeat(7,i=>rect(-175+i*50,-180,50,360,0,['#ffeba30c','#33090112','#ffb78112'][i%3],'#24080440',1.1)+path('M'+(-174+i*50)+' -175v350','none','#fff4dc5e',.9))}
    </g>
    ${ring(151,'none',dark,2)}${ring(149,'none',light,.9)}${ring(143,'none',low,1.2)}
@@ -985,10 +1140,15 @@ function classic(t){
    ${repeat(8,i=>use('keeper',0,0,1,i*45))}
    ${ring(74,'none',dark,1.5)}${ring(71,'none',light,.75)}
    ${ring(65,'none','metal',3)}${ring(61,'none',dark,1)}
+   ${ring(111,'none','#ffd48a70',.9)}${ring(109,'none','#170e0855',1)}
+   ${repeat(8,i=>group('rotate('+45*i+')',screw(0,-82,.68)))}
    ${path(oct(192),'polish')}
    <path d="${oct(184)}" fill="url(#glint)" opacity="${finish}"/>
   </g>
-  ${ring(148,'bevel')}${oval(-6,28,96,112,'shadow')}
+  ${ring(148,'bevel')}
+  ${path('M-153 -8A153 153 0 0 1 109 -107Q-56 -147 -153 -8','#fff5d64a')}
+  ${path('M-118 91Q0 194 127 72A150 150 0 0 1 -118 91','#16090730')}
+  ${oval(10,34,96,112,'shadow')}
  </g>
  ${path('M257 398Q279 335 280 203Q283 165 328 165L362 198L382 398Z','plank',dark,1.2)}
  ${path('M257 398Q279 335 280 203Q283 165 328 165L362 198L382 398Z','#15070285')}
@@ -1010,6 +1170,8 @@ function classic(t){
  ${path('M38 393L70 359Q74 355 82 355H203Q212 355 216 361L245 393Q246 402 237 402H46Q35 402 38 393','metal',dark,1.6)}
  ${path('M50 393L77 362H208L233 393Z',dark,light,1)}
  ${path(cushion,'velvet',low,.9)}
+ ${repeat(12,i=>path('M'+(82+i*11)+' 371l-7 22','none','#ffc49c1c',.8))}
+ ${path('M49 392L76 361H208','none',white,1.45)}
  ${path('M54 390L79 365H207L227 390L208 376H79Z','#19020460')}
  ${marbleLayer}
  ${stripe(35,394,211,10)}${rect(48,404,185,13,3,band,'rim',1)}
@@ -1025,7 +1187,8 @@ function classic(t){
    ${path('M47 -2H136','none',warm,1.3)}
    ${disc(177,0,26,'metal',dark,1.2)}${disc(177,0,23,'reverse',light,1)}
   </g>
-  ${rect(492,102,46,38,14,'rolled',dark,1.2)}
+  ${rect(490,102,46,38,14,'rolled',dark,1.2)}
+  ${repeat(3,i=>oval(498+i*5,120,9,20,'cross',dark,.7))}
   ${oval(501,120,11,21,'cross',low,.7)}${oval(510,122,9,20,'rolled',dark,.7)}
   <g class="gripFinish">${disc(543,125,36,'knob','#220d07',1.7)}${disc(543,125,35.5,'orbLight')}
   ${path('M516 108Q523 91 549 93Q523 99 523 116Z','#ffffff73')}
@@ -1041,7 +1204,7 @@ function classic(t){
  </svg>`
 }
 function woodTurn(svg,deg){
- const side=svg.querySelector('.side')
+ const side=svg.parts.side??=svg.querySelector('.side')
  if(!side.childNodes.length){
   // Local coordinates on each wooden side keep the grain and bands attached as it turns.
   const url=k=>'url(#'+svg.dataset.prefix+k+')'
@@ -1050,13 +1213,16 @@ function woodTurn(svg,deg){
    stripe(0,80,'upright')+stripe(3,8,'cross')+stripe(15,1.6,'metal')+stripe(65,1.6,'metal')+stripe(70,8,'cross')+
    '<path d="M0 1H80M0 148H80" stroke="#ffefce70" stroke-width="1.4"/><rect width="80" height="150" fill="#150903"/></g>').repeat(8)
  }
- const points=Array.from({length:8},(_,i)=>{
-  const a=(i+.5)*Math.PI/4+deg*Math.PI/180
-  return [340+178*Math.cos(a),205+196*Math.sin(a)]
- })
+ const points=svg.points??=Array.from({length:8},()=>[0,0])
+ const radians=deg*Math.PI/180
+ for(let i=0;i<8;i++){
+  const a=(i+.5)*Math.PI/4+radians
+  points[i][0]=340+178*Math.cos(a)
+  points[i][1]=205+196*Math.sin(a)
+ }
  // Project the circular cut directly onto the panel between vertices 2 and 3.
  // It foreshortens with the panel and disappears on the back of the drum.
- const port=svg.querySelector('.port')
+ const port=svg.parts.port??=svg.querySelector('.port')
  const [ax,ay]=points[2],[bx,by]=points[3]
  const tx=(ax-bx)/150,ty=(ay-by)/150
  const visible=ty*.8-tx*.13>0
@@ -1086,9 +1252,13 @@ function machine(c){
  return svg.replaceAll('href="#','href="#'+key).replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key).replace('<svg ','<svg data-prefix="'+key+'" data-model="'+c.model+'" ')
 }
 function modern(c){
+ const t=themeFor(c)
  const type=c.model,g=type==='gold',f=type==='festival',cy=type==='future',r=type==='retro',glass=type==='clear'
  const accent=cy||glass?c.metal:f?'#e21e27':r?'#146755':'#77330c'
- const metal=g||r||f?['#6d2901','#ffc141','#fff9bb','#b46308','#ffdb6e','#753900']:['#24344c','#94b5cd','#f7ffff','#63748c','#d0f6ff','#152539']
+ const finish=finishes[t.id],alloy=t.id==='standard'?(g?'gold':f||r?'brass':'silver'):finish[4]
+ const [black,low,mid,high,light,white]=alloys[alloy]
+ const metal=[black,mid,light,white,high,mid,low,black,mid,light,low]
+ const lining=t.id==='standard'?(cy?'#15384a':f?'#c52a22':r?'#155044':glass?'#1c5868':'#7b0b1a'):finish[3]
  const url=k=>'url(#'+k+')'
  const paint=k=>k[0]==='#'||k==='none'?k:url(k)
  const group=(trans,body)=>'<g transform="'+trans+'">'+body+'</g>'
@@ -1103,9 +1273,15 @@ function modern(c){
   return '<'+kind+' id="'+id+'" '+params+'>'+colors.map((color,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+color+'"/>').join('')+'</'+kind+'>'
  }
  const radial=(id,colors)=>grad(id,colors,'radialGradient','cx=".33" cy=".24" r=".78"')
- const defs=grad('edge',metal)+grad('tube',metal,'linearGradient','x2="1" y2="0"')+grad('satin',['#fff9cc','#ab5311','#fffbb6','#ffc93a','#fffde3','#a15b10'],'linearGradient','x2="1" y2=".5"')+
+ const bolt=circle(0,0,5.2,black)+circle(0,0,4.4,'pearl')+path('M-3 0H3','none',black,1.2)
+ const stud=(x,y)=>group('translate('+x+' '+y+') rotate(35)',bolt)
+ const defs=grad('edge',metal)+grad('metal',metal,'linearGradient','x2=".9" y2=".48"')+grad('reverse',metal.slice().reverse())+
+ grad('nap',[black,lining,lining,'#100708'])+radial('pearl',[white,light,high,mid,black,low])+
+ radial('depth',['#fff7da55','#f7ffdf08','#07202000','#050b1473','#0b071589'])+
+ grad('coat',['#ffffff55','#efebc012','#200f0d00','#0c0f1b58','#10080288'],'linearGradient','x2=".75" y2="1"')+
+ grad('shell',['#100a0c',mid,low,black,mid,high,black])+grad('tube',metal,'linearGradient','x2="1" y2="0"')+grad('satin',['#fff9cc','#ab5311','#fffbb6','#ffc93a','#fffde3','#a15b10'],'linearGradient','x2="1" y2=".5"')+
  grad('lacquer',['#540306','#ec2a22','#ff9280','#cf1616','#6e0006'])+grad('dark',['#0d1723','#39475a','#090e14','#455563','#0a0b11'])+
- radial('hub',metal.slice().reverse())+radial('orb',['#ffffff','#edffff65','#9ccde81a','#09213677','#bcf7ff9a'])+
+ radial('hub',[white,high,mid,low,light,black,high])+radial('orb',['#ffffff','#edffff65','#9ccde81a','#09213677','#bcf7ff9a'])+
  radial('knob',['#fff',accent,accent,'#121117','#8e9195'])+loop(5,i=>radial('ball'+i,['#fff',colors[i],colors[i],'#27212a']))+
  '<radialGradient id="floor"><stop stop-opacity=".8"/><stop offset="1" stop-opacity="0"/></radialGradient>'
  const base=g?bar(102,398,460,62,13,'dark')+bar(87,417,490,21,8,'edge')+bar(121,447,420,8,3,'satin'):
@@ -1116,6 +1292,9 @@ function modern(c){
  const stand=r?path('M135 204A205 205 0 0 0 545 204','none','tube',21)+bar(108,182,460,41,16,'edge'):
  cy?path('M175 402L109 232 144 185M475 402L551 232 531 185','none','edge',34)+path('M175 402L109 232 144 185M475 402L551 232 531 185','none',accent,7):
  path('M212 410L301 193H380L463 410Z',f?'lacquer':'tube','edge',7)
+ const plinth=oval(331,449,256,16,'floor')+base+
+  (r?oval(330,429,192,16,'none',light,1.6):bar(119,435,418,5,2,'edge')+stud(273,413)+stud(510,413))+
+  oval(170,419,146,20,'floor')
  const inside=!f&&!g?'<g class="inside">'+loop(27,i=>circle(0,0,16,'ball'+(i*3%5)))+'</g>':''
  let surface
  if(g)surface=path(poly(12,193),'satin','#7d4103',5)+path(poly(12,176),'dark','edge',7)+spokes(12,path('M0 -165L37 -135 0 -56 -37 -135Z','satin','#a06617',2)+circle(0,-171,6,'hub'))+ring(125,'edge',8)+ring(85,'edge',4)+circle(0,0,63,'satin','edge',9)
@@ -1123,28 +1302,52 @@ function modern(c){
  if(glass)surface=ring(180,'edge',13)+ring(166,accent,4)+spokes(8,path('M0 -165L-13 -119 7 -124 10 -165Z','#ebffff7a','#dfffff',2)+circle(0,-178,7,'hub'))+spokes(4,path('M0 -164V-30','none','#ffffff66',6))
  if(r)surface=ring(181,'tube',10)+loop(8,i=>oval(0,0,(i+1)*22,180,'none','tube',4))+loop(9,i=>{const y=(i-4)*36,x=Math.sqrt(180**2-y*y);return path('M-'+x+' '+y+'q'+x+' 39 '+2*x+' 0','none','edge',4)})+spokes(12,circle(0,-181,5,'hub'))
  if(cy)surface=path(poly(6,205),'#07183245','edge',14)+ring(164,'dark',21)+ring(165,accent,4)+spokes(6,path('M-87 -153L-44 -153 -24 -136H36L52 -153H85','none',accent,5)+path('M-10 -150L0 -91 10 -150Z','edge'))+spokes(36,bar(-2,-163,4,10,1,'#faffff'))+ring(78,accent,3)
- const sx=r?1:.94,exitX=340-131*sx,exitY=298
- const outlet='<g class="port">'+circle(-131,93,25,f?'lacquer':g?'satin':r?'tube':'dark',cy?accent:'edge',2)+
-  circle(-131,93,21,'dark','#230e08',1)+oval(-131,90,19,17,'#0d0908')+
-  path('M-147 106Q-131 121 -115 106','none',f?'#ffaaa2':'#ffffff80',1.6)+'</g>'
- const body=group('translate(340 205) scale('+sx+' 1)',(!r?circle(0,0,179,'orb'):circle(0,0,178,'#17363277'))+inside+'<g class="rotor">'+surface+outlet+'</g>'+(!r?path('M-134 -52Q-95 -177 36 -146Q-78 -140 -134 -52','#ffffff56'):''))
+ if(g)surface+=ring(178,'reverse',3)+ring(169,'metal',2)+spokes(12,path('M0 -160L29 -135 0 -68Z','#43250063')+path('M-28 -135L0 -158V-73','none','#fff6ae',1.8)+stud(0,-171))
+ if(f)surface+=ring(166,'reverse',2)+ring(144,'metal',3)+spokes(12,path('M-17 -157Q0 -133 17 -157M-12 -157Q0 -141 12 -157','none','#fdd692',1.6)+stud(0,-178))
+ if(glass)surface+=ring(157,'#b2f2ff9c',2)+spokes(8,stud(0,-178)+path('M14 -179Q59 -179 99 -149','none','#fffefa',1.3))
+ if(r)surface+=ring(174,'reverse',2)+spokes(12,stud(0,-181))+oval(0,0,61,180,'none',light,1.6)
+ if(cy)surface+=spokes(6,path('M-66 -144H-45L-32 -133H32L45 -144H66','none',accent,2)+stud(0,-167))+ring(85,'#ddffff80',1.5)
+ const sx=r?1:.94,{x:exitX,y:exitY,angle}=outlets[type]
+ const outlet='<g class="port">'+group('translate('+((exitX-340)/sx)+' '+(exitY-205)+')',
+  circle(1,3,27,'#00000085')+circle(0,0,26,f?'lacquer':g?'satin':r?'tube':'dark',cy?accent:'metal',2)+
+  circle(0,0,22,'reverse',black,1)+circle(0,0,20,'#130f0e')+oval(0,-3,19,16,'#020305')+
+  path('M-16 14Q0 30 16 14','none',light,1.5))+'</g>'
+ const shell=group('translate(340 205) scale('+sx+' 1)',
+  oval(7,8,192,193,'floor')+circle(0,0,180,r?'#10252166':'orb','shell',10)+inside+
+  '<g class="rotor">'+surface+outlet+'</g>'+
+  circle(0,0,180,'depth')+circle(0,0,179,'coat')+
+  path('M-160 -42A166 166 0 0 1 97 -135Q-59 -176 -160 -42',g||f?'#fff6d637':'#fcffff61')+
+  path('M-114 -121Q-66 -171 15 -163','none','#fffef4d0',2.1)+
+  path('M156 55Q129 147 36 162','none',cy?accent:'#fff4da99',1.2))
  const support=g?path('M268 414L319 199H361L411 414Z','tube','#804505',4)+bar(256,394,169,20,6,'edge'):f?path('M287 389L320 205H360L393 389Z','lacquer','edge',6):glass?path('M305 406L328 204H352L375 406Z','#b0faff66','tube',8):''
  const armShape=r?'M340 205H453V124H531':f?'M340 205Q436 228 464 130H531':cy?'M340 205L424 205 474 126H535':g?'M340 205Q415 94 537 126':'M340 205L535 125'
- const arm='<g class="arm">'+path(armShape,'none','#172026',32)+path(armShape,'none',f?'lacquer':'edge',27)+path(armShape,'none',cy?accent:'#ffffff77',4)+(r?bar(512,68,42,113,18,'tube'):cy?group('translate(536 125)',path(poly(6,37),'dark',accent,6)):glass?circle(535,125,34,'orb',accent,5):g?circle(535,125,37,'hub','edge',6):bar(486,98,88,55,24,'lacquer')+bar(521,98,15,55,0,'edge'))+'<circle class="handle" cx="535" cy="125" r="55" fill="transparent"/></g>'
+ const arm='<g class="arm">'+group('translate(4 8)',path(armShape,'none','#0b101552',34))+
+  path(armShape,'none',black,32)+path(armShape,'none',f?'lacquer':'edge',27)+path(armShape,'none',cy?accent:'#ffffff77',4)+(r?bar(512,68,42,113,18,'tube'):cy?group('translate(536 125)',path(poly(6,37),'dark',accent,6)):glass?circle(535,125,34,'orb',accent,5):g?circle(535,125,37,'hub','edge',6):bar(486,98,88,55,24,'lacquer')+bar(521,98,15,55,0,'edge'))+oval(535,125,23,22,'coat')+path('M519 112Q528 101 544 106','none',white,2)+'<circle class="handle" cx="535" cy="125" r="55" fill="transparent"/></g>'
  const tray=cy?path('M59 381H256L226 429H88Z','dark',accent,5):r?path('M46 385Q130 508 237 385Z','tube','edge',5):bar(44,377,202,52,f?6:g?15:25,f?'lacquer':'edge')
- const rim=oval(145,382,96,19,cy?accent:f?'#fff5e8':r?'#241000':glass?'#1c5868':'#7b0b1a','edge',6)
- return '<svg class="machine" data-x="'+exitX+'" data-y="'+exitY+'" viewBox="0 0 650 490" aria-label="'+models[type]+'"><defs>'+defs+releaseMask(exitX,exitY,16,19.5,20)+'</defs>'+oval(324,447,319,43,'floor')+base+stand+body+support+circle(340,205,43,'tube')+arm+circle(340,205,32,'hub','edge',5)+circle(340,205,14,'knob')+tray+rim+marbleLayer+path('M52 387Q150 418 238 386','none',cy?accent:'edge',7)+'<g class="arrow" fill="#ffe295"><path d="M574 172Q601 226 568 284" stroke="#ffe295" stroke-width="5" stroke-dasharray="10 10" fill="none"/><path d="M553 300L560 261 590 280Z"/></g></svg>'
+ const rim=oval(145,382,100,22,'metal',black,1.4)+oval(145,382,94,18,'nap',light,1.6)+
+  path('M55 385Q139 362 231 385Q220 357 145 364Q85 364 55 385','#140b0959')+
+  path('M52 379Q112 347 228 373','none',white,1.3)
+ const hub=circle(340,205,35,'reverse',black,1.2)+circle(340,205,31,'metal',light,1.1)+
+  circle(340,205,26,f?'lacquer':'dark','edge',3)+circle(340,205,18,'hub',light,1.1)+
+  group('translate(340 205)',spokes(6,group('translate(0 -23) scale(.52)',bolt))+path(poly(6,12),'metal',black,1.1)+circle(0,0,6,'pearl'))
+ const lip=path('M52 387Q150 418 238 386','none',black,10)+path('M52 386Q150 417 238 385','none','metal',8)+
+  path('M56 384Q150 414 233 384','none',light,1.5)+stud(75,407)+stud(213,407)
+ return '<svg class="machine" data-x="'+exitX+'" data-y="'+exitY+'" viewBox="0 0 650 490" aria-label="'+models[type]+'"><defs>'+defs+releaseMask(exitX,exitY,angle,19,18)+'</defs>'+oval(324,447,319,43,'floor')+plinth+stand+shell+support+circle(340,205,43,'tube')+arm+hub+tray+rim+marbleLayer+lip+'<g class="arrow" fill="#ffe295"><path d="M574 172Q601 226 568 284" stroke="#ffe295" stroke-width="5" stroke-dasharray="10 10" fill="none"/><path d="M553 300L560 261 590 280Z"/></g></svg>'
 }
 // Gravity, pair collisions and friction against the turning inner wall.
 function tumble(svg,deg){
- const group=svg.querySelector('.inside')
+ const group=svg.parts.inside
  if(!group)return
  if(!svg.bodies){
   svg.bodies=Array.from(group.children,(el,i)=>({el,x:(i%7-3)*32,y:Math.floor(i/7)*-33,vx:0,vy:0}))
   svg.last=deg
  }
- const steps=svg.time?Math.max(1,Math.min(6,Math.round((performance.now()-svg.time)/8))):100
- svg.time=performance.now()
+ const now=performance.now()
+ const elapsed=svg.time?Math.min(48,now-svg.time)+(svg.remainder||0):800
+ const steps=Math.floor(elapsed/8)
+ svg.time=now
+ svg.remainder=elapsed-steps*8
+ if(!steps)return
  // Limit wall impulse on a dropped frame without discarding actual turns.
  const spin=Math.max(-.24,Math.min(.24,(deg-svg.last)/steps*Math.PI/180))
  svg.last=deg
@@ -1152,8 +1355,8 @@ function tumble(svg,deg){
  for(let j=0;j<steps;j++){
   for(const a of bodies){
    a.vy+=.21;a.x+=a.vx;a.y+=a.vy
-   const d=Math.hypot(a.x,a.y),nx=a.x/d,ny=a.y/d
-   if(d>141){
+   if(a.x*a.x+a.y*a.y>141*141){
+    const d=Math.sqrt(a.x*a.x+a.y*a.y),nx=a.x/d,ny=a.y/d
     const v=Math.max(0,a.vx*nx+a.vy*ny)
     const drag=(spin*68+a.vx*ny-a.vy*nx)*.28
     a.x=141*nx;a.y=141*ny
@@ -1163,21 +1366,22 @@ function tumble(svg,deg){
   for(let i=1;i<bodies.length;i++)for(let k=0;k<i;k++){
    const a=bodies[i],b=bodies[k],dx=a.x-b.x,dy=a.y-b.y
    if(dx*dx+dy*dy>=1024)continue
-   const d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d,push=(32-d)/2
+   const d=Math.sqrt(dx*dx+dy*dy)||1,nx=dx/d,ny=dy/d,push=(32-d)/2
    const v=Math.min(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny)*.78
    a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push
    a.vx-=nx*v;a.vy-=ny*v;b.vx+=nx*v;b.vy+=ny*v
   }
  }
- for(const a of bodies)a.el.setAttribute('transform','translate('+a.x+' '+a.y+')')
+ for(const a of bodies)a.el.setAttribute('transform','translate('+a.x.toFixed(2)+' '+a.y.toFixed(2)+')')
 }
 function rotate(root,deg){
  const svg=root.querySelector('.machine')
- svg.querySelector('.rotor').setAttribute('transform','rotate('+deg+')')
- svg.querySelector('.arm').setAttribute('transform','rotate('+deg+' 340 205)')
+ const parts=svg.parts??={rotor:svg.querySelector('.rotor'),arm:svg.querySelector('.arm'),grip:svg.querySelector('.gripFinish'),inside:svg.querySelector('.inside')}
+ parts.rotor.setAttribute('transform','rotate('+deg+')')
+ parts.arm.setAttribute('transform','rotate('+deg+' 340 205)')
  if(svg.dataset.model==='wood'){
   // The round grip spins freely on its pin. Its highlight stays under the same light.
-  svg.querySelector('.gripFinish').setAttribute('transform','rotate('+(-deg)+' 543 125)')
+  parts.grip.setAttribute('transform','rotate('+(-deg)+' 543 125)')
   woodTurn(svg,deg)
  }
  else tumble(svg,deg)
@@ -1243,7 +1447,7 @@ function readStore(k,id){return sql(db.transaction(k).objectStore(k),'get',id)}
 const rangeFor=id=>IDBKeyRange.bound([id,0],[id,Number.MAX_SAFE_INTEGER])
 function getRows(id){return sql(db.transaction('rows').objectStore('rows'),'getAll',rangeFor(id))}
 // All draws and admin saves compete for one serialized read/write transaction.
-function write(fn){
+function write(fn,mirror=true){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(['meta','rows','media'],'readwrite')
   const meta=tx.objectStore('meta'),q=meta.get('state')
@@ -1259,8 +1463,10 @@ function write(fn){
   tx.onabort=()=>reject(reason||Error('保存できません。空き容量を確認してください。'))
   tx.oncomplete=()=>{
    if(next){
+    // Stock, history and pending results live in IndexedDB. Avoid re-serializing
+    // every event for the countdown of the same draw.
     state=next;config=merged(state)
-    try{localStorage.setItem(key+'v2',JSON.stringify({rev:state.rev,general:state.general,active:state.active,events:state.events.map(({id,c})=>({id,c}))}))}catch{}
+    try{if(mirror)localStorage.setItem(key+'v2',JSON.stringify({rev:state.rev,general:state.general,active:state.active,events:state.events.map(({id,c})=>({id,c}))}))}catch{}
    }
    resolve(next)
   }
@@ -1400,9 +1606,17 @@ async function changeStock(eventId,op,id,amount,rev){
  })
  return message
 }
+// Exact integer tickets in hundredths of a percentage point. Reject the
+// incomplete interval at the top so every remaining ticket is equiprobable.
+function ticket(total){
+ const word=new Uint32Array(1),limit=4294967296-4294967296%total
+ do{crypto.getRandomValues(word)}while(word[0]>=limit)
+ return word[0]%total
+}
 function choose(ev){
  const {list,total}=distribution(ev)
- let n=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*total
+ if(!Number.isSafeInteger(total)||total<1||total>4294967296)return
+ let n=ticket(total)
  return list.find(p=>(n-=p.weight)<0)
 }
 function today(t=Date.now()){
@@ -1413,18 +1627,20 @@ function stopped(ev){
  const c=ev.c
  return c.ended||c.end&&today()>c.end?'イベント終了':c.paused?'一時停止中':c.start&&today()<c.start?'開催前':!distribution(ev).total?'抽選終了':''
 }
-function checkRevision(s){
- if(s.rev!==state.rev||s.pending)throw Error('別の画面で更新されています。再読み込みしてください。')
+function checkRevision(s,expected=state.rev){
+ if(s.rev!==expected||s.pending)throw Error('別の画面で更新されています。再読み込みしてください。')
 }
 async function commitDraw(){
- await write((s,rows)=>{
-  checkRevision(s)
+ const expected=state.rev
+ const committed=await write((s,rows)=>{
+  checkRevision(s,expected)
+  if(s.general.test)throw Error('テストモードでは本番記録を作成できません。')
   const ev=active(s),stop=stopped(ev)
   if(stop)throw Error(stop)
   const p=choose(ev),time=Date.now()
   if(!p)throw Error('抽選終了')
   if(p.limited){
-   if(!(ev.inventory[p.id]>0))throw Error('在庫切れ')
+   if(!Number.isSafeInteger(ev.inventory[p.id])||ev.inventory[p.id]<=0)throw Error('在庫切れ')
    ev.inventory[p.id]--
   }
   delete ev.undo
@@ -1433,7 +1649,7 @@ async function commitDraw(){
   s.pending={p,token:uid(),until:null}
   return s
  })
- return state.pending.p
+ return committed.pending.p
 }
 async function startCountdown(deadline){
  const token=state.pending.token
@@ -1442,113 +1658,171 @@ async function startCountdown(deadline){
   // A second tab may have started this same countdown already.
   s.pending.until??=deadline
   return s
- })
+ },false)
  return state.pending.until
 }
 async function acknowledge(){
+ const token=state.pending?.token
  await write(s=>{
-  if(!s.pending||s.pending.token!==state.pending.token)throw Error('結果が更新されました。再読み込みしてください。')
+  if(!token||s.pending?.token!==token)throw Error('結果が更新されました。再読み込みしてください。')
   delete s.pending;return s
  })
 }
-</script><script>const sounds={spin:'ドラムの回転',fall:'玉の落下',tray:'受け皿の着地',win:'当選チャイム',jackpot:'鐘とファンファーレ',click:'ボタン操作'}
+</script><script>'use strict'
+const sounds={spin:'ドラムの回転',fall:'玉の落下',tray:'受け皿の着地',win:'当選チャイム',jackpot:'鐘とファンファーレ',click:'ボタン操作'}
 const sources=Object.fromEntries(Object.keys(sounds).map(k=>[k,k+'.mp3']))
-let audio,epoch=0
-const clips=new Map(),playing=new Set()
+let audio,resuming,epoch=0,turning=null
+const clips=new Map(),playing=new Set(),voices=new Map()
 function audioReady(){
  try{
-  audio??=new (window.AudioContext||window.webkitAudioContext)()
-  if(audio.state!=='running')audio.resume().catch(()=>{})
+  if(!audio||audio.state==='closed'){
+   audio=new (window.AudioContext||window.webkitAudioContext)()
+   clips.clear()
+  }
+  if(audio.state==='running')return
+  // WebKit needs both resume and a source start inside user activation.
+  const pending=audio.resume().catch(()=>{})
+  resuming=pending
+  pending.then(()=>{if(resuming===pending)resuming=null})
   const silent=audio.createBufferSource()
-  silent.buffer=audio.createBuffer(1,1,audio.sampleRate);silent.connect(audio.destination);silent.start()
+  silent.buffer=audio.createBuffer(1,1,audio.sampleRate)
+  silent.connect(audio.destination)
+  silent.onended=()=>silent.disconnect()
+  silent.start()
  }catch{}
 }
+function releaseVoice(track,fade=.02){
+ if(!track?.node)return
+ const {node,amp}=track,now=node.context.currentTime
+ if(track.ending)return
+ track.ending=true
+ try{
+  amp.gain.cancelScheduledValues(now)
+  amp.gain.setTargetAtTime(0,now,.008)
+  node.stop(now+fade)
+ }catch{node.disconnect();amp.disconnect();playing.delete(node)}
+}
+function stopClip(k){
+ const old=voices.get(k)
+ voices.delete(k)
+ releaseVoice(old)
+}
+function stopTurnSound(){
+ const old=turning
+ turning=null
+ if(old){clearTimeout(old.timer);releaseVoice(old,.045)}
+}
 function stopSound(){
- stopTurnSound()
  epoch++
- for(const node of playing)try{node.stop()}catch{}
- playing.clear()
+ stopTurnSound()
+ for(const k of voices.keys())stopClip(k)
 }
 function decode(src){
- if(!clips.has(src))clips.set(src,fetch(src).then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b)).catch(e=>{clips.delete(src);throw e}))
+ if(!clips.has(src)){
+  const pending=fetch(src).then(r=>{
+   if(!r.ok)throw Error('audio')
+   return r.arrayBuffer()
+  }).then(bytes=>audio.decodeAudioData(bytes))
+  clips.set(src,pending)
+  pending.catch(()=>{if(clips.get(src)===pending)clips.delete(src)})
+ }
  return clips.get(src)
 }
+async function clipFor(k,data){
+ const src=data['snd'+k]
+ if(src)try{return await decode(src)}catch{}
+ return decode(sources[k])
+}
 function prepareAudio(){
+ if(muted||!config.volume)return
  audioReady()
- if(audio&&!muted)for(const k of Object.keys(sounds))decode(pictures['snd'+k]||sources[k]).catch(()=>{})
+ if(audio)for(const k of Object.keys(sounds))clipFor(k,pictures).catch(()=>{})
+}
+function attach(track,clip,k,gain,rate){
+ const node=audio.createBufferSource(),amp=audio.createGain()
+ node.buffer=clip;node.loop=k==='spin'
+ node.playbackRate.value=rate; amp.gain.value=gain
+ node.connect(amp).connect(audio.destination)
+ Object.assign(track,{node,amp})
+ playing.add(node)
+ node.onended=()=>{
+  playing.delete(node)
+  if(voices.get(k)===track)voices.delete(k)
+  node.disconnect();amp.disconnect()
+ }
+ node.start()
 }
 async function play(k,length=0,c=config,data=pictures,preview=false){
- if(!preview&&(muted||!(k==='click'?c.clickSound:k==='win'||k==='jackpot'?c.winSound:c.spinSound)))return
- const ticket=epoch
+ if(!preview&&(muted||!c.volume||!(k==='click'?c.clickSound:k==='win'||k==='jackpot'?c.winSound:c.spinSound)))return
+ if(document.hidden||!audio)return
+ stopClip(k)
+ const track={epoch,at:performance.now()}
+ voices.set(k,track)
  try{
-  const clip=await decode(data['snd'+k]||sources[k])
-  if(epoch!==ticket)return
-  const node=audio.createBufferSource(),amp=audio.createGain()
-  node.buffer=clip;node.loop=k==='spin'
+  const clip=await clipFor(k,data)
+  if(resuming)await resuming
+  if(epoch!==track.epoch||voices.get(k)!==track)return
+  const elapsed=(performance.now()-track.at)/1000
+  if((length&&elapsed>=length)||(!length&&k!=='spin'&&elapsed>.35&&!preview)){voices.delete(k);return}
   const v=c.volume/100*(k==='click'?.24:k==='spin'?.57:.8)
-  amp.gain.value=v
-  if(node.loop)node.playbackRate.value=Math.sqrt(c.speed/100)
-  node.connect(amp).connect(audio.destination)
-  playing.add(node);node.onended=()=>playing.delete(node)
-  node.start()
-  if(k==='win'||k==='jackpot'){
-   // Safari may suspend Web Audio on backgrounding without firing ended.
-   return new Promise(resolve=>{
-    const timeout=setTimeout(resolve,clip.duration*1000+250)
-    node.onended=()=>{playing.delete(node);clearTimeout(timeout);resolve()}
-   })
-  }
+  attach(track,clip,k,v,k==='spin'?Math.sqrt(c.speed/100):1)
   if(length){
-   const t=audio.currentTime+length
-   amp.gain.setValueAtTime(v,t-.08);amp.gain.linearRampToValueAtTime(0,t)
-   node.stop(t)
+   const t=audio.currentTime+length-elapsed
+   track.amp.gain.setValueAtTime(v,Math.max(audio.currentTime,t-.08))
+   track.amp.gain.linearRampToValueAtTime(0,t)
+   track.node.stop(t)
   }
- }catch{if(preview)alert('この音声を再生できません。MP3またはWAVをお試しください。')}
+ }catch{
+  if(voices.get(k)===track)stopClip(k)
+  if(preview)alert('この音声を再生できません。MP3またはWAVをお試しください。')
+ }
 }
-
-// A hand-driven spin uses the configured loop, with a short release so a
-// pause or a lost pointer never leaves the loop running.
-let turning=null
-function stopTurnSound(){
- const track=turning
- if(!track)return
- turning=null
- clearTimeout(track.timer)
- if(!track.node)return
- const now=audio.currentTime
- track.amp.gain.setTargetAtTime(0,now,.012)
- track.node.stop(now+.06)
-}
-async function soundTurn(speed){
- if(!audio||muted||!config.spinSound||!config.volume)return
+async function soundTurn(speed,dt){
+ if(!audio||muted||!config.spinSound||!config.volume||document.hidden)return
  const track=turning??={speed:0}
- track.speed=.65*track.speed+.35*Math.min(1250,speed)
+ // A time constant keeps the pitch response consistent at 60/120 Hz.
+ track.speed+=(Math.min(1500,speed)-track.speed)*(1-Math.exp(-dt/42))
  clearTimeout(track.timer)
- track.timer=setTimeout(stopTurnSound,100)
+ track.timer=setTimeout(stopTurnSound,Math.min(240,Math.max(125,dt*2)))
  if(!track.node){
   if(track.loading)return
   track.loading=true
   try{
-   const clip=await decode(pictures.sndspin||sources.spin)
+   const clip=await clipFor('spin',pictures)
+   if(resuming)await resuming
    if(track!==turning)return
-   const node=audio.createBufferSource(),amp=audio.createGain()
-   node.buffer=clip;node.loop=true
-   amp.gain.value=0
-   node.connect(amp).connect(audio.destination)
-   node.onended=()=>playing.delete(node)
-   node.start()
-   playing.add(node)
-   track.node=node;track.amp=amp
+   attach(track,clip,'spin',0,.65)
   }catch{if(turning===track)stopTurnSound();return}
  }
- const rate=Math.min(1.65,.55+track.speed/800)
+ const rate=Math.min(1.7,.57+track.speed/815)
  const gain=config.volume/100*.57*Math.min(1,Math.sqrt(track.speed/360))
  track.node.playbackRate.setTargetAtTime(rate,audio.currentTime,.035)
  track.amp.gain.setTargetAtTime(gain,audio.currentTime,.022)
 }
+function resumeSound(){
+ if(audio&&!muted&&audio.state!=='running')audioReady()
+}
+addEventListener('pagehide',stopSound)
+addEventListener('pageshow',resumeSound)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)stopSound()
+ else resumeSound()
+})
+for(const type of ['pointerdown','touchend','keydown']){
+ document.addEventListener(type,resumeSound,{capture:true,passive:true})
+}
 </script><script>function photo(type,src,c){
  const {x,y,z}=c[type]
  return src?'<div class="photo '+type+'"><img alt="" src="'+src+'" style="left:'+x+'%;top:'+y+'%;transform:translate(-'+x+'%,-'+y+'%) scale('+z/100+');transform-origin:'+x+'% '+y+'%"></div>':''
+}
+const queuedFits=new WeakSet()
+function queueFit(root){
+ if(!root||queuedFits.has(root))return
+ queuedFits.add(root)
+ requestAnimationFrame(()=>{
+  queuedFits.delete(root)
+  if(root.isConnected&&root.clientWidth)fit(root)
+ })
 }
 function fit(root){
  root.querySelectorAll('.photo img').forEach(img=>{
@@ -1588,7 +1862,10 @@ function fit(root){
  if(title){
   title.style.fontSize='calc(var(--unit)*'+root.dataset.size+')'
   const size=parseFloat(getComputedStyle(title).fontSize)
-  if(title.offsetHeight>size*1.5)title.style.fontSize=Math.min(size,root.clientWidth*1.7/title.textContent.length,root.clientHeight*.069)+'px'
+  if(matchMedia('(orientation:landscape) and (max-height:560px)').matches){
+   const cells=[...title.textContent].length
+   title.style.fontSize=Math.min(size,root.clientHeight*.104,root.clientWidth*.39/Math.min(10,cells),root.clientWidth*1.17/cells)+'px'
+  }else if(title.offsetHeight>size*1.5)title.style.fontSize=Math.min(size,root.clientWidth*1.7/title.textContent.length,root.clientHeight*.069)+'px'
  }
 }
 const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
@@ -1629,8 +1906,7 @@ function render(root,c,imgs){
  if(!c.handle)root.querySelector('.arm').style.display='none'
  if(!c.handle||!c.drag)root.querySelector('.arrow').style.display='none'
  rotate(root,root===game?crank.angle:0)
- root.querySelectorAll('img').forEach(img=>img.onload=()=>fit(root))
- fit(root)
+ root.querySelectorAll('img').forEach(img=>img.onload=()=>queueFit(root))
  const btn=root.querySelector('.start')
  const stop=root===game?stopped(active(state)):''
  btn.disabled=!!stop||!c.tap
@@ -1656,7 +1932,7 @@ function bindCrank(handle){
  const svg=handle.ownerSVGElement,arrow=svg.querySelector('.arrow')
  if(crank.progress>0)arrow.style.visibility='hidden'
  const loose=!!svg.querySelector('.inside')
- let pointer=null,inverse,previous,lastTime,frame=0,lastMove=0,painted=crank.angle
+ let pointer=null,matrix,previous,lastTime,frame=0,lastMove=0,painted=crank.angle,travel=0
  function paint(){
   frame=0
   if(!svg.isConnected||busy)return
@@ -1664,18 +1940,15 @@ function bindCrank(handle){
    rotate(game,crank.angle)
    painted=crank.angle
   }else if(loose)tumble(svg,painted)
-  if(loose&&performance.now()-lastMove<750)frame=requestAnimationFrame(paint)
+  if(loose&&lastMove&&performance.now()-lastMove<750)frame=requestAnimationFrame(paint)
  }
  function resize(){
-  // Mobile browser controls can resize the viewport in the middle of a turn.
-  // Map both pointer positions through the new matrix on the next sample.
-  inverse=null
+  // A change of orientation is not a crank movement.
+  matrix=null
  }
- function sample(point){
+ function sample(point,m){
   if(!previous){previous=point;return}
   if(point.clientX===previous.clientX&&point.clientY===previous.clientY)return
-  inverse??=svg.getScreenCTM().inverse()
-  const m=inverse
   const ax=m.a*previous.clientX+m.c*previous.clientY+m.e-340
   const ay=m.b*previous.clientX+m.d*previous.clientY+m.f-205
   const bx=m.a*point.clientX+m.c*point.clientY+m.e-340
@@ -1693,21 +1966,32 @@ function bindCrank(handle){
    draw(crank.angle,null,true)
    return
   }
-  const dt=point.timeStamp-lastTime
-  lastTime=point.timeStamp
+  travel+=Math.abs(delta)
   lastMove=performance.now()
-  soundTurn(Math.abs(delta)*1000/Math.max(4,dt))
   if(!frame)frame=requestAnimationFrame(paint)
  }
  function move(e){
   if(pointer!==e.pointerId)return
   if(busy||!svg.isConnected||!$('#pin').hidden||admin.open){finish();return}
-  // Integrate all samples in order, including a final motion on lift.
+  const current=svg.getScreenCTM()
+  if(!current||!Number.isFinite(current.a)||!current.a)return finish()
+  if(!matrix||['a','b','c','d','e','f'].some(k=>Math.abs(matrix[k]-current[k])>.001)){
+   matrix=current;previous=e;lastTime=e.timeStamp;travel=0
+   return
+  }
+  const inverse=matrix.inverse()
   for(const point of e.getCoalescedEvents?.()||[]){
-   sample(point)
+   sample(point,inverse)
    if(pointer===null)return
   }
-  sample(e)
+  sample(e,inverse)
+  if(pointer!==null&&travel){
+   const dt=e.timeStamp-lastTime
+   if(dt>=5){
+    soundTurn(travel*1000/dt,dt)
+    lastTime=e.timeStamp;travel=0
+   }
+  }
  }
  function up(e){
   if(pointer!==e.pointerId)return
@@ -1738,7 +2022,8 @@ function bindCrank(handle){
   if(busy||crank.release||!e.isPrimary||e.button!==0||stopped(active(state)))return
   e.preventDefault()
   pointer=e.pointerId
-  previous=e;lastTime=e.timeStamp;inverse=null
+  previous=e;lastTime=e.timeStamp;matrix=svg.getScreenCTM();travel=0;painted=crank.angle
+  cancelAnimationFrame(frame);frame=0
   crank.release=finish
   arrow.style.visibility='hidden'
   // Track the active ID until up/cancel, even if SVG pointer capture is lost.
@@ -1755,33 +2040,38 @@ function bindCrank(handle){
 // use the machine's SVG coordinates, including the shadow on the felt.
 function marbleMotion(svg,color){
  const ball=svg.querySelector('.marble'),shadow=svg.querySelector('.contact')
- const wood=svg.dataset.model==='wood',x=+svg.dataset.x,y=+svg.dataset.y
- const angle=(wood?32.19:16)*Math.PI/180,dx=-Math.sin(angle),dy=Math.cos(angle)
+ const {x,y,angle,depth,ground,friction,bounce}=outlets[svg.dataset.model]
+ const dx=-Math.sin(angle*Math.PI/180),dy=Math.cos(angle*Math.PI/180)
  const prefix=svg.dataset.prefix,paint=prefix+'marble'
  ball.innerHTML='<defs><radialGradient id="'+paint+'" cx=".32" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="'+color+'"/><stop offset=".77" stop-color="'+color+'"/><stop offset="1" stop-color="#462611"/></radialGradient></defs>'+
   '<circle r="15" fill="url(#'+paint+')"/><circle r="15" fill="#180901" class="shadeBall"/>'
  const shade=ball.querySelector('.shadeBall')
- shadow.setAttribute('fill','url(#'+prefix+(wood?'shadow':'floor')+')')
- const depth=wood?29:37,exit=15,travel=depth+exit,release=.26,impact=.44
- const speed=travel*1.35/release,flight=impact-release
- const ground=wood?376:377
- const gravity=2*(ground-y-exit*dy-speed*dy*flight)/(flight*flight)
- const hitX=x+dx*(exit+speed*flight)
+ shadow.setAttribute('fill','url(#'+prefix+(svg.dataset.model==='wood'?'shadow':'floor')+')')
+ shadow.setAttribute('cy',ground+15)
+ // Match tangent velocity on both sides of the lip. Time is in seconds
+ // at normal drop speed. Solve the first impact, then dissipate energy.
+ const exit=15,travel=depth+exit,release=.23,gravity=1350
+ const speed=travel*1.22/release,vx=speed*dx,vy=speed*dy
+ const impactV=Math.sqrt(vy*vy+2*gravity*(ground-y-exit*dy))
+ const flight=(impactV-vy)/gravity,impact=release+flight
+ const hitX=x+dx*exit+vx*flight,rolling=vx*.78,stop=Math.abs(rolling)/friction
+ const hopTime=2*impactV*bounce/gravity
  return function place(t){
   let cx,cy,dim=0
   if(t<release){
-   const u=t/release,q=travel*(.65*u+.35*u*u)-depth
+   const u=t/release,q=travel*(.78*u+.22*u*u)-depth
    cx=x+dx*q;cy=y+dy*q
    dim=Math.min(1,Math.max(0,(exit-q)/travel))**1.4
   }else if(t<impact){
-   const dt=t-release,dist=exit+speed*dt
-   cx=x+dx*dist;cy=y+dy*dist+gravity*dt*dt/2
+   const dt=t-release
+   cx=x+dx*exit+vx*dt;cy=y+dy*exit+vy*dt+gravity*dt*dt/2
   }else{
-   const dt=t-impact,roll=Math.min(dt,.51)
-   cx=hitX+dx*speed*.79*roll*(1-roll/1.02)
-   const hop=dt<.19?dt:dt-.19,span=dt<.19?.19:.08
+   const dt=t-impact,roll=Math.min(dt,stop)
+   cx=hitX+rolling*roll*(1-roll/(2*stop))
+   const hop=dt<hopTime?dt:dt-hopTime,span=dt<hopTime?hopTime:hopTime*bounce
    cy=ground-.5*gravity*hop*Math.max(0,span-hop)
   }
+  shadow.setAttribute('rx',16+Math.min(9,(ground-cy)*.17))
   shade.setAttribute('opacity',dim)
   ball.setAttribute('transform','translate('+cx+' '+cy+')')
   ball.setAttribute('visibility','visible')
@@ -1792,7 +2082,7 @@ function marbleMotion(svg,color){
 }
 let audition=false
 async function draw(from=0,forced=null,manual=false){
- if(busy||!$('#pin').hidden||$('#admin').open)return
+ if(busy||!$('#pin').hidden||$('#admin').open||(!manual&&crank.release))return
  busy=true;stopGearPress()
  stopTurning()
  prepareAudio();if(!manual)play('click')
@@ -1815,18 +2105,23 @@ async function draw(from=0,forced=null,manual=false){
  game.querySelector('.start span').textContent='抽選中…'
  const svg=game.querySelector('.machine')
  const place=marbleMotion(svg,p.color)
- if(d)play('spin',d)
+ // End the loop at the actual lip frame, even if frames arrive late.
+ if(d)play('spin')
  let lastDropFrame=null,dropTime=0,landed=false,emitted=false
- const start=performance.now()
+ let lastFrame=performance.now(),t=0
  function frame(now){
-  const t=Math.max(0,(now-start)/1000),s=d?Math.min(1,t/d):1
+  // Mobile Safari can pause animation for minutes. Don't skip the
+  // release or land the ball in the same frame as its first appearance.
+  t+=Math.min(.16,Math.max(0,now-lastFrame)/1000)
+  lastFrame=now
+  const s=d?Math.min(1,t/d):1
   if(lastDropFrame===null)rotate(game,from+(end-from)*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)))
   else if(svg.bodies)tumble(svg,end)
   if(t>=d){
-   if(lastDropFrame===null){lastDropFrame=now;play('fall')}
+   if(lastDropFrame===null){lastDropFrame=now;stopClip('spin');play('fall')}
    // A delayed first frame must not skip straight from the bore to the result.
    const step=Math.max(0,now-lastDropFrame)/(1000*fall)
-   dropTime+=manual?Math.min(.2,step):step
+   dropTime+=Math.min(.055,step)
    lastDropFrame=Math.max(lastDropFrame,now)
    const ball=place(dropTime)
    if(ball.released&&!emitted){crank.reset();emitted=true}
@@ -1835,8 +2130,19 @@ async function draw(from=0,forced=null,manual=false){
   if(dropTime<1.05)requestAnimationFrame(frame)
   else celebrate(p)
  }
- if(manual&&!d)frame(start)
+ if(manual&&!d)frame(lastFrame)
  else requestAnimationFrame(frame)
+}
+function fitAward(){
+ const article=result.querySelector('article')
+ if(!article)return
+ const available=result.clientHeight-parseFloat(getComputedStyle(result).paddingTop)-parseFloat(getComputedStyle(result).paddingBottom)-34
+ const payout=article.querySelector('.payout')
+ if(payout){
+  payout.style.fontSize=''
+  if(payout.scrollWidth>payout.clientWidth)payout.style.fontSize=(.9*payout.clientWidth/payout.scrollWidth)+'em'
+ }
+ article.style.setProperty('--fit',Math.min(1,Math.max(1,available)/Math.max(1,article.offsetHeight)))
 }
 function specialPrize(c){
  const eligible=p=>p.enabled&&!p.miss
@@ -1847,19 +2153,23 @@ async function celebrate(p,resumed=false){
  if(!resumed&&!p.miss)play(top?'jackpot':'win')
  result.hidden=false;result.className=c.layout+(effects&&c.glow?"":" noGlow")+(effects?"":" quiet")
  result.dataset.season=t.id
+ result.classList.toggle('grand',top)
+ result.classList.toggle('replay',resumed)
  result.style.cssText=themePaint(t)+'--result:'+(seasonal?t.base:c.resultBg)+';--glow:'+(c.glow?(top?'#ffbd11':p.color+'bb'):c.resultBg)+';--rank:'+Math.min(19*c.resultSize/100,83/p.name.length)+';--num:'+Math.min(23*c.resultSize/100,63/String(p.balls).length)+';'
- const confetti=effects&&c.confetti&&!p.miss&&c.animate?loop(top?105:32,i=>'<i style="left:'+Math.random()*100+'%;background:'+(top?colors[i%5]:i%2?p.color:'#ffde85')+';animation-duration:'+(1.6+Math.random()*3)+'s;animation-delay:-'+Math.random()*4+'s"></i>'):''
- result.innerHTML=(seasonal?seasonalResult(t,effects&&c.animate&&!resumed):'')+confetti+'<article>'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+(pictures[p.id]?'<img src="'+pictures[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<h2>'+escapeText(p.name)+'</h2>'+escapeText(p.item)+(p.miss?'':'<div><strong>'+p.balls+'</strong> 球 獲得！</div>')+'<p></p></article>'
+ const motion=effects&&c.animate&&!resumed&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const confetti=motion&&c.confetti&&!p.miss?loop(top?62:20,i=>'<i aria-hidden="true" style="left:'+Math.random()*100+'%;background:'+(top?['#ffdc82','#fff3cf','#f1b53e'][i%3]:i%2?p.color:'#ffde85')+';animation-duration:'+(1.5+Math.random()*1.65)+'s;animation-delay:-'+Math.random()*.6+'s"></i>'):''
+ const prize=pictures[p.id]?'<img alt="" src="'+pictures[p.id]+'">':'<span class="ball" style="--ball:'+p.color+'"></span>'
+ result.innerHTML=(seasonal?seasonalResult(t,motion):'')+confetti+
+  '<article><div class="congrats">'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+'</div>'+
+  '<div class="awardMedal">'+prize+'</div><h2>'+escapeText(p.name)+'</h2>'+
+  (p.item?'<div class="gift">'+escapeText(p.item)+'</div>':'')+
+  (p.miss?'':'<div class="payout"><strong>'+p.balls+'</strong> 球 獲得！</div>')+'<p></p></article>'
  const article=result.querySelector('article')
- function fitResult(){
-  article.style.transform=''
-  const factor=Math.min(1,(innerHeight-75)/article.offsetHeight)
-  article.style.transform='scale('+factor+')'
- }
+ if(pictures[p.id])article.querySelector('img').onload=fitAward
  const prompt=article.querySelector('p')
  prompt.textContent='\u00a0'
  if(resumed)article.style.animation='none'
- fitResult()
+ fitAward()
  // The lock starts with the result itself, independently of the chime and effects.
  let deadline=resumed?state.pending.until:null
  if(deadline==null){
@@ -1872,26 +2182,45 @@ async function celebrate(p,resumed=false){
   if(done||Date.now()<deadline)return
   done=true
   if(!c.test)try{await acknowledge()}catch(e){alert(e.message);location.reload();return}
-  result.hidden=true;result.innerHTML='';result.onclick=null
+  result.hidden=true;result.innerHTML='';result.onclick=null;result.className=''
   stopSound();busy=false
   if(audition){
    audition=false;config=merged(state);pictures=savedMedia;muted=!config.sound
    admin.showModal();touchAdmin()
   }
-  render(game,config,pictures)
+  if(admin.open||game.dataset.season!==themeFor(config).id)render(game,config,pictures)
+  else{
+   const btn=game.querySelector('.start'),stop=stopped(active(state))
+   btn.disabled=!!stop||!config.tap
+   btn.querySelector('span').textContent=stop||(config.tap?config.label:'ハンドルを回してください')
+   game.querySelector('.arrow').style.visibility=''
+   game.querySelector('.marble').setAttribute('visibility','hidden')
+   game.querySelector('.contact').setAttribute('opacity','0')
+   // A reset by an exact number of revolutions must not impart
+   // a backwards impulse to the balls inside a transparent machine.
+   const svg=game.querySelector('.machine')
+   if(svg.bodies)svg.last=0
+   rotate(game,0);queueFit(game)
+  }
   if(directLogin)showPin()
+  else syncIdle()
  }
  function count(){
   if(done)return
   const left=Math.ceil((deadline-Date.now())/1000)
+  prompt.classList.toggle('ready',left<=0)
   prompt.textContent=left>0?left+' 秒後にタップできます':'画面をタップして戻る'
-  if(!article.dataset.fitted||left<=0){fitResult();article.dataset.fitted='1'}
+  if(!article.dataset.fitted||left<=0){fitAward();article.dataset.fitted='1'}
   if(left>0)setTimeout(count,Math.max(1,deadline-Date.now()-(left-1)*1000))
  }
  result.onclick=finish
  count()
 }
-addEventListener('resize',()=>{fit(game);if($('#demo').open)fit($('#demo .stage'));if($('#live'))live()})
+addEventListener('resize',()=>{
+ queueFit(game)
+ if($('#demo').open)queueFit($('#demo .stage'))
+ if(!result.hidden)fitAward()
+})
 let wake
 async function preventSleep(){
  try{
@@ -1908,7 +2237,7 @@ function apply(){
 }
 document.addEventListener('visibilitychange',preventSleep)
 setInterval(()=>{
- if(!busy&&!admin.open&&config&&$('#game .start')){
+ if(!document.hidden&&!busy&&!crank.release&&!admin.open&&config&&$('#game .start')){
   const stop=stopped(active(state))
   if(game.dataset.season!==themeFor(config).id||(stop||(!config.tap?'ハンドルを回してください':config.label))!==$('#game .start span').textContent)render(game,config,pictures)
  }
@@ -1945,6 +2274,7 @@ async function syncIdle(){
   const soundChanged=config.sound!==active(newer).c.sound
   state=newer;config=merged(state);pictures=data||{}
   if(soundChanged)muted=!config.sound
+  clips.clear()
   apply()
  }catch{syncNeeded=true}finally{busy=false}
 }
@@ -1953,6 +2283,11 @@ addEventListener('pageshow',e=>{if(e.persisted){syncNeeded=true;syncIdle()}})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncNeeded=true;syncIdle()}})
 </script><script>'use strict'
 // Dates stay in the same local YYYY-MM-DD format as the event and history.
+function validDate(s){
+ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s)||s.startsWith('0000'))return false
+ const d=new Date(s+'T00:00:00Z')
+ return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s
+}
 function dateRangeHTML(scope){
  const calendarIcon=icon('M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2')
  return '<div class="dateRange" id="'+scope+'">'+['開始日','終了日'].map((label,i)=>
@@ -1986,6 +2321,15 @@ function bindDateRange(node,range,changed){
 const calendar=$('#calendar')
 function fitCalendar(){
  if(!calendar.open)return
+ const wide=innerHeight<560&&innerWidth>=540
+ calendar.classList.toggle('split',wide)
+ if(wide){
+  calendar.style.top='50%'
+  calendar.style.maxHeight='calc(100dvh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom))'
+  calendar.style.setProperty('--cell','min(46px, (100dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 6)')
+  calendar.classList.add('tight')
+  return
+ }
  const box=panel.getBoundingClientRect()
  calendar.style.top=(box.top+box.height/2)+'px'
  calendar.style.maxHeight=Math.max(0,box.height-10)+'px'
@@ -2008,11 +2352,15 @@ function openCalendar(label,value,min,max,commit){
  const [yy,mm]=calendar.querySelectorAll('select'),grid=calendar.querySelector('.calDays')
  calendar.querySelector('[data-cal=today]').disabled=!allowed(now)
  function drawMonth(){
-  const first=Math.max(1,year-100),last=Math.min(9999,year+100)
+  const first=Math.max(min?+min.slice(0,4):1,year-100),last=Math.min(max?+max.slice(0,4):9999,year+100)
+  const low=min&&year===+min.slice(0,4)?+min.slice(5,7):1
+  const high=max&&year===+max.slice(0,4)?+max.slice(5,7):12
+  month=Math.min(high,Math.max(low,month))
+  for(const o of mm.options)o.disabled=+o.value<low||+o.value>high
   yy.innerHTML=options(first,last,year,'年')
   mm.value=month
-  calendar.querySelector('[data-step="-1"]').disabled=year===1&&month===1
-  calendar.querySelector('[data-step="1"]').disabled=year===9999&&month===12
+  calendar.querySelector('[data-step="-1"]').disabled=year===first&&month===low
+  calendar.querySelector('[data-step="1"]').disabled=year===last&&month===high
   calendar.querySelector('strong').textContent=selected?selected.replaceAll('-','/'):'日付を選択'
   const date=new Date(0)
   date.setUTCFullYear(year,month-1,1)
@@ -2047,6 +2395,7 @@ function openCalendar(label,value,min,max,commit){
   if(day)grid.querySelector('[aria-pressed=true]').focus({preventScroll:true})
  }
  drawMonth()
+ calendar.onclose=()=>{if(!calendar.open){calendar.onclick=null;calendar.replaceChildren()}}
  calendar.showModal()
  fitCalendar()
 }
@@ -2072,7 +2421,7 @@ async function backup(kind){
 async function restore(data){
  const invalid=()=>{throw Error('バックアップの内容を確認してください。履歴は同じイベントの設定を復元した後に読み込めます。')}
  if(data.version===1)data={version:2,kind:'backup',active:ev.id,general:draft.general,events:[{id:ev.id,c:upgrade(data.settings),images:data.images}]}
- if(data.version!==2||!Array.isArray(data.events)||!data.events.length||!['backup','history'].includes(data.kind))invalid()
+ if(data.version!==2||!Array.isArray(data.events)||new Set(data.events.map(e=>e?.id)).size!==data.events.length||!data.events.length||!['backup','history'].includes(data.kind))invalid()
  const next=copy(draft),updates={},records={}
  for(const item of data.events){
   const id=item.id
@@ -2131,7 +2480,14 @@ async function restore(data){
 const historyOf=id=>restored[id]||(resets[id]?[]:getRows(id))
 const dateTime=t=>today(t)+' '+new Date(t).toTimeString().slice(0,8)
 const sumBalls=rows=>rows.reduce((s,r)=>s+r.balls,0)
-let filtered=[],offset=0
+let filtered=[],offset=0,reportRequest
+function reportRows(){
+ // One read per visit to the Basic tab, shared with the summary.
+ return reportRequest??=historyOf(ev.id)
+}
+function clearReport(){
+ reportRequest=null;filtered=[];offset=0
+}
 const periodNames={all:'全期間',today:'今日',yesterday:'昨日',week:'今週',month:'今月',custom:'期間指定'}
 function periodBounds(mode,now=new Date()){
  // Use local calendar days rather than fixed 24 h intervals.
@@ -2160,9 +2516,13 @@ function statsPage(){
 }
 async function loadStats(){
  const report=$('#report')
- const rows=await historyOf(ev.id)
+ const rows=await reportRows()
  if(!report.isConnected)return
- const list=rows.slice().reverse().map(r=>({...r,date:today(r.time),keyword:searchKey(r.item||'')}))
+ const list=[]
+ for(let i=rows.length-1;i>=0;i--){
+  const r=rows[i]
+  list.push({...r,date:today(r.time),keyword:searchKey(r.item+' '+r.balls+'球')})
+ }
  const now=today(),day=list.filter(r=>r.date===now)
  $('#totals').textContent='本日　抽選 '+day.length.toLocaleString()+' 回　配布 '+sumBalls(day).toLocaleString()+' 球'
  const grade=$('#gradeFilter'),search=$('#search'),interval=$('#interval'),dates=$('#reportDates')
@@ -2173,12 +2533,12 @@ async function loadStats(){
  let mode='all'
  function update(){
   const {start,end}=mode==='custom'?custom:periodBounds(mode)
-  const query=searchKey(search.value),id=grade.value
+  const terms=searchKey(search.value).split(/\s+/),id=grade.value
   $('#clearSearch').hidden=!search.value
   const label=$('#periodLabel')
   label.hidden=mode==='all'||mode==='custom'
   label.textContent=(start===end?start:start+' 〜 '+end).replaceAll('-','/')
-  filtered=list.filter(r=>(!start||r.date>=start)&&(!end||r.date<=end)&&(!id||r.id===id)&&(!query||r.keyword.includes(query)))
+  filtered=list.filter(r=>(!start||r.date>=start)&&(!end||r.date<=end)&&(!id||r.id===id)&&terms.every(term=>r.keyword.includes(term)))
   reportStats(+interval.value)
  }
  function choosePeriod(next){
@@ -2336,7 +2696,7 @@ function oddsRow(p){
   '<div class="chanceName"><b style="border-color:'+p.color+'">'+title+'</b><small>'+E(detail)+'</small><small class="effective"></small></div>'+
   '<input class="chanceRange" type="range" min="0" max="100" step="0.01" aria-label="'+title+'の確率スライダー">'+
   '<div class="chanceStep"><button type="button" data-delta="-1" aria-label="'+title+'を1ポイント下げる">−</button>'+
-  '<div><input class="chanceValue" type="number" inputmode="decimal" min="0" max="100" step="0.01" aria-label="'+title+'の当選確率（%）"><span>%</span></div>'+
+  '<div><input class="chanceValue" type="number" enterkeyhint="done" inputmode="decimal" min="0" max="100" step="0.01" aria-label="'+title+'の当選確率（%）"><span>%</span></div>'+
   '<button type="button" data-delta="1" aria-label="'+title+'を1ポイント上げる">＋</button></div>'+
   '<button type="button" class="chanceLock" aria-label="'+title+'の確率を固定">'+
   '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M12 14v3"/><path class="shackle" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span></span></button></div>'
@@ -2416,13 +2776,13 @@ function paintOdds(editing){
  const fixed=locked.reduce((sum,p)=>sum+oddsUnits(p.rate),0)
  const invalid=enabled.some(p=>!validRate(p.rate))
  const noSpace=fixed>10000||locked.length===enabled.length
- const normalizing=enabled.some(p=>p.left===0&&p.rate>0)
+ const normalizing=enabled.some(p=>p.left===0&&p.rate>0),complete=totalRate(c)===10000
  view.querySelectorAll('[data-level]').forEach(b=>{
   b.setAttribute('aria-pressed',String(+b.dataset.level===level))
   b.disabled=!available
  })
  const hint=['標準の配分','上位が当たりにくい配分','上位がさらに当たりにくい配分','上位が最も当たりにくい配分','固定した等級は自動調整の対象外です'][level]
- $('#oddsHint').textContent=!available?'在庫管理で景品を有効にしてください':noSpace?'調整するには固定を解除してください':hint
+ $('#oddsHint').textContent=!available?'在庫管理で景品を有効にしてください':noSpace?'調整するには固定を解除してください':normalizing&&complete?(total?'在庫切れを除いた現在の確率を表示しています':'抽選できる景品がありません'):hint
  for(const b of view.querySelectorAll('[data-balance]'))b.disabled=!available||noSpace||(invalid&&b.dataset.balance==='adjust')
  const byId=new Map(enabled.map(p=>[p.id,p]))
  for(const row of view.querySelectorAll('.chance')){
@@ -2440,7 +2800,7 @@ function paintOdds(editing){
   if(editing!==number)number.value=Number.isFinite(p.rate)?p.rate:''
   number.setAttribute('aria-invalid',String(!validRate(p.rate)))
   const note=row.querySelector('.effective')
-  note.textContent=!p.left?'在庫切れ':normalizing&&!invalid&&total&&totalRate(c)===10000?'現在 '+Number((p.chance*100).toFixed(2))+'%':''
+  note.textContent=!p.left?'在庫切れ':normalizing&&!invalid&&total&&complete?'現在 '+Number((p.chance*100).toFixed(2))+'%':''
   note.classList.toggle('red',!p.left)
  }
  probability()
@@ -2570,7 +2930,7 @@ function openStockPanel(cell){
  box.setAttribute('aria-label',p.name+'の'+title+'を変更')
  box.innerHTML='<div class="quantityHead"><b>'+title+'を変更</b><button type="button" data-action="closeStock">閉じる</button></div>'+
   '<div class="quantityStep"><button type="button" aria-label="'+title+'を1減らす" data-step-stock="-1">−</button>'+
-  '<input class="quantityValue" type="number" min="0" inputmode="numeric" step="1" placeholder="∞" aria-label="'+title+'の個数">'+
+  '<input class="quantityValue" type="number" min="0" inputmode="numeric" step="1" enterkeyhint="done" placeholder="∞" aria-label="'+title+'の個数">'+
   '<button type="button" aria-label="'+title+'を1増やす" data-step-stock="1">＋</button></div>'+
   '<label class="quantityLimit">個数を制限<input type="checkbox"></label>'
  line.querySelector('.stockLine').after(box)
@@ -2602,11 +2962,18 @@ function quantityType(el){
  if(el.matches('[data-field$=".initial"]'))return 'initial'
  if(el.matches('.quantityValue'))return el.closest('.quantityPanel').dataset.kind
 }
+admin.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input[type=number]')){
+  e.preventDefault();e.target.blur()
+ }
+})
+admin.addEventListener('focusin',e=>{
+ if(e.target.matches('input[type=number]'))e.target.select()
+})
 panel.addEventListener('focusin',e=>{
  const el=e.target,line=el.closest('.prizeEdit')
  if(!line||!quantityType(el))return
  if(quantityType(el)==='initial'&&owns(ev.inventory,line.dataset.pid))el.dataset.balance=ev.inventory[line.dataset.pid]
- if(el.classList.contains('quantityValue'))el.select()
 })
 panel.addEventListener('focusout',e=>{
  const el=e.target,line=el.closest('.prizeEdit')
@@ -2677,9 +3044,22 @@ function updateEditor(line,sourceInput){
 function refreshStock(){
  for(const line of panel.querySelectorAll('.prizeEdit'))updateEditor(line)
 }
+// The models share their renderers with the draw and preview. Don't build
+// their SVG trees until a staff member actually opens the chooser.
+function bindModels(){
+ const picker=$('#modelPicker'),grid=picker.querySelector('.models')
+ picker.ontoggle=()=>{
+  if(!picker.isConnected||!picker.open||grid.childElementCount)return
+  grid.innerHTML=Object.entries(models).map(([id,name])=>
+   '<button type="button" data-action="model:'+id+'" aria-pressed="'+(ev.c.model===id)+'"><span aria-hidden="true">'+
+   machine({...ev.c,model:id})+'</span>'+name+'</button>').join('')
+  for(const button of grid.children)rotate(button,0)
+ }
+}
 function eventPage(){
  const c=ev.c
- return block('イベント',txt('title','イベント名')+txt('host','店舗名',64))+themePicker(c)+coverEditor(c)+
+ return block('イベント',txt('title','イベント名')+txt('host','店舗名',64))+themePicker(c)+
+ '<details class="fold" id="modelPicker"><summary>ガラポン本体　<b>'+models[c.model]+'</b></summary><div class="foldBody"><div class="models"></div>'+action('previewStock','本体をプレビュー')+'</div></details>'+coverEditor(c)+
  fold('背景画像',mediaRow('background','背景画像'))+
  fold('イベントの切り替え','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製')+note('新規・複製したイベントは初期個数から始まります。切り替えは保存後に反映します。'))+
  fold('開催期間・案内',dateRangeHTML('eventDates')+txt('subtitle','サブタイトル',48)+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
@@ -2713,10 +3093,10 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.11.1 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 3.0.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
- const node=$('#quickStats'),rows=await historyOf(ev.id)
+ const node=$('#quickStats'),rows=await reportRows()
  if(node.isConnected)node.textContent='抽選 '+rows.length.toLocaleString()+' 回　配布 '+sumBalls(rows).toLocaleString()+' 球'
 }
 function checkConfig(c){
@@ -2726,7 +3106,7 @@ function checkConfig(c){
  if((c.designTheme!==undefined&&!owns(themes,c.designTheme))||(c.autoSeason!==undefined&&typeof c.autoSeason!=='boolean'))return 'デザインテーマを確認してください。'
  if(!Object.entries(defaults).every(([k,v])=>typeof c[k]===typeof v))return '設定が不足しています。'
  if(!str(c.title,32)||!c.title.trim()||!str(c.subtitle,48)||!str(c.label,12)||!c.label.trim()||!str(c.host,64)||!str(c.message,32)||!str(c.notice,600))return 'イベント名・抽選ボタンなどの文字を確認してください。'
- if([c.start,c.end].some(s=>s&&!/^\d{4}-\d\d-\d\d$/.test(s))||c.start&&c.end&&c.start>c.end)return '開催期間を確認してください。'
+ if([c.start,c.end].some(s=>s&&!validDate(s))||c.start&&c.end&&c.start>c.end)return '開催期間を確認してください。'
  if(![c.theme,c.titleColor,c.bg,c.btn,c.fg,c.metal,c.resultBg].every(color)||![c.cover,c.background].every(a=>a&&int(a.z,100,500)&&int(a.x,0,100)&&int(a.y,0,100)))return '画像・色の設定を確認してください。'
  if(!validDelay(c.delay))return '初期画面に戻るまでの待機時間は1〜60秒の整数にしてください。'
  for(const [k,a,b] of [['volume',0,100],['size',40,180],['radius',0,60],['height',15,80],['scale',65,115],['dx',-10,10],['dy',-12,12],['speed',50,200],['max',0,9999999],['drop',50,200],['resultSize',65,145]])if(!int(c[k],a,b))return '数値の範囲を確認してください。'
@@ -2783,6 +3163,7 @@ function hidePin(){
 }
 function cancelPin(){
  if(locked&&dirty&&!confirm('未保存の変更を破棄しますか？'))return
+ if(locked)freeAdmin()
  locked=false;hidePin()
 }
 $('#pinCancel').onclick=cancelPin
@@ -2865,6 +3246,16 @@ $('#unlock').onsubmit=async e=>{
   admin.showModal();showTab(0);touchAdmin()
  }finally{busy=false}
 }
+function freeAdmin(){
+ clearTimeout(lockTimer);clearTimeout(messageTimer)
+ clearReport();leaveOdds();oddsCaller=null
+ panel.replaceChildren()
+ draft=ev=assets=edit=savedMedia=null
+ resets={};restored={};dirty=false
+}
+admin.addEventListener('close',()=>{
+ if(!admin.open&&!locked&&!audition)freeAdmin()
+})
 function discard(){
  if(loading||dirty&&!confirm('未保存の変更を破棄しますか？'))return
  stopSound();admin.close();dirty=false;syncIdle();document.documentElement.dataset.mode=config.mode
@@ -2888,7 +3279,7 @@ function probability(){
  const invalid=c.prizes.some(p=>!validRate(p.rate))||!c.prizes.some(p=>p.enabled&&!p.miss)
  const bad=invalid||sum!==10000
  const total='確率合計 '+sum/100+'%'
- const warning=!c.prizes.some(p=>p.enabled&&!p.miss)?'景品を有効にしてください。':invalid?'確率は0〜100%で小数第2位までです。':'合計を100%にしてください。'
+ const warning=!c.prizes.some(p=>p.enabled&&!p.miss)?'景品を有効にしてください。':invalid?'確率は0〜100%で小数第2位までです。':(sum<10000?'あと'+(10000-sum)/100+'%で100%です。':(sum-10000)/100+'%超過しています。')
  const saveState=$('#saveState')
  const saved=savedEvent(),canUpdate=saved&&!restoringSettings&&!restored[ev.id]&&!loading
  $('#resetWins').disabled=!canUpdate||!!resets[ev.id]
@@ -2910,6 +3301,7 @@ function probability(){
  $('#cancel').textContent=tab!==0&&dirty?'キャンセル':'閉じる'
 }
 function showTab(i){
+ clearReport()
  leaveOdds()
  cancelGradeDrag()
  tab=i;stopSound()
@@ -2921,6 +3313,7 @@ function showTab(i){
  panel.scrollTop=0
  probability();stockNotice()
  if(i===1){
+  bindModels()
   bindDateRange($('#eventDates'),ev.c,()=>{dirty=true;probability()})
   const img=$('#coverSample img')
   if(img){img.onload=()=>fit(panel);fit(panel)}
@@ -3125,6 +3518,13 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
  if(!button||loading)return
  const [cmd,arg,numText]=button.dataset.action.split(':'),i=Number(arg),c=ev.c,ps=c.prizes
  if(cmd==='odds')return openOdds(button,arg)
+ if(cmd==='model'&&owns(models,arg)){
+  if(c.model===arg)return
+  c.model=arg;dirty=true
+  $('#modelPicker summary b').textContent=models[arg]
+  for(const tile of button.parentElement.children)tile.setAttribute('aria-pressed',String(tile===button))
+  probability();return
+ }
  if(cmd==='theme')return previewSeason(arg)
  if(cmd==='resetTheme')return applySeason('standard',false)
  if(['supply','custom','undoStock','resetStock','resetAllStock','resetWins'].includes(cmd))return supplyAction(cmd,arg,numText,button)
@@ -3144,6 +3544,7 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
   history.hidden=!history.hidden
   button.textContent=history.hidden?'抽選履歴を確認':'履歴を閉じる'
   if(!history.hidden){history.innerHTML=statsPage();loadStats()}
+  else{history.replaceChildren();filtered=[]}
   return
  }
  if(cmd==='resetHistory'){
@@ -3187,7 +3588,8 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
  }
  if(cmd==='up'||cmd==='down')return stepGrade(button.closest('.prizeEdit'),cmd==='up'?-1:1)
  if(cmd==='delete'){
-  if(!confirm(ps[i].name+' を削除しますか？ 過去の履歴は残ります。'))return
+  if(ps[i].enabled&&ps.filter(p=>!p.miss&&p.enabled).length===1)return alert('有効な景品を1つ以上残してください。')
+  if(!confirm(ps[i].name+' を削除しますか？ 保存するとこの景品の在庫と画像も削除されます。過去の履歴は残ります。'))return
   const level=oddsLevel(c)
   delete edit[ps[i].id];ps.splice(i,1);resizeOdds(c,level)
  }
@@ -3195,7 +3597,7 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
 }
 let resets={},restored={}
 $('#save').onclick=()=>{
- if(loading||!valid())return
+ if(loading||gradeDrag||!valid())return
  if(Object.keys(resets).length&&!confirm('指定したイベントの履歴と累計当選個数を消去して保存します。元に戻せません。よろしいですか？'))return
  task(async()=>{
   await write((s,rows,media)=>{
@@ -3219,13 +3621,30 @@ $('#save').onclick=()=>{
   pictures=edit;muted=!config.sound;admin.close();apply()
  })
 }
+let statusCheck=0
 async function offlineStatus(){
- const el=$('#offline')
+ const el=$('#offline'),id=++statusCheck
+ if(!el)return
+ el.textContent='オフライン利用を確認中…'
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.11.1')
-  el.textContent=reg.active&&(await cache.keys()).length>=29?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
+  if(reg.waiting||reg.installing||!reg.active){
+   el.textContent='更新中です。完了までオンラインでお待ちください。'
+   setTimeout(()=>{
+    if(id===statusCheck&&el.isConnected)el.textContent='更新待ちです。操作を終えたら、アプリを一度閉じて再度開いてください。'
+   },9000)
+   return
+  }
+  const channel=new MessageChannel()
+  const ready=await new Promise(resolve=>{
+   const timeout=setTimeout(()=>resolve(false),1800)
+   channel.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data===document.querySelector('meta[name=app-version]').content)}
+   reg.active?.postMessage('garapon:ready',[channel.port2])
+  })
+  channel.port1.close()
+  if(id!==statusCheck)return
+  el.textContent=ready?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
@@ -3237,7 +3656,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   clearTimeout(timer)
   if(!pendingRelease||document.hidden)return
   if(busy||loading||admin.open||!pinDialog.hidden||!result.hidden||$('#demo').open||
-    document.querySelector(':active .handle')||Date.now()-lastInteraction<1500){
+    crank.release||crank.progress>0||Date.now()-lastInteraction<1500){
    timer=setTimeout(applyUpdate,1000)
    return
   }
@@ -3255,15 +3674,32 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    applyUpdate()
   }
  })
- sw.addEventListener('controllerchange',askVersion)
+ sw.addEventListener('controllerchange',()=>{
+  askVersion()
+  if(admin.open&&tab===2)offlineStatus()
+ })
+ function activate(reg){
+  // A navigation can interrupt the original installer's activation request.
+  // Only installed workers have successfully precached the full release.
+  reg.waiting?.postMessage('garapon:activate')
+  const worker=reg.installing
+  if(!worker)return
+  const handle=()=>{
+   if(worker.state==='installed')worker.postMessage('garapon:activate')
+   if(worker.state!=='installing')worker.removeEventListener('statechange',handle)
+  }
+  worker.addEventListener('statechange',handle)
+  handle()
+ }
  async function checkUpdate(){
   if(checking||document.hidden)return
   checking=true
   try{
-   askVersion()
    const reg=await sw.register('./sw.js',{updateViaCache:'none'})
    if(reg.active&&!reg.installing&&!reg.waiting&&navigator.onLine)await reg.update()
-   askVersion()
+   activate(reg)
+   // Don't wake an outgoing worker while its replacement is being installed.
+   if(!reg.installing&&!reg.waiting)askVersion()
   }catch{}finally{checking=false}
  }
  addEventListener('online',checkUpdate)
@@ -3314,6 +3750,7 @@ function armGrade(grip,point,pointer){
  if(gradeDrag||loading||grip.closest('#gradeList').childElementCount<2)return
  const row=grip.closest('.prizeEdit'),list=row.parentElement
  const d=gradeDrag={row,list,pointer,x:point.clientX,start:point.clientY,y:point.clientY}
+ grip.classList.add('arming')
  d.timer=setTimeout(()=>{
   if(!row.isConnected||!admin.open||loading)return cancelGradeDrag()
   d.rows=[...list.children]
@@ -3352,9 +3789,10 @@ function trackGrade(time){
  const top=Math.max(boxes[0].top,Math.min(end.top+end.height-box.height,y-d.grab+panel.scrollTop))
  // Switch when the lifted row crosses the midpoint between insertion slots.
  const halfGap=(d.gap-box.height)/2
- let to=from
- while(to>0&&top<boxes[to-1].top+boxes[to-1].height/2+halfGap)to--
- while(to<boxes.length-1&&top+box.height>boxes[to+1].top+boxes[to+1].height/2-halfGap)to++
+ // A few pixels of hysteresis prevent a trembling finger from toggling rows.
+ let to=d.to
+ while(to>0&&top<boxes[to-1].top+boxes[to-1].height/2+halfGap-3)to--
+ while(to<boxes.length-1&&top+box.height>boxes[to+1].top+boxes[to+1].height/2-halfGap+3)to++
  row.style.transform='translate3d(0,'+(top-box.top)+'px,0) scale(1.018)'
  if(to!==d.to){
   d.to=to
@@ -3375,6 +3813,7 @@ function slideGrade(point){
 function finishGrade(commit,point){
  const d=gradeDrag
  if(!d)return
+ d.row.querySelector('.sortGrip').classList.remove('arming')
  clearTimeout(d.timer)
  cancelAnimationFrame(d.frame)
  if(commit&&point&&d.rows){
@@ -3426,7 +3865,7 @@ function bindGradeHandles(){
   grip.onpointerdown=e=>{
    if(e.pointerType==='touch'||!e.isPrimary||e.button!==0)return
    e.preventDefault()
-   grip.setPointerCapture(e.pointerId)
+   try{grip.setPointerCapture(e.pointerId)}catch{return}
    armGrade(grip,e,e.pointerId)
   }
   grip.onpointermove=e=>{if(gradeDrag?.pointer===e.pointerId)slideGrade(e)}

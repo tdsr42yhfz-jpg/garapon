@@ -39,6 +39,7 @@ function armGrade(grip,point,pointer){
  if(gradeDrag||loading||grip.closest('#gradeList').childElementCount<2)return
  const row=grip.closest('.prizeEdit'),list=row.parentElement
  const d=gradeDrag={row,list,pointer,x:point.clientX,start:point.clientY,y:point.clientY}
+ grip.classList.add('arming')
  d.timer=setTimeout(()=>{
   if(!row.isConnected||!admin.open||loading)return cancelGradeDrag()
   d.rows=[...list.children]
@@ -77,9 +78,10 @@ function trackGrade(time){
  const top=Math.max(boxes[0].top,Math.min(end.top+end.height-box.height,y-d.grab+panel.scrollTop))
  // Switch when the lifted row crosses the midpoint between insertion slots.
  const halfGap=(d.gap-box.height)/2
- let to=from
- while(to>0&&top<boxes[to-1].top+boxes[to-1].height/2+halfGap)to--
- while(to<boxes.length-1&&top+box.height>boxes[to+1].top+boxes[to+1].height/2-halfGap)to++
+ // A few pixels of hysteresis prevent a trembling finger from toggling rows.
+ let to=d.to
+ while(to>0&&top<boxes[to-1].top+boxes[to-1].height/2+halfGap-3)to--
+ while(to<boxes.length-1&&top+box.height>boxes[to+1].top+boxes[to+1].height/2-halfGap+3)to++
  row.style.transform='translate3d(0,'+(top-box.top)+'px,0) scale(1.018)'
  if(to!==d.to){
   d.to=to
@@ -100,6 +102,7 @@ function slideGrade(point){
 function finishGrade(commit,point){
  const d=gradeDrag
  if(!d)return
+ d.row.querySelector('.sortGrip').classList.remove('arming')
  clearTimeout(d.timer)
  cancelAnimationFrame(d.frame)
  if(commit&&point&&d.rows){
@@ -151,7 +154,7 @@ function bindGradeHandles(){
   grip.onpointerdown=e=>{
    if(e.pointerType==='touch'||!e.isPrimary||e.button!==0)return
    e.preventDefault()
-   grip.setPointerCapture(e.pointerId)
+   try{grip.setPointerCapture(e.pointerId)}catch{return}
    armGrade(grip,e,e.pointerId)
   }
   grip.onpointermove=e=>{if(gradeDrag?.pointer===e.pointerId)slideGrade(e)}

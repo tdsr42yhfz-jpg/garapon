@@ -102,7 +102,7 @@ function oddsRow(p){
   '<div class="chanceName"><b style="border-color:'+p.color+'">'+title+'</b><small>'+E(detail)+'</small><small class="effective"></small></div>'+
   '<input class="chanceRange" type="range" min="0" max="100" step="0.01" aria-label="'+title+'の確率スライダー">'+
   '<div class="chanceStep"><button type="button" data-delta="-1" aria-label="'+title+'を1ポイント下げる">−</button>'+
-  '<div><input class="chanceValue" type="number" inputmode="decimal" min="0" max="100" step="0.01" aria-label="'+title+'の当選確率（%）"><span>%</span></div>'+
+  '<div><input class="chanceValue" type="number" enterkeyhint="done" inputmode="decimal" min="0" max="100" step="0.01" aria-label="'+title+'の当選確率（%）"><span>%</span></div>'+
   '<button type="button" data-delta="1" aria-label="'+title+'を1ポイント上げる">＋</button></div>'+
   '<button type="button" class="chanceLock" aria-label="'+title+'の確率を固定">'+
   '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M12 14v3"/><path class="shackle" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span></span></button></div>'
@@ -182,13 +182,13 @@ function paintOdds(editing){
  const fixed=locked.reduce((sum,p)=>sum+oddsUnits(p.rate),0)
  const invalid=enabled.some(p=>!validRate(p.rate))
  const noSpace=fixed>10000||locked.length===enabled.length
- const normalizing=enabled.some(p=>p.left===0&&p.rate>0)
+ const normalizing=enabled.some(p=>p.left===0&&p.rate>0),complete=totalRate(c)===10000
  view.querySelectorAll('[data-level]').forEach(b=>{
   b.setAttribute('aria-pressed',String(+b.dataset.level===level))
   b.disabled=!available
  })
  const hint=['標準の配分','上位が当たりにくい配分','上位がさらに当たりにくい配分','上位が最も当たりにくい配分','固定した等級は自動調整の対象外です'][level]
- $('#oddsHint').textContent=!available?'在庫管理で景品を有効にしてください':noSpace?'調整するには固定を解除してください':hint
+ $('#oddsHint').textContent=!available?'在庫管理で景品を有効にしてください':noSpace?'調整するには固定を解除してください':normalizing&&complete?(total?'在庫切れを除いた現在の確率を表示しています':'抽選できる景品がありません'):hint
  for(const b of view.querySelectorAll('[data-balance]'))b.disabled=!available||noSpace||(invalid&&b.dataset.balance==='adjust')
  const byId=new Map(enabled.map(p=>[p.id,p]))
  for(const row of view.querySelectorAll('.chance')){
@@ -206,7 +206,7 @@ function paintOdds(editing){
   if(editing!==number)number.value=Number.isFinite(p.rate)?p.rate:''
   number.setAttribute('aria-invalid',String(!validRate(p.rate)))
   const note=row.querySelector('.effective')
-  note.textContent=!p.left?'在庫切れ':normalizing&&!invalid&&total&&totalRate(c)===10000?'現在 '+Number((p.chance*100).toFixed(2))+'%':''
+  note.textContent=!p.left?'在庫切れ':normalizing&&!invalid&&total&&complete?'現在 '+Number((p.chance*100).toFixed(2))+'%':''
   note.classList.toggle('red',!p.left)
  }
  probability()

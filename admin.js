@@ -123,7 +123,7 @@ function openStockPanel(cell){
  box.setAttribute('aria-label',p.name+'の'+title+'を変更')
  box.innerHTML='<div class="quantityHead"><b>'+title+'を変更</b><button type="button" data-action="closeStock">閉じる</button></div>'+
   '<div class="quantityStep"><button type="button" aria-label="'+title+'を1減らす" data-step-stock="-1">−</button>'+
-  '<input class="quantityValue" type="number" min="0" inputmode="numeric" step="1" placeholder="∞" aria-label="'+title+'の個数">'+
+  '<input class="quantityValue" type="number" min="0" inputmode="numeric" step="1" enterkeyhint="done" placeholder="∞" aria-label="'+title+'の個数">'+
   '<button type="button" aria-label="'+title+'を1増やす" data-step-stock="1">＋</button></div>'+
   '<label class="quantityLimit">個数を制限<input type="checkbox"></label>'
  line.querySelector('.stockLine').after(box)
@@ -155,11 +155,18 @@ function quantityType(el){
  if(el.matches('[data-field$=".initial"]'))return 'initial'
  if(el.matches('.quantityValue'))return el.closest('.quantityPanel').dataset.kind
 }
+admin.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input[type=number]')){
+  e.preventDefault();e.target.blur()
+ }
+})
+admin.addEventListener('focusin',e=>{
+ if(e.target.matches('input[type=number]'))e.target.select()
+})
 panel.addEventListener('focusin',e=>{
  const el=e.target,line=el.closest('.prizeEdit')
  if(!line||!quantityType(el))return
  if(quantityType(el)==='initial'&&owns(ev.inventory,line.dataset.pid))el.dataset.balance=ev.inventory[line.dataset.pid]
- if(el.classList.contains('quantityValue'))el.select()
 })
 panel.addEventListener('focusout',e=>{
  const el=e.target,line=el.closest('.prizeEdit')
@@ -230,9 +237,22 @@ function updateEditor(line,sourceInput){
 function refreshStock(){
  for(const line of panel.querySelectorAll('.prizeEdit'))updateEditor(line)
 }
+// The models share their renderers with the draw and preview. Don't build
+// their SVG trees until a staff member actually opens the chooser.
+function bindModels(){
+ const picker=$('#modelPicker'),grid=picker.querySelector('.models')
+ picker.ontoggle=()=>{
+  if(!picker.isConnected||!picker.open||grid.childElementCount)return
+  grid.innerHTML=Object.entries(models).map(([id,name])=>
+   '<button type="button" data-action="model:'+id+'" aria-pressed="'+(ev.c.model===id)+'"><span aria-hidden="true">'+
+   machine({...ev.c,model:id})+'</span>'+name+'</button>').join('')
+  for(const button of grid.children)rotate(button,0)
+ }
+}
 function eventPage(){
  const c=ev.c
- return block('イベント',txt('title','イベント名')+txt('host','店舗名',64))+themePicker(c)+coverEditor(c)+
+ return block('イベント',txt('title','イベント名')+txt('host','店舗名',64))+themePicker(c)+
+ '<details class="fold" id="modelPicker"><summary>ガラポン本体　<b>'+models[c.model]+'</b></summary><div class="foldBody"><div class="models"></div>'+action('previewStock','本体をプレビュー')+'</div></details>'+coverEditor(c)+
  fold('背景画像',mediaRow('background','背景画像'))+
  fold('イベントの切り替え','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製')+note('新規・複製したイベントは初期個数から始まります。切り替えは保存後に反映します。'))+
  fold('開催期間・案内',dateRangeHTML('eventDates')+txt('subtitle','サブタイトル',48)+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
@@ -266,10 +286,10 @@ function basicPage(){
  field('general.pin','管理者PIN','password','autocomplete="new-password" maxlength="12" inputmode="numeric"')+(navigator.wakeLock?toggle('general.awake','スリープを防止'):'')+
  fold('等級を指定して演出を確認',ev.c.prizes.map((p,i)=>p.enabled?action('test:'+i,p.name+' を試す'):'').join('')))+
  fold('バックアップ・復元',action('backup','設定と画像・音源を保存')+action('history','履歴・累計・在庫を保存')+upload('restore','バックアップから復元','.json,application/json')+note('全イベントが対象です。設定にはPINを含みません。復元は設定、履歴の順で行います。'))+
- '<div class="version">ガラポン抽選会 2.11.1 <span id="offline"></span></div>'
+ '<div class="version">ガラポン抽選会 3.0.0 <span id="offline"></span></div>'
 }
 async function quickStats(){
- const node=$('#quickStats'),rows=await historyOf(ev.id)
+ const node=$('#quickStats'),rows=await reportRows()
  if(node.isConnected)node.textContent='抽選 '+rows.length.toLocaleString()+' 回　配布 '+sumBalls(rows).toLocaleString()+' 球'
 }
 function checkConfig(c){
@@ -279,7 +299,7 @@ function checkConfig(c){
  if((c.designTheme!==undefined&&!owns(themes,c.designTheme))||(c.autoSeason!==undefined&&typeof c.autoSeason!=='boolean'))return 'デザインテーマを確認してください。'
  if(!Object.entries(defaults).every(([k,v])=>typeof c[k]===typeof v))return '設定が不足しています。'
  if(!str(c.title,32)||!c.title.trim()||!str(c.subtitle,48)||!str(c.label,12)||!c.label.trim()||!str(c.host,64)||!str(c.message,32)||!str(c.notice,600))return 'イベント名・抽選ボタンなどの文字を確認してください。'
- if([c.start,c.end].some(s=>s&&!/^\d{4}-\d\d-\d\d$/.test(s))||c.start&&c.end&&c.start>c.end)return '開催期間を確認してください。'
+ if([c.start,c.end].some(s=>s&&!validDate(s))||c.start&&c.end&&c.start>c.end)return '開催期間を確認してください。'
  if(![c.theme,c.titleColor,c.bg,c.btn,c.fg,c.metal,c.resultBg].every(color)||![c.cover,c.background].every(a=>a&&int(a.z,100,500)&&int(a.x,0,100)&&int(a.y,0,100)))return '画像・色の設定を確認してください。'
  if(!validDelay(c.delay))return '初期画面に戻るまでの待機時間は1〜60秒の整数にしてください。'
  for(const [k,a,b] of [['volume',0,100],['size',40,180],['radius',0,60],['height',15,80],['scale',65,115],['dx',-10,10],['dy',-12,12],['speed',50,200],['max',0,9999999],['drop',50,200],['resultSize',65,145]])if(!int(c[k],a,b))return '数値の範囲を確認してください。'
@@ -336,6 +356,7 @@ function hidePin(){
 }
 function cancelPin(){
  if(locked&&dirty&&!confirm('未保存の変更を破棄しますか？'))return
+ if(locked)freeAdmin()
  locked=false;hidePin()
 }
 $('#pinCancel').onclick=cancelPin
@@ -418,6 +439,16 @@ $('#unlock').onsubmit=async e=>{
   admin.showModal();showTab(0);touchAdmin()
  }finally{busy=false}
 }
+function freeAdmin(){
+ clearTimeout(lockTimer);clearTimeout(messageTimer)
+ clearReport();leaveOdds();oddsCaller=null
+ panel.replaceChildren()
+ draft=ev=assets=edit=savedMedia=null
+ resets={};restored={};dirty=false
+}
+admin.addEventListener('close',()=>{
+ if(!admin.open&&!locked&&!audition)freeAdmin()
+})
 function discard(){
  if(loading||dirty&&!confirm('未保存の変更を破棄しますか？'))return
  stopSound();admin.close();dirty=false;syncIdle();document.documentElement.dataset.mode=config.mode
@@ -441,7 +472,7 @@ function probability(){
  const invalid=c.prizes.some(p=>!validRate(p.rate))||!c.prizes.some(p=>p.enabled&&!p.miss)
  const bad=invalid||sum!==10000
  const total='確率合計 '+sum/100+'%'
- const warning=!c.prizes.some(p=>p.enabled&&!p.miss)?'景品を有効にしてください。':invalid?'確率は0〜100%で小数第2位までです。':'合計を100%にしてください。'
+ const warning=!c.prizes.some(p=>p.enabled&&!p.miss)?'景品を有効にしてください。':invalid?'確率は0〜100%で小数第2位までです。':(sum<10000?'あと'+(10000-sum)/100+'%で100%です。':(sum-10000)/100+'%超過しています。')
  const saveState=$('#saveState')
  const saved=savedEvent(),canUpdate=saved&&!restoringSettings&&!restored[ev.id]&&!loading
  $('#resetWins').disabled=!canUpdate||!!resets[ev.id]
@@ -463,6 +494,7 @@ function probability(){
  $('#cancel').textContent=tab!==0&&dirty?'キャンセル':'閉じる'
 }
 function showTab(i){
+ clearReport()
  leaveOdds()
  cancelGradeDrag()
  tab=i;stopSound()
@@ -474,6 +506,7 @@ function showTab(i){
  panel.scrollTop=0
  probability();stockNotice()
  if(i===1){
+  bindModels()
   bindDateRange($('#eventDates'),ev.c,()=>{dirty=true;probability()})
   const img=$('#coverSample img')
   if(img){img.onload=()=>fit(panel);fit(panel)}
@@ -678,6 +711,13 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
  if(!button||loading)return
  const [cmd,arg,numText]=button.dataset.action.split(':'),i=Number(arg),c=ev.c,ps=c.prizes
  if(cmd==='odds')return openOdds(button,arg)
+ if(cmd==='model'&&owns(models,arg)){
+  if(c.model===arg)return
+  c.model=arg;dirty=true
+  $('#modelPicker summary b').textContent=models[arg]
+  for(const tile of button.parentElement.children)tile.setAttribute('aria-pressed',String(tile===button))
+  probability();return
+ }
  if(cmd==='theme')return previewSeason(arg)
  if(cmd==='resetTheme')return applySeason('standard',false)
  if(['supply','custom','undoStock','resetStock','resetAllStock','resetWins'].includes(cmd))return supplyAction(cmd,arg,numText,button)
@@ -697,6 +737,7 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
   history.hidden=!history.hidden
   button.textContent=history.hidden?'抽選履歴を確認':'履歴を閉じる'
   if(!history.hidden){history.innerHTML=statsPage();loadStats()}
+  else{history.replaceChildren();filtered=[]}
   return
  }
  if(cmd==='resetHistory'){
@@ -740,7 +781,8 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
  }
  if(cmd==='up'||cmd==='down')return stepGrade(button.closest('.prizeEdit'),cmd==='up'?-1:1)
  if(cmd==='delete'){
-  if(!confirm(ps[i].name+' を削除しますか？ 過去の履歴は残ります。'))return
+  if(ps[i].enabled&&ps.filter(p=>!p.miss&&p.enabled).length===1)return alert('有効な景品を1つ以上残してください。')
+  if(!confirm(ps[i].name+' を削除しますか？ 保存するとこの景品の在庫と画像も削除されます。過去の履歴は残ります。'))return
   const level=oddsLevel(c)
   delete edit[ps[i].id];ps.splice(i,1);resizeOdds(c,level)
  }
@@ -748,7 +790,7 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
 }
 let resets={},restored={}
 $('#save').onclick=()=>{
- if(loading||!valid())return
+ if(loading||gradeDrag||!valid())return
  if(Object.keys(resets).length&&!confirm('指定したイベントの履歴と累計当選個数を消去して保存します。元に戻せません。よろしいですか？'))return
  task(async()=>{
   await write((s,rows,media)=>{
@@ -772,13 +814,30 @@ $('#save').onclick=()=>{
   pictures=edit;muted=!config.sound;admin.close();apply()
  })
 }
+let statusCheck=0
 async function offlineStatus(){
- const el=$('#offline')
+ const el=$('#offline'),id=++statusCheck
+ if(!el)return
+ el.textContent='オフライン利用を確認中…'
  try{
   const reg=await navigator.serviceWorker.getRegistration()
   if(!reg)throw Error()
-  const cache=await caches.open('garapon:'+reg.scope+':2.11.1')
-  el.textContent=reg.active&&(await cache.keys()).length>=29?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
+  if(reg.waiting||reg.installing||!reg.active){
+   el.textContent='更新中です。完了までオンラインでお待ちください。'
+   setTimeout(()=>{
+    if(id===statusCheck&&el.isConnected)el.textContent='更新待ちです。操作を終えたら、アプリを一度閉じて再度開いてください。'
+   },9000)
+   return
+  }
+  const channel=new MessageChannel()
+  const ready=await new Promise(resolve=>{
+   const timeout=setTimeout(()=>resolve(false),1800)
+   channel.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data===document.querySelector('meta[name=app-version]').content)}
+   reg.active?.postMessage('garapon:ready',[channel.port2])
+  })
+  channel.port1.close()
+  if(id!==statusCheck)return
+  el.textContent=ready?'オフライン利用の準備完了':'準備中です。オンラインで再度ご確認ください。'
  }catch{el.textContent='オフライン登録にはHTTPSでのアクセスが必要です。'}
 }
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
@@ -790,7 +849,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   clearTimeout(timer)
   if(!pendingRelease||document.hidden)return
   if(busy||loading||admin.open||!pinDialog.hidden||!result.hidden||$('#demo').open||
-    document.querySelector(':active .handle')||Date.now()-lastInteraction<1500){
+    crank.release||crank.progress>0||Date.now()-lastInteraction<1500){
    timer=setTimeout(applyUpdate,1000)
    return
   }
@@ -808,15 +867,32 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
    applyUpdate()
   }
  })
- sw.addEventListener('controllerchange',askVersion)
+ sw.addEventListener('controllerchange',()=>{
+  askVersion()
+  if(admin.open&&tab===2)offlineStatus()
+ })
+ function activate(reg){
+  // A navigation can interrupt the original installer's activation request.
+  // Only installed workers have successfully precached the full release.
+  reg.waiting?.postMessage('garapon:activate')
+  const worker=reg.installing
+  if(!worker)return
+  const handle=()=>{
+   if(worker.state==='installed')worker.postMessage('garapon:activate')
+   if(worker.state!=='installing')worker.removeEventListener('statechange',handle)
+  }
+  worker.addEventListener('statechange',handle)
+  handle()
+ }
  async function checkUpdate(){
   if(checking||document.hidden)return
   checking=true
   try{
-   askVersion()
    const reg=await sw.register('./sw.js',{updateViaCache:'none'})
    if(reg.active&&!reg.installing&&!reg.waiting&&navigator.onLine)await reg.update()
-   askVersion()
+   activate(reg)
+   // Don't wake an outgoing worker while its replacement is being installed.
+   if(!reg.installing&&!reg.waiting)askVersion()
   }catch{}finally{checking=false}
  }
  addEventListener('online',checkUpdate)

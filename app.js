@@ -2,6 +2,15 @@ function photo(type,src,c){
  const {x,y,z}=c[type]
  return src?'<div class="photo '+type+'"><img alt="" src="'+src+'" style="left:'+x+'%;top:'+y+'%;transform:translate(-'+x+'%,-'+y+'%) scale('+z/100+');transform-origin:'+x+'% '+y+'%"></div>':''
 }
+const queuedFits=new WeakSet()
+function queueFit(root){
+ if(!root||queuedFits.has(root))return
+ queuedFits.add(root)
+ requestAnimationFrame(()=>{
+  queuedFits.delete(root)
+  if(root.isConnected&&root.clientWidth)fit(root)
+ })
+}
 function fit(root){
  root.querySelectorAll('.photo img').forEach(img=>{
   const frame=img.parentElement
@@ -40,7 +49,10 @@ function fit(root){
  if(title){
   title.style.fontSize='calc(var(--unit)*'+root.dataset.size+')'
   const size=parseFloat(getComputedStyle(title).fontSize)
-  if(title.offsetHeight>size*1.5)title.style.fontSize=Math.min(size,root.clientWidth*1.7/title.textContent.length,root.clientHeight*.069)+'px'
+  if(matchMedia('(orientation:landscape) and (max-height:560px)').matches){
+   const cells=[...title.textContent].length
+   title.style.fontSize=Math.min(size,root.clientHeight*.104,root.clientWidth*.39/Math.min(10,cells),root.clientWidth*1.17/cells)+'px'
+  }else if(title.offsetHeight>size*1.5)title.style.fontSize=Math.min(size,root.clientWidth*1.7/title.textContent.length,root.clientHeight*.069)+'px'
  }
 }
 const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
@@ -81,8 +93,7 @@ function render(root,c,imgs){
  if(!c.handle)root.querySelector('.arm').style.display='none'
  if(!c.handle||!c.drag)root.querySelector('.arrow').style.display='none'
  rotate(root,root===game?crank.angle:0)
- root.querySelectorAll('img').forEach(img=>img.onload=()=>fit(root))
- fit(root)
+ root.querySelectorAll('img').forEach(img=>img.onload=()=>queueFit(root))
  const btn=root.querySelector('.start')
  const stop=root===game?stopped(active(state)):''
  btn.disabled=!!stop||!c.tap
@@ -108,7 +119,7 @@ function bindCrank(handle){
  const svg=handle.ownerSVGElement,arrow=svg.querySelector('.arrow')
  if(crank.progress>0)arrow.style.visibility='hidden'
  const loose=!!svg.querySelector('.inside')
- let pointer=null,inverse,previous,lastTime,frame=0,lastMove=0,painted=crank.angle
+ let pointer=null,matrix,previous,lastTime,frame=0,lastMove=0,painted=crank.angle,travel=0
  function paint(){
   frame=0
   if(!svg.isConnected||busy)return
@@ -116,18 +127,15 @@ function bindCrank(handle){
    rotate(game,crank.angle)
    painted=crank.angle
   }else if(loose)tumble(svg,painted)
-  if(loose&&performance.now()-lastMove<750)frame=requestAnimationFrame(paint)
+  if(loose&&lastMove&&performance.now()-lastMove<750)frame=requestAnimationFrame(paint)
  }
  function resize(){
-  // Mobile browser controls can resize the viewport in the middle of a turn.
-  // Map both pointer positions through the new matrix on the next sample.
-  inverse=null
+  // A change of orientation is not a crank movement.
+  matrix=null
  }
- function sample(point){
+ function sample(point,m){
   if(!previous){previous=point;return}
   if(point.clientX===previous.clientX&&point.clientY===previous.clientY)return
-  inverse??=svg.getScreenCTM().inverse()
-  const m=inverse
   const ax=m.a*previous.clientX+m.c*previous.clientY+m.e-340
   const ay=m.b*previous.clientX+m.d*previous.clientY+m.f-205
   const bx=m.a*point.clientX+m.c*point.clientY+m.e-340
@@ -145,21 +153,32 @@ function bindCrank(handle){
    draw(crank.angle,null,true)
    return
   }
-  const dt=point.timeStamp-lastTime
-  lastTime=point.timeStamp
+  travel+=Math.abs(delta)
   lastMove=performance.now()
-  soundTurn(Math.abs(delta)*1000/Math.max(4,dt))
   if(!frame)frame=requestAnimationFrame(paint)
  }
  function move(e){
   if(pointer!==e.pointerId)return
   if(busy||!svg.isConnected||!$('#pin').hidden||admin.open){finish();return}
-  // Integrate all samples in order, including a final motion on lift.
+  const current=svg.getScreenCTM()
+  if(!current||!Number.isFinite(current.a)||!current.a)return finish()
+  if(!matrix||['a','b','c','d','e','f'].some(k=>Math.abs(matrix[k]-current[k])>.001)){
+   matrix=current;previous=e;lastTime=e.timeStamp;travel=0
+   return
+  }
+  const inverse=matrix.inverse()
   for(const point of e.getCoalescedEvents?.()||[]){
-   sample(point)
+   sample(point,inverse)
    if(pointer===null)return
   }
-  sample(e)
+  sample(e,inverse)
+  if(pointer!==null&&travel){
+   const dt=e.timeStamp-lastTime
+   if(dt>=5){
+    soundTurn(travel*1000/dt,dt)
+    lastTime=e.timeStamp;travel=0
+   }
+  }
  }
  function up(e){
   if(pointer!==e.pointerId)return
@@ -190,7 +209,8 @@ function bindCrank(handle){
   if(busy||crank.release||!e.isPrimary||e.button!==0||stopped(active(state)))return
   e.preventDefault()
   pointer=e.pointerId
-  previous=e;lastTime=e.timeStamp;inverse=null
+  previous=e;lastTime=e.timeStamp;matrix=svg.getScreenCTM();travel=0;painted=crank.angle
+  cancelAnimationFrame(frame);frame=0
   crank.release=finish
   arrow.style.visibility='hidden'
   // Track the active ID until up/cancel, even if SVG pointer capture is lost.
@@ -207,33 +227,38 @@ function bindCrank(handle){
 // use the machine's SVG coordinates, including the shadow on the felt.
 function marbleMotion(svg,color){
  const ball=svg.querySelector('.marble'),shadow=svg.querySelector('.contact')
- const wood=svg.dataset.model==='wood',x=+svg.dataset.x,y=+svg.dataset.y
- const angle=(wood?32.19:16)*Math.PI/180,dx=-Math.sin(angle),dy=Math.cos(angle)
+ const {x,y,angle,depth,ground,friction,bounce}=outlets[svg.dataset.model]
+ const dx=-Math.sin(angle*Math.PI/180),dy=Math.cos(angle*Math.PI/180)
  const prefix=svg.dataset.prefix,paint=prefix+'marble'
  ball.innerHTML='<defs><radialGradient id="'+paint+'" cx=".32" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="'+color+'"/><stop offset=".77" stop-color="'+color+'"/><stop offset="1" stop-color="#462611"/></radialGradient></defs>'+
   '<circle r="15" fill="url(#'+paint+')"/><circle r="15" fill="#180901" class="shadeBall"/>'
  const shade=ball.querySelector('.shadeBall')
- shadow.setAttribute('fill','url(#'+prefix+(wood?'shadow':'floor')+')')
- const depth=wood?29:37,exit=15,travel=depth+exit,release=.26,impact=.44
- const speed=travel*1.35/release,flight=impact-release
- const ground=wood?376:377
- const gravity=2*(ground-y-exit*dy-speed*dy*flight)/(flight*flight)
- const hitX=x+dx*(exit+speed*flight)
+ shadow.setAttribute('fill','url(#'+prefix+(svg.dataset.model==='wood'?'shadow':'floor')+')')
+ shadow.setAttribute('cy',ground+15)
+ // Match tangent velocity on both sides of the lip. Time is in seconds
+ // at normal drop speed. Solve the first impact, then dissipate energy.
+ const exit=15,travel=depth+exit,release=.23,gravity=1350
+ const speed=travel*1.22/release,vx=speed*dx,vy=speed*dy
+ const impactV=Math.sqrt(vy*vy+2*gravity*(ground-y-exit*dy))
+ const flight=(impactV-vy)/gravity,impact=release+flight
+ const hitX=x+dx*exit+vx*flight,rolling=vx*.78,stop=Math.abs(rolling)/friction
+ const hopTime=2*impactV*bounce/gravity
  return function place(t){
   let cx,cy,dim=0
   if(t<release){
-   const u=t/release,q=travel*(.65*u+.35*u*u)-depth
+   const u=t/release,q=travel*(.78*u+.22*u*u)-depth
    cx=x+dx*q;cy=y+dy*q
    dim=Math.min(1,Math.max(0,(exit-q)/travel))**1.4
   }else if(t<impact){
-   const dt=t-release,dist=exit+speed*dt
-   cx=x+dx*dist;cy=y+dy*dist+gravity*dt*dt/2
+   const dt=t-release
+   cx=x+dx*exit+vx*dt;cy=y+dy*exit+vy*dt+gravity*dt*dt/2
   }else{
-   const dt=t-impact,roll=Math.min(dt,.51)
-   cx=hitX+dx*speed*.79*roll*(1-roll/1.02)
-   const hop=dt<.19?dt:dt-.19,span=dt<.19?.19:.08
+   const dt=t-impact,roll=Math.min(dt,stop)
+   cx=hitX+rolling*roll*(1-roll/(2*stop))
+   const hop=dt<hopTime?dt:dt-hopTime,span=dt<hopTime?hopTime:hopTime*bounce
    cy=ground-.5*gravity*hop*Math.max(0,span-hop)
   }
+  shadow.setAttribute('rx',16+Math.min(9,(ground-cy)*.17))
   shade.setAttribute('opacity',dim)
   ball.setAttribute('transform','translate('+cx+' '+cy+')')
   ball.setAttribute('visibility','visible')
@@ -244,7 +269,7 @@ function marbleMotion(svg,color){
 }
 let audition=false
 async function draw(from=0,forced=null,manual=false){
- if(busy||!$('#pin').hidden||$('#admin').open)return
+ if(busy||!$('#pin').hidden||$('#admin').open||(!manual&&crank.release))return
  busy=true;stopGearPress()
  stopTurning()
  prepareAudio();if(!manual)play('click')
@@ -267,18 +292,23 @@ async function draw(from=0,forced=null,manual=false){
  game.querySelector('.start span').textContent='抽選中…'
  const svg=game.querySelector('.machine')
  const place=marbleMotion(svg,p.color)
- if(d)play('spin',d)
+ // End the loop at the actual lip frame, even if frames arrive late.
+ if(d)play('spin')
  let lastDropFrame=null,dropTime=0,landed=false,emitted=false
- const start=performance.now()
+ let lastFrame=performance.now(),t=0
  function frame(now){
-  const t=Math.max(0,(now-start)/1000),s=d?Math.min(1,t/d):1
+  // Mobile Safari can pause animation for minutes. Don't skip the
+  // release or land the ball in the same frame as its first appearance.
+  t+=Math.min(.16,Math.max(0,now-lastFrame)/1000)
+  lastFrame=now
+  const s=d?Math.min(1,t/d):1
   if(lastDropFrame===null)rotate(game,from+(end-from)*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)))
   else if(svg.bodies)tumble(svg,end)
   if(t>=d){
-   if(lastDropFrame===null){lastDropFrame=now;play('fall')}
+   if(lastDropFrame===null){lastDropFrame=now;stopClip('spin');play('fall')}
    // A delayed first frame must not skip straight from the bore to the result.
    const step=Math.max(0,now-lastDropFrame)/(1000*fall)
-   dropTime+=manual?Math.min(.2,step):step
+   dropTime+=Math.min(.055,step)
    lastDropFrame=Math.max(lastDropFrame,now)
    const ball=place(dropTime)
    if(ball.released&&!emitted){crank.reset();emitted=true}
@@ -287,8 +317,19 @@ async function draw(from=0,forced=null,manual=false){
   if(dropTime<1.05)requestAnimationFrame(frame)
   else celebrate(p)
  }
- if(manual&&!d)frame(start)
+ if(manual&&!d)frame(lastFrame)
  else requestAnimationFrame(frame)
+}
+function fitAward(){
+ const article=result.querySelector('article')
+ if(!article)return
+ const available=result.clientHeight-parseFloat(getComputedStyle(result).paddingTop)-parseFloat(getComputedStyle(result).paddingBottom)-34
+ const payout=article.querySelector('.payout')
+ if(payout){
+  payout.style.fontSize=''
+  if(payout.scrollWidth>payout.clientWidth)payout.style.fontSize=(.9*payout.clientWidth/payout.scrollWidth)+'em'
+ }
+ article.style.setProperty('--fit',Math.min(1,Math.max(1,available)/Math.max(1,article.offsetHeight)))
 }
 function specialPrize(c){
  const eligible=p=>p.enabled&&!p.miss
@@ -299,19 +340,23 @@ async function celebrate(p,resumed=false){
  if(!resumed&&!p.miss)play(top?'jackpot':'win')
  result.hidden=false;result.className=c.layout+(effects&&c.glow?"":" noGlow")+(effects?"":" quiet")
  result.dataset.season=t.id
+ result.classList.toggle('grand',top)
+ result.classList.toggle('replay',resumed)
  result.style.cssText=themePaint(t)+'--result:'+(seasonal?t.base:c.resultBg)+';--glow:'+(c.glow?(top?'#ffbd11':p.color+'bb'):c.resultBg)+';--rank:'+Math.min(19*c.resultSize/100,83/p.name.length)+';--num:'+Math.min(23*c.resultSize/100,63/String(p.balls).length)+';'
- const confetti=effects&&c.confetti&&!p.miss&&c.animate?loop(top?105:32,i=>'<i style="left:'+Math.random()*100+'%;background:'+(top?colors[i%5]:i%2?p.color:'#ffde85')+';animation-duration:'+(1.6+Math.random()*3)+'s;animation-delay:-'+Math.random()*4+'s"></i>'):''
- result.innerHTML=(seasonal?seasonalResult(t,effects&&c.animate&&!resumed):'')+confetti+'<article>'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+(pictures[p.id]?'<img src="'+pictures[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<h2>'+escapeText(p.name)+'</h2>'+escapeText(p.item)+(p.miss?'':'<div><strong>'+p.balls+'</strong> 球 獲得！</div>')+'<p></p></article>'
+ const motion=effects&&c.animate&&!resumed&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const confetti=motion&&c.confetti&&!p.miss?loop(top?62:20,i=>'<i aria-hidden="true" style="left:'+Math.random()*100+'%;background:'+(top?['#ffdc82','#fff3cf','#f1b53e'][i%3]:i%2?p.color:'#ffde85')+';animation-duration:'+(1.5+Math.random()*1.65)+'s;animation-delay:-'+Math.random()*.6+'s"></i>'):''
+ const prize=pictures[p.id]?'<img alt="" src="'+pictures[p.id]+'">':'<span class="ball" style="--ball:'+p.color+'"></span>'
+ result.innerHTML=(seasonal?seasonalResult(t,motion):'')+confetti+
+  '<article><div class="congrats">'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+'</div>'+
+  '<div class="awardMedal">'+prize+'</div><h2>'+escapeText(p.name)+'</h2>'+
+  (p.item?'<div class="gift">'+escapeText(p.item)+'</div>':'')+
+  (p.miss?'':'<div class="payout"><strong>'+p.balls+'</strong> 球 獲得！</div>')+'<p></p></article>'
  const article=result.querySelector('article')
- function fitResult(){
-  article.style.transform=''
-  const factor=Math.min(1,(innerHeight-75)/article.offsetHeight)
-  article.style.transform='scale('+factor+')'
- }
+ if(pictures[p.id])article.querySelector('img').onload=fitAward
  const prompt=article.querySelector('p')
  prompt.textContent='\u00a0'
  if(resumed)article.style.animation='none'
- fitResult()
+ fitAward()
  // The lock starts with the result itself, independently of the chime and effects.
  let deadline=resumed?state.pending.until:null
  if(deadline==null){
@@ -324,26 +369,45 @@ async function celebrate(p,resumed=false){
   if(done||Date.now()<deadline)return
   done=true
   if(!c.test)try{await acknowledge()}catch(e){alert(e.message);location.reload();return}
-  result.hidden=true;result.innerHTML='';result.onclick=null
+  result.hidden=true;result.innerHTML='';result.onclick=null;result.className=''
   stopSound();busy=false
   if(audition){
    audition=false;config=merged(state);pictures=savedMedia;muted=!config.sound
    admin.showModal();touchAdmin()
   }
-  render(game,config,pictures)
+  if(admin.open||game.dataset.season!==themeFor(config).id)render(game,config,pictures)
+  else{
+   const btn=game.querySelector('.start'),stop=stopped(active(state))
+   btn.disabled=!!stop||!config.tap
+   btn.querySelector('span').textContent=stop||(config.tap?config.label:'ハンドルを回してください')
+   game.querySelector('.arrow').style.visibility=''
+   game.querySelector('.marble').setAttribute('visibility','hidden')
+   game.querySelector('.contact').setAttribute('opacity','0')
+   // A reset by an exact number of revolutions must not impart
+   // a backwards impulse to the balls inside a transparent machine.
+   const svg=game.querySelector('.machine')
+   if(svg.bodies)svg.last=0
+   rotate(game,0);queueFit(game)
+  }
   if(directLogin)showPin()
+  else syncIdle()
  }
  function count(){
   if(done)return
   const left=Math.ceil((deadline-Date.now())/1000)
+  prompt.classList.toggle('ready',left<=0)
   prompt.textContent=left>0?left+' 秒後にタップできます':'画面をタップして戻る'
-  if(!article.dataset.fitted||left<=0){fitResult();article.dataset.fitted='1'}
+  if(!article.dataset.fitted||left<=0){fitAward();article.dataset.fitted='1'}
   if(left>0)setTimeout(count,Math.max(1,deadline-Date.now()-(left-1)*1000))
  }
  result.onclick=finish
  count()
 }
-addEventListener('resize',()=>{fit(game);if($('#demo').open)fit($('#demo .stage'));if($('#live'))live()})
+addEventListener('resize',()=>{
+ queueFit(game)
+ if($('#demo').open)queueFit($('#demo .stage'))
+ if(!result.hidden)fitAward()
+})
 let wake
 async function preventSleep(){
  try{
@@ -360,7 +424,7 @@ function apply(){
 }
 document.addEventListener('visibilitychange',preventSleep)
 setInterval(()=>{
- if(!busy&&!admin.open&&config&&$('#game .start')){
+ if(!document.hidden&&!busy&&!crank.release&&!admin.open&&config&&$('#game .start')){
   const stop=stopped(active(state))
   if(game.dataset.season!==themeFor(config).id||(stop||(!config.tap?'ハンドルを回してください':config.label))!==$('#game .start span').textContent)render(game,config,pictures)
  }
@@ -397,6 +461,7 @@ async function syncIdle(){
   const soundChanged=config.sound!==active(newer).c.sound
   state=newer;config=merged(state);pictures=data||{}
   if(soundChanged)muted=!config.sound
+  clips.clear()
   apply()
  }catch{syncNeeded=true}finally{busy=false}
 }

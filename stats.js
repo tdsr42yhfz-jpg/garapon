@@ -20,7 +20,7 @@ async function backup(kind){
 async function restore(data){
  const invalid=()=>{throw Error('バックアップの内容を確認してください。履歴は同じイベントの設定を復元した後に読み込めます。')}
  if(data.version===1)data={version:2,kind:'backup',active:ev.id,general:draft.general,events:[{id:ev.id,c:upgrade(data.settings),images:data.images}]}
- if(data.version!==2||!Array.isArray(data.events)||!data.events.length||!['backup','history'].includes(data.kind))invalid()
+ if(data.version!==2||!Array.isArray(data.events)||new Set(data.events.map(e=>e?.id)).size!==data.events.length||!data.events.length||!['backup','history'].includes(data.kind))invalid()
  const next=copy(draft),updates={},records={}
  for(const item of data.events){
   const id=item.id
@@ -79,7 +79,14 @@ async function restore(data){
 const historyOf=id=>restored[id]||(resets[id]?[]:getRows(id))
 const dateTime=t=>today(t)+' '+new Date(t).toTimeString().slice(0,8)
 const sumBalls=rows=>rows.reduce((s,r)=>s+r.balls,0)
-let filtered=[],offset=0
+let filtered=[],offset=0,reportRequest
+function reportRows(){
+ // One read per visit to the Basic tab, shared with the summary.
+ return reportRequest??=historyOf(ev.id)
+}
+function clearReport(){
+ reportRequest=null;filtered=[];offset=0
+}
 const periodNames={all:'全期間',today:'今日',yesterday:'昨日',week:'今週',month:'今月',custom:'期間指定'}
 function periodBounds(mode,now=new Date()){
  // Use local calendar days rather than fixed 24 h intervals.
@@ -108,9 +115,13 @@ function statsPage(){
 }
 async function loadStats(){
  const report=$('#report')
- const rows=await historyOf(ev.id)
+ const rows=await reportRows()
  if(!report.isConnected)return
- const list=rows.slice().reverse().map(r=>({...r,date:today(r.time),keyword:searchKey(r.item||'')}))
+ const list=[]
+ for(let i=rows.length-1;i>=0;i--){
+  const r=rows[i]
+  list.push({...r,date:today(r.time),keyword:searchKey(r.item+' '+r.balls+'球')})
+ }
  const now=today(),day=list.filter(r=>r.date===now)
  $('#totals').textContent='本日　抽選 '+day.length.toLocaleString()+' 回　配布 '+sumBalls(day).toLocaleString()+' 球'
  const grade=$('#gradeFilter'),search=$('#search'),interval=$('#interval'),dates=$('#reportDates')
@@ -121,12 +132,12 @@ async function loadStats(){
  let mode='all'
  function update(){
   const {start,end}=mode==='custom'?custom:periodBounds(mode)
-  const query=searchKey(search.value),id=grade.value
+  const terms=searchKey(search.value).split(/\s+/),id=grade.value
   $('#clearSearch').hidden=!search.value
   const label=$('#periodLabel')
   label.hidden=mode==='all'||mode==='custom'
   label.textContent=(start===end?start:start+' 〜 '+end).replaceAll('-','/')
-  filtered=list.filter(r=>(!start||r.date>=start)&&(!end||r.date<=end)&&(!id||r.id===id)&&(!query||r.keyword.includes(query)))
+  filtered=list.filter(r=>(!start||r.date>=start)&&(!end||r.date<=end)&&(!id||r.id===id)&&terms.every(term=>r.keyword.includes(term)))
   reportStats(+interval.value)
  }
  function choosePeriod(next){
