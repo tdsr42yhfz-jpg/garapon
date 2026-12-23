@@ -54,6 +54,8 @@ function fit(root){
    title.style.fontSize=Math.min(size,root.clientHeight*.104,root.clientWidth*.39/Math.min(10,cells),root.clientWidth*1.17/cells)+'px'
   }else if(title.offsetHeight>size*1.5)title.style.fontSize=Math.min(size,root.clientWidth*1.7/title.textContent.length,root.clientHeight*.069)+'px'
  }
+ const preview=root.querySelector('.device>.machine[data-outlet="walnut"]')
+ if(preview?.layout&&!preview.parts?.disk)fitCabinet(preview,getComputedStyle(preview))
 }
 const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
 function render(root,c,imgs){
@@ -91,6 +93,14 @@ function render(root,c,imgs){
  '<div class="hint">'+(c.notice?'<button class="notice">注意事項</button>':'')+(c.guide?(c.drag&&c.handle?'<svg viewBox="0 0 24 24"><path d="M9 13V5a1.6 1.6 0 0 1 3.2 0v6-2q2-2 3 1 2-2 3 1 3-1 3 2l-1 6-2 3H10l-7-8q-.5-3 3-1l3 2ZM5 8a6 6 0 1 1 11-2"/></svg>ハンドルを右に3回回して'+(c.tap?'も抽選できます':'ください'):'ボタンをタップして抽選'):'')+'</div>'+(c.test?'<div class="test">テスト中</div>':'')
  if(c.notice)root.querySelector('.notice').onclick=()=>{if(!busy)alert(c.notice)}
  const handle=root.querySelector('.handle')
+ const machineView=handle.ownerSVGElement
+ const cabinet=machineView.dataset.outlet==='walnut'
+ root.classList.toggle('walnutStage',cabinet)
+ if(cabinet){
+  // Apply the saved position and size just once, in the shared viewBox.
+  machineView.parentElement.style.transform='none'
+  machineView.layout={scale:c.scale/100,dx:c.dx/100,dy:c.dy/100}
+ }
  if(!c.handle)root.querySelector('.arm').style.display='none'
  if(!c.handle||!c.drag)root.querySelector('.arrow').style.display='none'
  root.querySelectorAll('img').forEach(img=>img.onload=()=>queueFit(root))

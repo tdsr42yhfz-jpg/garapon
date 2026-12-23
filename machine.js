@@ -605,6 +605,27 @@ function tumble(svg,deg){
 // The original viewBox and the transparent handle still own all hit testing.
 // Thumbnails and previews need only one SVG, without composited layers.
 let rigObserver
+// The cabinet spans x=45..589. Reserve the grip's entire orbit around
+// (340,205), even when a turn stops at the top or bottom of the screen.
+// The SVG and the individual moving layers share this projection.
+function fitCabinet(svg,bounds){
+ const w=parseFloat(bounds.width),h=parseFloat(bounds.height)
+ if(!(w>4&&h>4))return
+ const {scale,dx,dy}=svg.layout
+ const radius=Math.hypot(203,80)+38
+ const heightLimit=(h-4)/(2*radius)
+ const zoom=Math.min(Math.min(w*.85/544,heightLimit)*scale,heightLimit,(w-4)/560)
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi))
+ const spare=h-2*radius*zoom
+ const x=clamp(w*(.5+dx),273*zoom+2,w-281*zoom-2)
+ const y=radius*zoom+clamp(spare*.64+h*dy,2,spare-2)
+ // The machine SVG has the same 2.5% horizontal offset as the rig.
+ const box=[317-(x-w*.025)/zoom,205-y/zoom,w/zoom,h/zoom].join(' ')
+ if(svg.getAttribute('viewBox')!==box){
+  svg.setAttribute('viewBox',box)
+  svg.invalidateGesture?.()
+ }
+}
 function prepareRig(svg){
  const root=svg.parentElement,wood=svg.dataset.model==='wood'
  const select=name=>svg.querySelector('.'+name)
@@ -677,6 +698,7 @@ function prepareRig(svg){
  function fitRig(){
   const bounds=getComputedStyle(svg)
   const width=parseFloat(bounds.width),height=parseFloat(bounds.height)
+  if(cabinet)fitCabinet(svg,bounds)
   const box=svg.viewBox.baseVal
   const scale=Math.min(width/box.width,height/box.height)
   if(!scale)return

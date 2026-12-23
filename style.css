@@ -844,3 +844,21 @@ summary:after{margin-left:auto}
 }
 #fpsValue{color:var(--action);font-size:15px;font-variant-numeric:tabular-nums}
 body:has(#fpsMeter:not([hidden])) .test{top:calc(env(safe-area-inset-top) + 38px)}
+
+/* Use the full gap between the heading and prizes for the standard cabinet.
+   Keep the existing two-column layout on short landscape screens. */
+.walnutStage .device{margin:0;max-height:none}
+.walnutStage .device>.machine{width:100%;margin:0}
+@media(orientation:portrait) and (min-width:640px){
+ .walnutStage{--cabinet-space:clamp(0px,16vw - 10.5dvh,1.35dvh)}
+ .walnutStage .heading{padding-top:calc(4vh - 2.25 * var(--cabinet-space))}
+ .walnutStage .prizes{margin-block:0 calc(2.4vh - var(--cabinet-space))}
+ .walnutStage .hint{margin-block:calc(2vh - var(--cabinet-space)) calc(2.5vh - var(--cabinet-space))}
+}
+
+@media(orientation:portrait) and (max-width:639px) and (min-aspect-ratio: 5/9){
+ .walnutStage .prizes{margin-top:0}
+}
+@media(orientation:landscape) and (min-height:561px){
+ .walnutStage .prizes{margin-top:0}
+}
