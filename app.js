@@ -245,7 +245,7 @@ function bindCrank(handle){
 // use the machine's SVG coordinates, including the shadow on the felt.
 function marbleMotion(svg,color){
  const ball=svg.querySelector('.marble'),shadow=svg.querySelector('.contact')
- const {x,y,angle,depth,ground,friction,bounce}=outlets[svg.dataset.model]
+ const {x,y,angle,depth,ground,friction,bounce}=outlets[svg.dataset.outlet||svg.dataset.model]
  const dx=-Math.sin(angle*Math.PI/180),dy=Math.cos(angle*Math.PI/180)
  const prefix=svg.dataset.prefix,paint=prefix+'marble'
  ball.innerHTML='<defs><radialGradient id="'+paint+'" cx=".32" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="'+color+'"/><stop offset=".77" stop-color="'+color+'"/><stop offset="1" stop-color="#462611"/></radialGradient></defs>'+
