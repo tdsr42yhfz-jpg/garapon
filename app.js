@@ -1,13 +1,15 @@
 // The same pre-baked light map overlays the grade colour in HTML and SVG.
-// Earlier events have no finish key, and keep their original gradients.
-function ballSurface(c){
- return owns(ballFinishes,c.ballFinish)?c.ballFinish:'normal'
+// Keep the old event-wide setting as a read-only fallback, including for
+// pending prizes and backups made before individual finishes were available.
+function ballSurface(c,p){
+ const finish=p?.ballFinish??c.ballFinish
+ return owns(ballFinishes,finish)?finish:'normal'
 }
 function ballHTML(color,finish){
  return '<span aria-hidden="true" class="ball" data-finish="'+finish+'" style="--ball:'+color+'"></span>'
 }
 function prizeVisual(c,p,src,award=false){
- const finish=ballSurface(c),ball=ballHTML(p.color,finish)
+ const finish=ballSurface(c,p),ball=ballHTML(p.color,finish)
  if(!src)return ball
  const img='<img '+(award?'':'class="prizeImg" ')+'alt="" src="'+src+'">'
  return finish==='normal'?img:'<span class="prizePhoto">'+img+ball+'</span>'
@@ -72,12 +74,17 @@ function fit(root){
  if(preview?.layout&&!preview.parts?.disk)fitCabinet(preview,getComputedStyle(preview))
 }
 const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
-// With the prize list hidden, warm the chosen texture before a manual drop.
-const hiddenListBall=new Image()
+// A hidden prize row cannot warm the textures before the first hand turn.
+const hiddenListBalls=new Map()
 function render(root,c,imgs){
- if(root===game&&!c.list&&ballSurface(c)!=='normal'){
-  const url='ball-'+ballSurface(c)+'.png'
-  if(hiddenListBall.getAttribute('src')!==url)hiddenListBall.src=url
+ if(root===game&&!c.list){
+  for(const p of c.prizes){
+   const finish=ballSurface(c,p)
+   if(!p.enabled||finish==='normal'||hiddenListBalls.has(finish))continue
+   const image=new Image()
+   image.src='ball-'+finish+'.png'
+   hiddenListBalls.set(finish,image)
+  }
  }
  const t=themeFor(c),seasonal=t.id!=='standard'
  root.dataset.season=t.id
@@ -343,7 +350,7 @@ async function draw(from=0,forced=null,manual=false){
  game.querySelector('.start').disabled=true
  game.querySelector('.start span').textContent='抽選中…'
  const svg=game.querySelector('.machine')
- const place=marbleMotion(svg,p.color)
+ const place=marbleMotion(svg,p.color,ballSurface(config,p))
  // End the loop at the actual lip frame, even if frames arrive late.
  if(d)play('spin')
  let lastDropFrame=null,dropTime=0,landed=false,emitted=false

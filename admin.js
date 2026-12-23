@@ -254,18 +254,18 @@ const ballPresets=[
  ['緑','#15b36a'],['紫','#914ee0'],['ピンク','#ff6baf'],['オレンジ','#ff821b'],['黒','#24252d'],['水色','#48c9fb']
 ]
 function ballPicker(c){
- const finish=ballSurface(c),grades=c.prizes.filter(showGrade)
+ const grades=c.prizes.filter(showGrade)
  if(!grades.length)return block('玉のデザイン',note('先に等級を追加してください。'))
- const first=grades.find(p=>p.enabled)||grades[0]
+ const first=grades.find(p=>p.enabled)||grades[0],finish=ballSurface(c,first)
  const tile=(id,label,selected,style,color)=>'<button type="button" data-action="'+id+'" aria-pressed="'+selected+'">'+
   ballHTML(color,style)+'<span>'+E(label)+'</span></button>'
- return '<details class="fold" id="ballPicker" data-grade="'+first.id+'"><summary>玉のデザイン　<b>'+ballFinishes[finish]+'</b></summary>'+
-  '<div class="foldBody"><div class="finishCards" role="group" aria-label="玉のデザイン">'+
+ return '<details class="fold" id="ballPicker" data-grade="'+first.id+'"><summary>玉のデザイン　<b>等級別</b></summary>'+
+  '<div class="foldBody"><h4>変更する等級</h4><div class="ballGrades" role="group" aria-label="変更する等級">'+
+  grades.map(p=>tile('ballGrade:'+p.id,p.name||'等級名未入力',first===p,ballSurface(c,p),p.color)).join('')+'</div>'+
+  '<h4 class="finishLabel">'+E(first.name||'選択中の等級')+'のデザイン</h4><div class="finishCards" role="group" aria-label="玉のデザイン">'+
   Object.entries(ballFinishes).map(([key,label])=>tile('finish:'+key,label,finish===key,key,first.color)).join('')+'</div>'+
-  '<h4>等級ごとの色</h4><div class="ballGrades" role="group" aria-label="色を変更する等級">'+
-  grades.map(p=>tile('ballGrade:'+p.id,p.name||'等級名未入力',first===p,finish,p.color)).join('')+'</div>'+
   '<div class="ballControls"><div class="ballEditor">'+ballHTML(first.color,finish)+
-  '<div><strong>'+E(first.name)+'</strong><div class="ballInputs">'+
+  '<div><strong>'+E(first.name||'選択中の等級')+'の色</strong><div class="ballInputs">'+
   '<input type="color" id="ballColor" value="'+first.color+'" aria-label="玉の色を選択">'+
   '<label>HEX<input type="text" id="ballHex" aria-describedby="hexHint" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+first.color.toUpperCase()+'"></label></div></div></div>'+
   '<div role="group" aria-label="色見本" class="ballPalette">'+ballPresets.map(([name,color],i)=>
@@ -274,19 +274,21 @@ function ballPicker(c){
   action('previewStock','抽選画面でプレビュー','ballDemo')+'</div></details>'
 }
 function syncBallPicker(p,typing=false){
- const picker=$('#ballPicker'),finish=ballSurface(ev.c)
+ const picker=$('#ballPicker'),finish=ballSurface(ev.c,p)
  picker.dataset.grade=p.id
- picker.querySelector('summary b').textContent=ballFinishes[finish]
- picker.querySelector('.ballEditor strong').textContent=p.name
+ const name=p.name||'選択中の等級'
+ picker.querySelector('.finishLabel').textContent=name+'のデザイン'
+ picker.querySelector('.ballEditor strong').textContent=name+'の色'
  for(const button of picker.querySelectorAll('[aria-pressed]')){
   const [cmd,key]=button.dataset.action.split(':')
   const on=cmd==='finish'?key===finish:cmd==='swatch'?ballPresets[key][1]===p.color.toLowerCase():key===p.id
   button.setAttribute('aria-pressed',String(on))
  }
- for(const ball of picker.querySelectorAll('.ball')){
-  if(!ball.closest('.finishCards'))ball.dataset.finish=finish
-  if(!ball.closest('.ballGrades')||ball.parentElement.getAttribute('aria-pressed')==='true')ball.style.setProperty('--ball',p.color)
+ for(const ball of picker.querySelectorAll('.ballGrades [aria-pressed=true] .ball,.ballEditor .ball')){
+  ball.dataset.finish=finish
+  ball.style.setProperty('--ball',p.color)
  }
+ for(const sample of picker.querySelectorAll('.finishCards .ball'))sample.style.setProperty('--ball',p.color)
  $('#ballHex').removeAttribute('aria-invalid')
  $('#hexHint').hidden=true
  if(!typing)$('#ballHex').value=p.color.toUpperCase()
@@ -308,7 +310,7 @@ function editBallColor(input){
 }
 function ballChoice(cmd,key){
  const c=ev.c,p=c.prizes.find(row=>row.id===(cmd==='ballGrade'?key:$('#ballPicker').dataset.grade))
- if(cmd==='finish'&&ballSurface(c)!==key){c.ballFinish=key;dirty=true}
+ if(cmd==='finish'&&owns(ballFinishes,key)&&ballSurface(c,p)!==key){p.ballFinish=key;dirty=true}
  if(cmd==='swatch'&&p.color!==ballPresets[key][1]){p.color=ballPresets[key][1];dirty=true}
  syncBallPicker(p)
 }
@@ -407,7 +409,8 @@ async function quickStats(){
  if(node.isConnected)node.textContent='抽選 '+rows.length.toLocaleString()+' 回　配布 '+sumBalls(rows).toLocaleString()+' 球'
 }
 function checkConfig(c){
- if(c.ballFinish!==undefined&&(typeof c.ballFinish!=='string'||!owns(ballFinishes,c.ballFinish)))return '玉のデザインを確認してください。'
+ const validFinish=f=>f===undefined||(typeof f==='string'&&owns(ballFinishes,f))
+ if(!validFinish(c.ballFinish))return '玉のデザインを確認してください。'
  const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
  const str=(s,n)=>typeof s==='string'&&s.length<=n
  const color=s=>typeof s==='string'&&/^#[\da-f]{6}$/i.test(s)
@@ -423,6 +426,7 @@ function checkConfig(c){
  if(!Number.isFinite(c.duration)||c.duration<1||c.duration>15)return '回転時間は1〜15秒です。'
  if(!Array.isArray(c.prizes)||new Set(c.prizes.map(p=>p.id)).size!==c.prizes.length||c.prizes.filter(p=>p.miss).length!==1||!c.prizes.some(p=>!p.miss&&p.enabled))return 'ハズレ以外の景品を有効にしてください。'
  for(const p of c.prizes){
+  if(!validFinish(p.ballFinish))return '等級ごとの玉のデザインを確認してください。'
   if(typeof p.limited!=='boolean'||!int(p.initial,0,9999999)||!safeId(p.id)||!str(p.name,8)||!p.name.trim()||!str(p.item,24)||!color(p.color)||typeof p.enabled!=='boolean'||typeof p.miss!=='boolean'||(p.miss&&p.balls!==0)||!int(p.balls,0,9999)||!int(p.limit,0,9999999)||!int(p.stock,0,9999999)||!validRate(p.rate))return '等級名・初期個数・獲得球数・確率（小数第2位まで）を確認してください。'
  }
  if(!validOdds(c.drawOdds))return '当選確率の設定を確認してください。'
@@ -893,7 +897,7 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
   return
  }
  if(cmd==='newPrize'){
-  const p={...newPrize(),limited:false,initial:0}
+  const p={...newPrize(),ballFinish:'normal',limited:false,initial:0}
   const level=oddsLevel(c)
   ps.push(p);resizeOdds(c,level);dirty=true;refresh(p.id)
   panel.querySelector('[data-pid="'+p.id+'"]').scrollIntoView({block:'start'});return

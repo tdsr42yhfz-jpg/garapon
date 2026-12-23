@@ -877,6 +877,7 @@ body:has(#fpsMeter:not([hidden])) .test{top:calc(env(safe-area-inset-top) + 38px
 #ballPicker .foldBody{padding:14px 0}
 #ballPicker summary b{color:var(--action)}
 #ballPicker h4{margin:20px 0 10px;font-size:1em}
+#ballPicker h4:first-child{margin-top:0}
 #ballPicker .ball{display:block;flex:none;width:clamp(36px,5vw,50px)}
 #ballPicker .finishCards,#ballPicker .ballGrades,#ballPicker .ballPalette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 #ballPicker .ballGrades{grid-template-columns:repeat(auto-fit,minmax(min(16%,90px),1fr));gap:6px}

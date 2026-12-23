@@ -1,7 +1,7 @@
 const scope=self.registration.scope
 const prefix='garapon:'+scope+':'
 const release='3.0.0'
-const build='3.0.0-r5'
+const build='3.0.0-r6'
 const version=prefix+build
 const ready=html=>html.includes('<meta name="app-build" content="'+build+'">')&&html.includes('<meta name="app-version" content="'+release+'">')
 const files=['./','index.html','settings.html','inventory.html','grades.html','lottery.html','start.html','themes.js','sort.js','style.css','store.js','audio.js','calendar.js','stats.js','app.js','admin.js','odds.js','machine.js','spin.mp3','fall.mp3','tray.mp3','win.mp3','jackpot.mp3','click.mp3','oak.jpg','course.jpg','ball-metal.png','ball-dimple.png','manifest.webmanifest','icon-192.png','icon-512.png']

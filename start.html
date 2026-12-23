@@ -1,9 +1,9 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="app-version" content="3.0.0">
-<meta name="app-build" content="3.0.0-r5">
+<meta name="app-build" content="3.0.0-r6">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest?v=3.0.0-r5"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
+<title>ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest?v=3.0.0-r6"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
 button,input,select{font:inherit}
 button{cursor:pointer;touch-action:manipulation;border:none;color:inherit;background:none}
@@ -882,6 +882,7 @@ body:has(#fpsMeter:not([hidden])) .test{top:calc(env(safe-area-inset-top) + 38px
 #ballPicker .foldBody{padding:14px 0}
 #ballPicker summary b{color:var(--action)}
 #ballPicker h4{margin:20px 0 10px;font-size:1em}
+#ballPicker h4:first-child{margin-top:0}
 #ballPicker .ball{display:block;flex:none;width:clamp(36px,5vw,50px)}
 #ballPicker .finishCards,#ballPicker .ballGrades,#ballPicker .ballPalette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 #ballPicker .ballGrades{grid-template-columns:repeat(auto-fit,minmax(min(16%,90px),1fr));gap:6px}
@@ -2472,15 +2473,17 @@ for(const type of ['pointerdown','touchend','keydown']){
  document.addEventListener(type,resumeSound,{capture:true,passive:true})
 }
 </script><script>// The same pre-baked light map overlays the grade colour in HTML and SVG.
-// Earlier events have no finish key, and keep their original gradients.
-function ballSurface(c){
- return owns(ballFinishes,c.ballFinish)?c.ballFinish:'normal'
+// Keep the old event-wide setting as a read-only fallback, including for
+// pending prizes and backups made before individual finishes were available.
+function ballSurface(c,p){
+ const finish=p?.ballFinish??c.ballFinish
+ return owns(ballFinishes,finish)?finish:'normal'
 }
 function ballHTML(color,finish){
  return '<span aria-hidden="true" class="ball" data-finish="'+finish+'" style="--ball:'+color+'"></span>'
 }
 function prizeVisual(c,p,src,award=false){
- const finish=ballSurface(c),ball=ballHTML(p.color,finish)
+ const finish=ballSurface(c,p),ball=ballHTML(p.color,finish)
  if(!src)return ball
  const img='<img '+(award?'':'class="prizeImg" ')+'alt="" src="'+src+'">'
  return finish==='normal'?img:'<span class="prizePhoto">'+img+ball+'</span>'
@@ -2545,12 +2548,17 @@ function fit(root){
  if(preview?.layout&&!preview.parts?.disk)fitCabinet(preview,getComputedStyle(preview))
 }
 const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
-// With the prize list hidden, warm the chosen texture before a manual drop.
-const hiddenListBall=new Image()
+// A hidden prize row cannot warm the textures before the first hand turn.
+const hiddenListBalls=new Map()
 function render(root,c,imgs){
- if(root===game&&!c.list&&ballSurface(c)!=='normal'){
-  const url='ball-'+ballSurface(c)+'.png'
-  if(hiddenListBall.getAttribute('src')!==url)hiddenListBall.src=url
+ if(root===game&&!c.list){
+  for(const p of c.prizes){
+   const finish=ballSurface(c,p)
+   if(!p.enabled||finish==='normal'||hiddenListBalls.has(finish))continue
+   const image=new Image()
+   image.src='ball-'+finish+'.png'
+   hiddenListBalls.set(finish,image)
+  }
  }
  const t=themeFor(c),seasonal=t.id!=='standard'
  root.dataset.season=t.id
@@ -2816,7 +2824,7 @@ async function draw(from=0,forced=null,manual=false){
  game.querySelector('.start').disabled=true
  game.querySelector('.start span').textContent='抽選中…'
  const svg=game.querySelector('.machine')
- const place=marbleMotion(svg,p.color)
+ const place=marbleMotion(svg,p.color,ballSurface(config,p))
  // End the loop at the actual lip frame, even if frames arrive late.
  if(d)play('spin')
  let lastDropFrame=null,dropTime=0,landed=false,emitted=false
@@ -3771,18 +3779,18 @@ const ballPresets=[
  ['緑','#15b36a'],['紫','#914ee0'],['ピンク','#ff6baf'],['オレンジ','#ff821b'],['黒','#24252d'],['水色','#48c9fb']
 ]
 function ballPicker(c){
- const finish=ballSurface(c),grades=c.prizes.filter(showGrade)
+ const grades=c.prizes.filter(showGrade)
  if(!grades.length)return block('玉のデザイン',note('先に等級を追加してください。'))
- const first=grades.find(p=>p.enabled)||grades[0]
+ const first=grades.find(p=>p.enabled)||grades[0],finish=ballSurface(c,first)
  const tile=(id,label,selected,style,color)=>'<button type="button" data-action="'+id+'" aria-pressed="'+selected+'">'+
   ballHTML(color,style)+'<span>'+E(label)+'</span></button>'
- return '<details class="fold" id="ballPicker" data-grade="'+first.id+'"><summary>玉のデザイン　<b>'+ballFinishes[finish]+'</b></summary>'+
-  '<div class="foldBody"><div class="finishCards" role="group" aria-label="玉のデザイン">'+
+ return '<details class="fold" id="ballPicker" data-grade="'+first.id+'"><summary>玉のデザイン　<b>等級別</b></summary>'+
+  '<div class="foldBody"><h4>変更する等級</h4><div class="ballGrades" role="group" aria-label="変更する等級">'+
+  grades.map(p=>tile('ballGrade:'+p.id,p.name||'等級名未入力',first===p,ballSurface(c,p),p.color)).join('')+'</div>'+
+  '<h4 class="finishLabel">'+E(first.name||'選択中の等級')+'のデザイン</h4><div class="finishCards" role="group" aria-label="玉のデザイン">'+
   Object.entries(ballFinishes).map(([key,label])=>tile('finish:'+key,label,finish===key,key,first.color)).join('')+'</div>'+
-  '<h4>等級ごとの色</h4><div class="ballGrades" role="group" aria-label="色を変更する等級">'+
-  grades.map(p=>tile('ballGrade:'+p.id,p.name||'等級名未入力',first===p,finish,p.color)).join('')+'</div>'+
   '<div class="ballControls"><div class="ballEditor">'+ballHTML(first.color,finish)+
-  '<div><strong>'+E(first.name)+'</strong><div class="ballInputs">'+
+  '<div><strong>'+E(first.name||'選択中の等級')+'の色</strong><div class="ballInputs">'+
   '<input type="color" id="ballColor" value="'+first.color+'" aria-label="玉の色を選択">'+
   '<label>HEX<input type="text" id="ballHex" aria-describedby="hexHint" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+first.color.toUpperCase()+'"></label></div></div></div>'+
   '<div role="group" aria-label="色見本" class="ballPalette">'+ballPresets.map(([name,color],i)=>
@@ -3791,19 +3799,21 @@ function ballPicker(c){
   action('previewStock','抽選画面でプレビュー','ballDemo')+'</div></details>'
 }
 function syncBallPicker(p,typing=false){
- const picker=$('#ballPicker'),finish=ballSurface(ev.c)
+ const picker=$('#ballPicker'),finish=ballSurface(ev.c,p)
  picker.dataset.grade=p.id
- picker.querySelector('summary b').textContent=ballFinishes[finish]
- picker.querySelector('.ballEditor strong').textContent=p.name
+ const name=p.name||'選択中の等級'
+ picker.querySelector('.finishLabel').textContent=name+'のデザイン'
+ picker.querySelector('.ballEditor strong').textContent=name+'の色'
  for(const button of picker.querySelectorAll('[aria-pressed]')){
   const [cmd,key]=button.dataset.action.split(':')
   const on=cmd==='finish'?key===finish:cmd==='swatch'?ballPresets[key][1]===p.color.toLowerCase():key===p.id
   button.setAttribute('aria-pressed',String(on))
  }
- for(const ball of picker.querySelectorAll('.ball')){
-  if(!ball.closest('.finishCards'))ball.dataset.finish=finish
-  if(!ball.closest('.ballGrades')||ball.parentElement.getAttribute('aria-pressed')==='true')ball.style.setProperty('--ball',p.color)
+ for(const ball of picker.querySelectorAll('.ballGrades [aria-pressed=true] .ball,.ballEditor .ball')){
+  ball.dataset.finish=finish
+  ball.style.setProperty('--ball',p.color)
  }
+ for(const sample of picker.querySelectorAll('.finishCards .ball'))sample.style.setProperty('--ball',p.color)
  $('#ballHex').removeAttribute('aria-invalid')
  $('#hexHint').hidden=true
  if(!typing)$('#ballHex').value=p.color.toUpperCase()
@@ -3825,7 +3835,7 @@ function editBallColor(input){
 }
 function ballChoice(cmd,key){
  const c=ev.c,p=c.prizes.find(row=>row.id===(cmd==='ballGrade'?key:$('#ballPicker').dataset.grade))
- if(cmd==='finish'&&ballSurface(c)!==key){c.ballFinish=key;dirty=true}
+ if(cmd==='finish'&&owns(ballFinishes,key)&&ballSurface(c,p)!==key){p.ballFinish=key;dirty=true}
  if(cmd==='swatch'&&p.color!==ballPresets[key][1]){p.color=ballPresets[key][1];dirty=true}
  syncBallPicker(p)
 }
@@ -3924,7 +3934,8 @@ async function quickStats(){
  if(node.isConnected)node.textContent='抽選 '+rows.length.toLocaleString()+' 回　配布 '+sumBalls(rows).toLocaleString()+' 球'
 }
 function checkConfig(c){
- if(c.ballFinish!==undefined&&(typeof c.ballFinish!=='string'||!owns(ballFinishes,c.ballFinish)))return '玉のデザインを確認してください。'
+ const validFinish=f=>f===undefined||(typeof f==='string'&&owns(ballFinishes,f))
+ if(!validFinish(c.ballFinish))return '玉のデザインを確認してください。'
  const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
  const str=(s,n)=>typeof s==='string'&&s.length<=n
  const color=s=>typeof s==='string'&&/^#[\da-f]{6}$/i.test(s)
@@ -3940,6 +3951,7 @@ function checkConfig(c){
  if(!Number.isFinite(c.duration)||c.duration<1||c.duration>15)return '回転時間は1〜15秒です。'
  if(!Array.isArray(c.prizes)||new Set(c.prizes.map(p=>p.id)).size!==c.prizes.length||c.prizes.filter(p=>p.miss).length!==1||!c.prizes.some(p=>!p.miss&&p.enabled))return 'ハズレ以外の景品を有効にしてください。'
  for(const p of c.prizes){
+  if(!validFinish(p.ballFinish))return '等級ごとの玉のデザインを確認してください。'
   if(typeof p.limited!=='boolean'||!int(p.initial,0,9999999)||!safeId(p.id)||!str(p.name,8)||!p.name.trim()||!str(p.item,24)||!color(p.color)||typeof p.enabled!=='boolean'||typeof p.miss!=='boolean'||(p.miss&&p.balls!==0)||!int(p.balls,0,9999)||!int(p.limit,0,9999999)||!int(p.stock,0,9999999)||!validRate(p.rate))return '等級名・初期個数・獲得球数・確率（小数第2位まで）を確認してください。'
  }
  if(!validOdds(c.drawOdds))return '当選確率の設定を確認してください。'
@@ -4410,7 +4422,7 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
   return
  }
  if(cmd==='newPrize'){
-  const p={...newPrize(),limited:false,initial:0}
+  const p={...newPrize(),ballFinish:'normal',limited:false,initial:0}
   const level=oddsLevel(c)
   ps.push(p);resizeOdds(c,level);dirty=true;refresh(p.id)
   panel.querySelector('[data-pid="'+p.id+'"]').scrollIntoView({block:'start'});return
