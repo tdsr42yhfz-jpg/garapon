@@ -54,7 +54,7 @@ function fit(root){
    title.style.fontSize=Math.min(size,root.clientHeight*.104,root.clientWidth*.39/Math.min(10,cells),root.clientWidth*1.17/cells)+'px'
   }else if(title.offsetHeight>size*1.5)title.style.fontSize=Math.min(size,root.clientWidth*1.7/title.textContent.length,root.clientHeight*.069)+'px'
  }
- const preview=root.querySelector('.device>.machine[data-outlet="walnut"]')
+ const preview=root.querySelector('.device>.machine[data-outlet]')
  if(preview?.layout&&!preview.parts?.disk)fitCabinet(preview,getComputedStyle(preview))
 }
 const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
@@ -94,7 +94,7 @@ function render(root,c,imgs){
  if(c.notice)root.querySelector('.notice').onclick=()=>{if(!busy)alert(c.notice)}
  const handle=root.querySelector('.handle')
  const machineView=handle.ownerSVGElement
- const cabinet=machineView.dataset.outlet==='walnut'
+ const cabinet=!!machineView.dataset.outlet
  root.classList.toggle('walnutStage',cabinet)
  if(cabinet){
   // Apply the saved position and size just once, in the shared viewBox.
@@ -141,8 +141,7 @@ function motionStep(svg,dt){
 function bindCrank(handle){
  const svg=handle.ownerSVGElement,arrow=svg.querySelector('.arrow')
  if(crank.progress>0)arrow.style.visibility='hidden'
- const loose=!!svg.parts.inside
- let pointer=null,matrix,previous,lastTime,frame=0,lastMove=0,painted=crank.angle,travel=0,paintTime=0
+ let pointer=null,matrix,previous,lastTime,frame=0,painted=crank.angle,travel=0,paintTime=0
  function paint(now=performance.now()){
   if(paintTime)motionStep(svg,now-paintTime)
   paintTime=now
@@ -151,8 +150,7 @@ function bindCrank(handle){
   if(crank.angle!==painted){
    rotate(game,crank.angle)
    painted=crank.angle
-  }else if(loose)tumble(svg,painted)
-  if(loose&&lastMove&&!document.hidden&&now-lastMove<(svg.economy?420:750))frame=requestAnimationFrame(paint)
+  }
  }
  function resize(){
   // A change of orientation is not a crank movement.
@@ -197,7 +195,6 @@ function bindCrank(handle){
   }
   sample(e,inverse)
   if(pointer!==null&&travel){
-   lastMove=performance.now()
    if(!frame)frame=requestAnimationFrame(paint)
    const dt=e.timeStamp-lastTime
    if(dt>=5){
@@ -261,7 +258,7 @@ function marbleMotion(svg,color){
  ball.innerHTML='<defs><radialGradient id="'+paint+'" cx=".32" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="'+color+'"/><stop offset=".77" stop-color="'+color+'"/><stop offset="1" stop-color="#462611"/></radialGradient></defs>'+
   '<circle r="15" fill="url(#'+paint+')"/><circle r="15" fill="#180901" class="shadeBall"/>'
  const shade=ball.querySelector('.shadeBall')
- shadow.setAttribute('fill','url(#'+prefix+(svg.dataset.model==='wood'?'shadow':'floor')+')')
+ shadow.setAttribute('fill','url(#'+prefix+'shadow)')
  shadow.setAttribute('cy',ground+15)
  // Match tangent velocity on both sides of the lip. Time is in seconds
  // at normal drop speed. Solve the first impact, then dissipate energy.
@@ -335,7 +332,6 @@ async function draw(from=0,forced=null,manual=false){
   lastFrame=now
   const s=d?Math.min(1,t/d):1
   if(lastDropFrame===null)rotate(game,from+(end-from)*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)))
-  else if(svg.bodies&&dropTime<(svg.economy?.48:.8))tumble(svg,end)
   if(t>=d){
    if(lastDropFrame===null){lastDropFrame=now;stopClip('spin');play('fall')}
    // A delayed first frame must not skip straight from the bore to the result.
@@ -416,10 +412,6 @@ async function celebrate(p,resumed=false){
    game.querySelector('.arrow').style.visibility=''
    game.querySelector('.marble').setAttribute('visibility','hidden')
    game.querySelector('.contact').setAttribute('opacity','0')
-   // A reset by an exact number of revolutions must not impart
-   // a backwards impulse to the balls inside a transparent machine.
-   const svg=game.querySelector('.machine')
-   if(svg.bodies)svg.last=0
    rotate(game,0);queueFit(game)
   }
   if(directLogin)showPin()

@@ -1,9 +1,9 @@
 <!doctype html><html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="app-version" content="3.0.0">
-<meta name="app-build" content="3.0.0-r3">
+<meta name="app-build" content="3.0.0-r4">
 <meta name="theme-color" content="#00392c"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest?v=3.0.0-r3"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
+<title>ガラポン抽選会</title><link rel="manifest" href="manifest.webmanifest?v=3.0.0-r4"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>*{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;background:#00271f;overflow:hidden;overscroll-behavior:none}
 button,input,select{font:inherit}
 button{cursor:pointer;touch-action:manipulation;border:none;color:inherit;background:none}
@@ -809,13 +809,13 @@ summary:after{margin-left:auto}
  #admin #gradeList .prizeEdit:has(.quantityPanel){background:var(--sheet)}
 }
 #modelPicker summary b{color:var(--action);font-weight:600}
-.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px}
+.models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
 #modelPicker .models button{padding:4px 4px 9px;color:var(--ink);border:2px solid transparent;border-radius:14px;font-size:clamp(12px,2vw,16px);background:var(--sheet)}
 #modelPicker .models [aria-pressed=true]{color:var(--action);border-color:currentColor;font-weight:700}
 #modelPicker .models span{display:block;background:linear-gradient(148deg,#2c554b,#05251f);border-radius:9px;aspect-ratio:1.44;margin-bottom:6px}
 .models .machine{height:100%;width:97%;margin:0}
 .models svg,.models svg *{pointer-events:none!important}
-@media(max-width:580px){.models{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}}
+@media(max-width:580px){.models{gap:7px;padding:8px}}
 #admin #calendar.split[open]{display:grid;grid-template-columns:43% 1fr;grid-template-rows:24px auto auto 1fr;column-gap:12px;align-items:center;width:min(740px,96vw - env(safe-area-inset-left) - env(safe-area-inset-right));padding:10px 16px}
 .split .calTop{grid-area:1/1/3/2;padding:0 3px}
 .split .calNav{grid-area:3/1;margin:12px 0}
@@ -1015,12 +1015,6 @@ function seasonalBand(t,band,metal){
  return ring(131,band,20)+ring(137,'#fff5cb33',1.1)+ring(124,'#08050066',1.8)+ring(142,'url(#metal)',2)+ring(139,metal,.8)+ring(122,metal,1.2)+ring(118,'url(#reverse)',2)+
   loop(count,i=>'<g transform="rotate('+360*i/count+')">'+(patterns[t.id]||diamond)+'</g>')+leaf+crest
 }
-function seasonalMachine(svg,t){
- if(t.id==='standard')return svg
- return svg.replace('<g class="port">',seasonalBand(t,t.lacquer,t.trim)+'<g class="port">')
-  .replace('<circle class="handle"',themeArt.place(t.mark,535,125,1.1)+'<circle class="handle"')
-  .replace('</svg>','<path d="M71 409H219" stroke="'+t.lacquer+'" stroke-width="5" stroke-linecap="round"/></svg>')
-}
 function winAtmosphere(t,light){
  const burst=t.flow==='fireworks'?loop(5,i=>'<b class="firework" style="left:'+ [17,83,55,7,91][i]+'%;top:'+ [26,39,13,65,73][i]+'%;animation-delay:-'+i*1.4+'s;color:'+['#ffc966','#ff72bd','#83fff8','#ff6b45','#fff1a2'][i]+'"></b>'):''
  const pieces=loop(light?7:15,i=>{
@@ -1050,11 +1044,7 @@ function themePicker(c){
 // measured in the projected SVG, not in CSS pixels. The felt is 15 below ground.
 const outlets={
  wood:    {x:168.16,y:313.16,angle:32.19,depth:29,ground:376,friction:214,bounce:.24},
- gold:    {x:225,y:286,angle:34,depth:32,ground:369,friction:165,bounce:.19},
- festival:{x:221,y:289,angle:32,depth:32,ground:369,friction:166,bounce:.21},
- clear:   {x:222,y:287,angle:32,depth:32,ground:370,friction:160,bounce:.25},
- retro:   {x:216,y:288,angle:31,depth:32,ground:371,friction:155,bounce:.23},
- future:  {x:223,y:285,angle:33,depth:32,ground:369,friction:163,bounce:.22}
+ premium: {x:198,y:288,angle:51,rx:34,ry:16,depth:31,ground:357,friction:218,bounce:.18}
 }
 // The same opening defines the bore and the visible side of the ball path.
 // SVG units for the classic drum are measured on the projected octagon.
@@ -1093,17 +1083,24 @@ function walnutPoint(i,radians){
  const a=(i+.5)*Math.PI/4+radians
  return [340+walnut.sx*walnut.radius*Math.cos(a),205+walnut.radius*Math.sin(a)]
 }
-function cabinetExit(){
+const fittings={
+ snow:    {boreX:39,boreY:100,ground:350,friction:181},
+ natural: {boreX:41,boreY:98,ground:353,friction:173},
+ darkwood:{boreX:38,boreY:99,ground:355,friction:184},
+ neo:     {boreX:41,boreY:97,ground:354,friction:170}
+}
+function cabinetExit({boreX,boreY,ground=351,friction=185}=walnut){
  // Project the centre and both axes of a round bore on the third stave.
  const [x,y]=walnutPoint(2,0),[u,v]=walnutPoint(3,0)
  const a=walnut.backX/80,b=walnut.backY/80,c=(u-x)/150,d=(v-y)/150
  const xx=a*a+c*c,xy=a*b+c*d,yy=b*b+d*d
  const major=Math.sqrt((xx+yy+Math.hypot(xx-yy,2*xy))/2)
- return {x:x+a*walnut.boreX+c*walnut.boreY,y:y+b*walnut.boreX+d*walnut.boreY,
+ return {x:x+a*boreX+c*boreY,y:y+b*boreX+d*boreY,
   angle:Math.atan2(2*xy,xx-yy)*90/Math.PI,rx:22*major,ry:22*Math.abs(a*d-b*c)/major,
-  depth:29,ground:351,friction:185,bounce:.22}
+  depth:29,ground,friction,bounce:.22}
 }
 outlets.walnut=cabinetExit()
+for(const [id,spec] of Object.entries(fittings))outlets[id]=cabinetExit(spec)
 
 function walnutCabinet({grad,radial,path,rect,disc,oval,group,repeat,oct,use,ring}){
  const {x,y,angle,rx,ry}=outlets.walnut
@@ -1301,7 +1298,7 @@ function walnutTurn(svg,deg){
  }
 }
 
-function classic(t){
+function cabinet(t,model){
  const {x,y,angle}=outlets.wood
  const [stain,opacity,band,velvet,alloy]=finishes[t.id]||finishes.standard
  const [dark,low,mid,warm,light,white]=alloys[alloy]
@@ -1324,7 +1321,9 @@ function classic(t){
  const screw=(x,y,s=1)=>use('screw',x,y,s,(x*11+y*3)%150)
  const stripe=(x,y,w,h)=>rect(x,y,w,h,h/3,'rolled',dark,.6)
  const ring=(r,f,s='none',w=1)=>disc(0,0,r,f,s,w)
- if(t.id==='standard')return walnutCabinet({grad,radial,path,rect,disc,oval,group,repeat,oct,use,ring})
+ const tools={grad,radial,path,rect,disc,oval,group,repeat,oct,use,ring}
+ if(model!=='wood')return collection(model,tools)
+ if(t.id==='standard')return walnutCabinet(tools)
  const stand='M282 403Q301 354 304 208A36 36 0 0 1 376 208Q380 354 398 403Z'
  const finish=({white:'.32',sakura:'.28',newyear:'.43',finale:'.40',christmas:'.29'})[t.id]||'.15'
  const stamp=seasonalBand(t,band,light)
@@ -1464,7 +1463,8 @@ function classic(t){
  </svg>`
 }
 function woodTurn(svg,deg){
- if(svg.dataset.outlet==='walnut')return walnutTurn(svg,deg)
+ if(svg.dataset.outlet==='premium')return
+ if(svg.dataset.outlet)return walnutTurn(svg,deg)
  const side=svg.parts.side??=svg.querySelector('.side')
  if(!side.childNodes.length){
   // Local coordinates on each wooden side keep the grain and bands attached as it turns.
@@ -1503,151 +1503,18 @@ function woodTurn(svg,deg){
   panel.lastElementChild.setAttribute('opacity',Math.max(0,.17-.16*tx+.05*ty))
  })
 }
-const models={wood:'木製クラシック',gold:'ゴールド高級',festival:'紅白お祭り',clear:'透明クリア',retro:'球体レトロ',future:'近未来デジタル'}
+const models={
+ wood:'木製クラシック',snow:'スノーホワイト',
+ premium:'ゴルフプレミアム',natural:'ナチュラルウッド',
+ darkwood:'ウォールナット',neo:'ネオグリーン'
+}
 let serial=0
 const loop=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 function machine(c){
  const key='svg'+(++serial)+'_'
  const t=themeFor(c)
- const svg=c.model==='wood'?classic(t):seasonalMachine(modern(c),t)
+ const svg=cabinet(t,c.model)
  return svg.replaceAll('href="#','href="#'+key).replaceAll('id="','id="'+key).replaceAll('url(#','url(#'+key).replace('<svg ','<svg data-prefix="'+key+'" data-model="'+c.model+'" ')
-}
-function modern(c){
- const t=themeFor(c)
- const type=c.model,g=type==='gold',f=type==='festival',cy=type==='future',r=type==='retro',glass=type==='clear'
- const accent=cy||glass?c.metal:f?'#e21e27':r?'#146755':'#77330c'
- const finish=finishes[t.id],alloy=t.id==='standard'?(g?'gold':f||r?'brass':'silver'):finish[4]
- const [black,low,mid,high,light,white]=alloys[alloy]
- const metal=[black,mid,light,white,high,mid,low,black,mid,light,low]
- const lining=t.id==='standard'?(cy?'#15384a':f?'#c52a22':r?'#155044':glass?'#1c5868':'#7b0b1a'):finish[3]
- const url=k=>'url(#'+k+')'
- const paint=k=>k[0]==='#'||k==='none'?k:url(k)
- const group=(trans,body)=>'<g transform="'+trans+'">'+body+'</g>'
- const spokes=(n,body)=>loop(n,i=>group('rotate('+360*i/n+')',body))
- const path=(d,fill,stroke='none',width=1)=>'<path d="'+d+'" fill="'+paint(fill)+'" stroke="'+paint(stroke)+'" stroke-width="'+width+'"/>'
- const oval=(x,y,w,h,fill,stroke='none',width=1)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+paint(fill)+'" stroke="'+paint(stroke)+'" stroke-width="'+width+'"/>'
- const circle=(x,y,w,...args)=>oval(x,y,w,w,...args)
- const ring=(w,stroke,width)=>circle(0,0,w,'none',stroke,width)
- const bar=(x,y,w,h,rad,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+paint(fill)+'"/>'
- const poly=(n,size)=>'M'+loop(n,i=>[size*Math.cos((i+.5)*2*Math.PI/n),size*Math.sin((i+.5)*2*Math.PI/n)].join(',')+' ')+'Z'
- function grad(id,colors,kind='linearGradient',params='x2="0" y2="1"'){
-  return '<'+kind+' id="'+id+'" '+params+'>'+colors.map((color,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+color+'"/>').join('')+'</'+kind+'>'
- }
- const radial=(id,colors)=>grad(id,colors,'radialGradient','cx=".33" cy=".24" r=".78"')
- const bolt=circle(0,0,5.2,black)+circle(0,0,4.4,'pearl')+path('M-3 0H3','none',black,1.2)
- const stud=(x,y)=>group('translate('+x+' '+y+') rotate(35)',bolt)
- const defs=grad('edge',metal)+grad('metal',metal,'linearGradient','x2=".9" y2=".48"')+grad('reverse',metal.slice().reverse())+
- grad('champagne',['#97602c','#c48938','#ffdb87','#dfa644','#b67b2c','#eebf62'],'linearGradient','x2=".84" y2=".64"')+
- grad('bore',[black,low,black,mid],'linearGradient','x2=".1" y2="1"')+
- grad('socket',[black,mid,white,light],'linearGradient','x2=".25" y2="1"')+
- grad('nap',[black,lining,lining,'#421610'])+radial('pearl',[white,light,high,mid,black,low])+
- radial('depth',['#fff7da52','#f7ffdf12','#07202000','#19324523','#261c142b'])+
- grad('coat',['#ffffff49','#fffcdf14','#200f0d00','#26405b11','#270e032e'],'linearGradient','x2=".75" y2="1"')+
- grad('shell',[low,mid,light,low,mid,high,black])+grad('tube',metal,'linearGradient','x2="1" y2="0"')+grad('satin',['#fff9cc','#c88026','#fff6b4','#efb947','#fffde3','#b87922'],'linearGradient','x2="1" y2=".5"')+
- grad('lacquer',['#540306','#ec2a22','#ff9280','#cf1616','#6e0006'])+grad('dark',['#263849','#586d82','#253647','#708999','#2d3e4c'])+
- radial('hub',[white,high,mid,low,light,black,high])+radial('orb',['#ffffff','#edffff77','#9ccde825','#39728c4d','#bcf7ffa0'])+
- radial('knob',['#fff',accent,accent,'#29415a','#bdcad7'])+loop(5,i=>radial('ball'+i,['#fff',colors[i],colors[i],'#7b7175']))+
- '<radialGradient id="floor"><stop stop-opacity=".8"/><stop offset="1" stop-opacity="0"/></radialGradient>'
- const base=g?bar(102,398,460,62,13,'champagne')+bar(87,417,490,21,8,'edge')+bar(121,447,420,8,3,'satin'):
- f?bar(86,394,476,65,8,'lacquer')+loop(12,i=>bar(97+i*39,400,17,49,1,'#fff7ee'))+bar(74,384,503,20,5,'edge')+bar(78,448,493,13,3,'edge'):
- r?oval(330,434,213,31,'edge')+oval(330,421,207,27,'dark','edge',5)+path('M246 423Q310 410 315 350H365Q365 405 434 423Z','tube'):
- glass?bar(83,409,480,43,20,'edge')+bar(90,419,465,7,3,accent)+bar(138,389,385,25,12,'tube'):
- path('M69 429L158 384H506L593 429 554 456H103Z','dark','edge',5)+path('M87 429H550L570 418','none',accent,6)+bar(293,440,86,5,2,accent)
- const stand=r?path('M135 204A205 205 0 0 0 545 204','none','tube',21)+bar(108,182,460,41,16,'edge'):
- cy?path('M175 402L109 232 144 185M475 402L551 232 531 185','none','edge',34)+path('M175 402L109 232 144 185M475 402L551 232 531 185','none',accent,7):
- path('M212 410L301 193H380L463 410Z',f?'lacquer':'tube','edge',7)
- const plinth=oval(331,449,256,16,'floor')+base+
-  (r?oval(330,429,192,16,'none',light,1.6):bar(119,435,418,5,2,'edge')+stud(273,413)+stud(510,413))+
-  oval(170,419,146,20,'floor')
- const inside=!f&&!g?'<g class="inside">'+loop(27,i=>circle(0,0,16,'ball'+(i*3%5)))+'</g>':''
- let surface
- if(g)surface=path(poly(12,193),'satin','#7d4103',5)+path(poly(12,176),'champagne','edge',7)+spokes(12,path('M0 -165L37 -135 0 -56 -37 -135Z','satin','#a06617',2)+circle(0,-171,6,'hub'))+ring(125,'edge',8)+ring(85,'edge',4)+circle(0,0,63,'satin','edge',9)
- if(f)surface=path(poly(8,200),'lacquer','edge',8)+circle(0,0,171,'#fff9df','edge',6)+spokes(12,path('M0 0L-22 -165Q0 -169 22 -165Z','#da111e')+circle(0,-160,5,'hub'))+ring(138,'edge',5)+circle(0,0,70,'lacquer','edge',5)+spokes(5,oval(0,-39,16,23,'#fff1d3'))
- if(glass)surface=ring(180,'edge',13)+ring(166,accent,4)+spokes(8,path('M0 -165L-13 -119 7 -124 10 -165Z','#ebffff7a','#dfffff',2)+circle(0,-178,7,'hub'))+spokes(4,path('M0 -164V-30','none','#ffffff66',6))
- if(r)surface=ring(181,'tube',10)+loop(8,i=>oval(0,0,(i+1)*22,180,'none','tube',4))+loop(9,i=>{const y=(i-4)*36,x=Math.sqrt(180**2-y*y);return path('M-'+x+' '+y+'q'+x+' 39 '+2*x+' 0','none','edge',4)})+spokes(12,circle(0,-181,5,'hub'))
- if(cy)surface=path(poly(6,205),'#07183245','edge',14)+ring(164,'dark',21)+ring(165,accent,4)+spokes(6,path('M-87 -153L-44 -153 -24 -136H36L52 -153H85','none',accent,5)+path('M-10 -150L0 -91 10 -150Z','edge'))+spokes(36,bar(-2,-163,4,10,1,'#faffff'))+ring(78,accent,3)
- if(g)surface+=ring(178,'reverse',3)+ring(169,'metal',2)+spokes(12,path('M0 -160L29 -135 0 -68Z','#8d4c0c32')+path('M-28 -135L0 -158V-73','none','#fff6ae',1.8)+stud(0,-171))
- if(f)surface+=ring(166,'reverse',2)+ring(144,'metal',3)+spokes(12,path('M-17 -157Q0 -133 17 -157M-12 -157Q0 -141 12 -157','none','#fdd692',1.6)+stud(0,-178))
- if(glass)surface+=ring(157,'#b2f2ff9c',2)+spokes(8,stud(0,-178)+path('M14 -179Q59 -179 99 -149','none','#fffefa',1.3))
- if(r)surface+=ring(174,'reverse',2)+spokes(12,stud(0,-181))+oval(0,0,61,180,'none',light,1.6)
- if(cy)surface+=spokes(6,path('M-66 -144H-45L-32 -133H32L45 -144H66','none',accent,2)+stud(0,-167))+ring(85,'#ddffff80',1.5)
- const sx=r?1:.94,{x:exitX,y:exitY,angle}=outlets[type]
- // A recessed elliptical opening inside the face, with a narrow turned
- // chamfer, a shaded interior and a glint only on the lower cut edge.
- const liningColor=f?'#8c1922':cy||glass?'#164958':r?'#583924':'#804613'
- const outlet='<g class="port">'+group('translate('+((exitX-340)/sx)+' '+(exitY-205)+') rotate('+angle+')',
-  oval(0,0,22,17.7,'socket',low,.75)+oval(0,.2,20.3,16,'bore')+
-  oval(0,-1.8,19.3,14.3,liningColor)+oval(0,-3,18.9,12.9,'#190f1087')+
-  path('M-19 0A19 16 0 0 1 19 0Q14 -10 0 -10Q-13 -10 -19 0','#21172461')+
-  path('M-17 9Q0 24 17 9','none',white,1.4)+
-  path('M-20 6Q-15 17 0 17','none',light,.9))+'</g>'
- const shell=group('translate(340 205) scale('+sx+' 1)',
-  oval(7,8,192,193,'floor')+circle(0,0,180,r?'#10252166':'orb','shell',10)+inside+
-  '<g class="rotor">'+surface+outlet+'</g>'+
-  circle(0,0,180,'depth')+circle(0,0,179,'coat')+
-  path('M-160 -42A166 166 0 0 1 97 -135Q-59 -176 -160 -42',g||f?'#fff6d637':'#fcffff61')+
-  path('M-114 -121Q-66 -171 15 -163','none','#fffef4bf',2.1)+
-  path('M156 55Q129 147 36 162','none',cy?accent:'#fff4da99',1.2))
- const support=g?path('M268 414L319 199H361L411 414Z','tube','#804505',4)+bar(256,394,169,20,6,'edge'):f?path('M287 389L320 205H360L393 389Z','lacquer','edge',6):glass?path('M305 406L328 204H352L375 406Z','#b0faff66','tube',8):''
- const armShape=r?'M340 205H453V124H531':f?'M340 205Q436 228 464 130H531':cy?'M340 205L424 205 474 126H535':g?'M340 205Q415 94 537 126':'M340 205L535 125'
- const arm='<g class="arm">'+group('translate(4 8)',path(armShape,'none','#62320e3b',34))+
-  path(armShape,'none',black,32)+path(armShape,'none',f?'lacquer':'edge',27)+path(armShape,'none',cy?accent:'#ffffff77',4)+(r?bar(512,68,42,113,18,'tube'):cy?group('translate(536 125)',path(poly(6,37),'dark',accent,6)):glass?circle(535,125,34,'orb',accent,5):g?circle(535,125,37,'hub','edge',6):bar(486,98,88,55,24,'lacquer')+bar(521,98,15,55,0,'edge'))+oval(535,125,23,22,'coat')+path('M519 112Q528 101 544 106','none',white,2)+'<circle class="handle" cx="535" cy="125" r="55" fill="transparent"/></g>'
- const tray=cy?path('M59 381H256L226 429H88Z','dark',accent,5):r?path('M46 385Q130 508 237 385Z','tube','edge',5):bar(44,377,202,52,f?6:g?15:25,f?'lacquer':'edge')
- const rim=oval(145,382,100,22,'metal',black,1.4)+oval(145,382,94,18,'nap',light,1.6)+
-  path('M55 385Q139 362 231 385Q220 357 145 364Q85 364 55 385','#51261d40')+
-  path('M52 379Q112 347 228 373','none',white,1.3)+oval(144,383,86,13,'none','#fff7d542',.9)
- const hub=circle(340,205,35,'reverse',black,1.2)+circle(340,205,31,'metal',light,1.1)+
-  circle(340,205,26,f?'lacquer':'dark','edge',3)+circle(340,205,18,'hub',light,1.1)+
-  group('translate(340 205)',spokes(6,group('translate(0 -23) scale(.52)',bolt))+path(poly(6,12),'metal',black,1.1)+circle(0,0,6,'pearl'))
- const lip=path('M52 387Q150 418 238 386','none',black,10)+path('M52 386Q150 417 238 385','none','metal',8)+
-  path('M56 384Q150 414 233 384','none',light,1.5)+stud(75,407)+stud(213,407)
- return '<svg class="machine" data-x="'+exitX+'" data-y="'+exitY+'" viewBox="0 0 650 490" aria-label="'+models[type]+'"><defs>'+defs+releaseMask(exitX,exitY,angle,18.8,15.3)+'</defs>'+oval(324,447,319,43,'floor')+plinth+stand+shell+support+circle(340,205,43,'tube')+arm+hub+tray+rim+marbleLayer+lip+'<g class="arrow" fill="#ffe295"><path d="M574 172Q601 226 568 284" stroke="#ffe295" stroke-width="5" stroke-dasharray="10 10" fill="none"/><path d="M553 300L560 261 590 280Z"/></g></svg>'
-}
-// Gravity, pair collisions and friction against the turning inner wall.
-function tumble(svg,deg){
- const group=svg.parts.inside
- if(!group)return
- if(!svg.bodies){
-  svg.bodies=Array.from(group.children,(el,i)=>({el,x:(i%7-3)*32,y:Math.floor(i/7)*-33,vx:0,vy:0}))
-  svg.last=deg
- }
- const now=performance.now()
- if(svg.economy&&svg.time&&now-svg.time<31)return
- const elapsed=svg.time?Math.min(48,now-svg.time)+(svg.remainder||0):520
- const steps=Math.floor(elapsed/8)
- svg.time=now
- svg.remainder=elapsed-steps*8
- if(!steps)return
- // Limit wall impulse on a dropped frame without discarding actual turns.
- const spin=Math.max(-.24,Math.min(.24,(deg-svg.last)/steps*Math.PI/180))
- svg.last=deg
- const bodies=svg.bodies
- for(let j=0;j<steps;j++){
-  for(const a of bodies){
-   a.vy+=.21;a.x+=a.vx;a.y+=a.vy
-   if(a.x*a.x+a.y*a.y>141*141){
-    const d=Math.sqrt(a.x*a.x+a.y*a.y),nx=a.x/d,ny=a.y/d
-    const v=Math.max(0,a.vx*nx+a.vy*ny)
-    const drag=(spin*68+a.vx*ny-a.vy*nx)*.28
-    a.x=141*nx;a.y=141*ny
-    a.vx-=v*1.53*nx+drag*ny;a.vy+=drag*nx-v*1.53*ny
-   }
-  }
-  for(let i=1;i<bodies.length;i++)for(let k=0;k<i;k++){
-   const a=bodies[i],b=bodies[k],dx=a.x-b.x,dy=a.y-b.y
-   if(dx*dx+dy*dy>=1024)continue
-   const d=Math.sqrt(dx*dx+dy*dy)||1,nx=dx/d,ny=dy/d,push=(32-d)/2
-   const v=Math.min(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny)*.78
-   a.x+=nx*push;a.y+=ny*push;b.x-=nx*push;b.y-=ny*push
-   a.vx-=nx*v;a.vy-=ny*v;b.vx+=nx*v;b.vy+=ny*v
-  }
- }
- for(const a of bodies){
-  const x=Math.round(a.x*10)/10,y=Math.round(a.y*10)/10
-  if(x===a.px&&y===a.py)continue
-  a.px=x;a.py=y
-  a.el.setAttribute('transform','translate('+x+' '+y+')')
- }
 }
 // Keep the large stationary pieces out of the moving SVG paint areas.
 // The original viewBox and the transparent handle still own all hit testing.
@@ -1675,10 +1542,10 @@ function fitCabinet(svg,bounds){
  }
 }
 function prepareRig(svg){
- const root=svg.parentElement,wood=svg.dataset.model==='wood'
+ const root=svg.parentElement
  const select=name=>svg.querySelector('.'+name)
  const rotor=select('rotor'),drum=rotor.parentNode,arm=select('arm'),handle=select('handle')
- const parts=svg.parts={rotor,arm,inside:select('inside'),port:select('port'),side:select('side'),grip:select('gripFinish')}
+ const parts=svg.parts={rotor,arm,port:select('port'),side:select('side'),grip:select('gripFinish')}
  const frame=document.createElement('div')
  frame.className='rig'
  frame.setAttribute('aria-hidden','true')
@@ -1697,47 +1564,39 @@ function prepareRig(svg){
   }
  }
  const base=layer()
- moveTo(svg.querySelector('defs').nextElementSibling,wood?parts.side:drum,base)
- const cabinet=svg.dataset.outlet==='walnut'
- if(cabinet){
+ moveTo(svg.querySelector('defs').nextElementSibling,parts.side,base)
+ const cabinet=!!svg.dataset.outlet
+ const sphere=svg.dataset.outlet==='premium'
+ if(sphere){
+  parts.side.remove()
+ }else if(cabinet){
   walnutPanels(svg,layer)
   parts.side.remove()
- }else if(wood){
-  layer(55,-20,561,444).append(parts.side,parts.port)
  }else{
-  const rear=drum.cloneNode(false)
-  moveTo(drum.firstElementChild,parts.inside||rotor,rear)
-  base.append(rear)
-  if(parts.inside){
-   const moving=drum.cloneNode(false)
-   moving.append(parts.inside)
-   layer(176,41,328,328).append(moving)
-  }
+  layer(55,-20,561,444).append(parts.side,parts.port)
  }
- const face=layer(130,-5,420,420,-210,-210)
+ // The near bearing projects in front of the sphere's centre. Turn the
+ // shell there and the crank around the visible end of the same axle.
+ const face=layer(sphere?102:130,sphere?-22:-5,420,420,-210,-210)
  const stretch=face.parentElement
- stretch.style.transform='scaleX('+(cabinet?walnut.sx:wood?.91:svg.dataset.model==='retro'?1:.94)+')'
+ stretch.style.transform='scaleX('+(sphere?1:cabinet?walnut.sx:.91)+')'
  const disk=parts.disk=document.createElement('div')
  disk.className='turnLayer'
  stretch.append(disk);disk.append(face);face.append(rotor)
  const front=layer()
  // Leave the marble and its shadow in the top interactive SVG.
  moveTo(drum,arm,front)
- if(wood){
-  const shadow=front.querySelector('.contact')
-  arm.before(shadow,shadow.nextElementSibling)
- }
+ const shadow=front.querySelector('.contact')
+ arm.before(shadow,shadow.nextElementSibling)
  const crankArt=layer(288,52,307,214)
  const bar=parts.bar=crankArt.parentElement
  bar.className='turnLayer'
  bar.style.transformOrigin=(52/307*100)+'% '+(153/214*100)+'%'
  moveTo(arm.firstElementChild,handle,crankArt)
- if(wood){
-  const grip=layer(502,84,82,82)
-  parts.knob=grip.parentElement
-  parts.knob.className='turnLayer'
-  grip.append(parts.grip)
- }
+ const grip=svg.dataset.outlet==='snow'?layer(495,77,96,96):layer(502,84,82,82)
+ parts.knob=grip.parentElement
+ parts.knob.className='turnLayer'
+ grip.append(parts.grip)
  if(arm.style.display==='none'){
   bar.hidden=true
   if(parts.knob)parts.knob.hidden=true
@@ -1770,7 +1629,7 @@ function prepareRig(svg){
 }
 function rotate(root,deg){
  const svg=root.querySelector('.machine')
- const parts=svg.parts??={rotor:svg.querySelector('.rotor'),arm:svg.querySelector('.arm'),grip:svg.querySelector('.gripFinish'),inside:svg.querySelector('.inside'),side:svg.querySelector('.side'),port:svg.querySelector('.port')}
+ const parts=svg.parts??={rotor:svg.querySelector('.rotor'),arm:svg.querySelector('.arm'),grip:svg.querySelector('.gripFinish'),side:svg.querySelector('.side'),port:svg.querySelector('.port')}
  if(parts.disk){
   const rotation='rotate('+deg+'deg)'
   parts.disk.style.transform=rotation
@@ -1778,19 +1637,350 @@ function rotate(root,deg){
   if(parts.knob){
    const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
    const x=203*c+80*s-203,y=203*s-80*c+80
-   if(parts.panels){
+   if(svg.dataset.outlet){
     parts.angle=deg
-    parts.knob.style.transform='translate3d('+(x*parts.scale)+'px,'+(y*parts.scale)+'px,0)'
+    parts.knob.style.transform='translate3d('+(x*parts.scale)+'px,'+(y*parts.scale)+'px,0)'+(svg.dataset.outlet==='snow'?rotation:'')
    }else parts.knob.style.transform='translate3d('+(x/.82)+'%,'+(y/.82)+'%,0)'
   }
  }else parts.rotor.setAttribute('transform','rotate('+deg+')')
  parts.arm.setAttribute('transform','rotate('+deg+' 340 205)')
- if(svg.dataset.model==='wood'){
-  // The round grip spins freely on its pin. Its highlight stays under the same light.
-  if(!parts.knob)parts.grip.setAttribute('transform','rotate('+(-deg)+' 543 125)')
-  woodTurn(svg,deg)
+ // Let the grip swivel on its pin as the crank turns.
+ if(!parts.knob&&svg.dataset.outlet!=='snow')parts.grip.setAttribute('transform','rotate('+(-deg)+' 543 125)')
+ woodTurn(svg,deg)
+}
+
+// All five finishes use the same projected drum and crank bearings. Only
+// the side that carries the opening is cut, so it turns with the drum.
+function collection(model,{grad,radial,path,rect,disc,oval,group,repeat,oct,use,ring}){
+ const snow=model==='snow',neo=model==='neo',maple=model==='natural',premium=model==='premium'
+ const {x,y,rx,ry,angle}=outlets[model]
+ const edge=neo?'#1c2223':snow?'#705536':'#532a10'
+ const light=neo?'#f3ffff':snow?'#fffdf1':'#ffe8a5'
+ const hi=neo?'#d8dcd7':snow?'#efdeb4':'#f0c77e'
+ const mid=neo?'#8e9698':snow?'#b99c69':'#bd823b'
+ const low=neo?'#4a5155':snow?'#806344':'#825021'
+ const enamel=neo?'#88ffd1':snow?'#a78c5b':'#f8d392'
+ const studs=(x,y,z=1)=>use('stud',x,y,z)
+ const bevel=(r,fill,line,w)=>path(oct(r),fill,line,w)
+ const spoke=(n,paint)=>repeat(n,i=>group('rotate('+360*i/n+')',paint(i)))
+ const outline=(d,c,w)=>path(d,'none',c,w)
+ const gold=[low,mid,hi,light,hi,mid,low,mid,hi]
+ const linear=grad('brass',gold,.82,.57)+grad('plate',[hi,light,hi,mid,low,hi],.28,1)+
+  grad('rolled',[low,hi,light,hi,mid,low,edge,mid],0,1)+
+  grad('edge',[edge,mid,light,mid,low,hi],.13,.9)+
+  grad('rail',[low,hi,mid,light,hi,mid,low,mid,hi,mid],1,0)+
+  grad('casting',[light,hi,mid,hi,low],0,1)+
+  grad('gilt',['#a17032','#ffda71','#fff2bc','#c29a4e','#744513','#c29749'],.7,.8)+
+  grad('ivory',['#e1deda','#fff','#f4f2ee','#d3d1c7','#f4f3ee'],.85,.6)+
+  grad('silver',['#747774','#f4f4f2','#bfc2c0','#83888b','#dddeda'],.67,.9)+
+  grad('wall',['#1b08043d','#ffc97014','#ffffff09','#20090258'],1,0)+
+  grad('shade',['#e8ba8222','#00000000','#38140064'],.7,1)+
+  grad('glass',['#ffffff11','#ffffff68','#d3ffff21','#88fff000','#ffffff09'],.75,.92)+
+  grad('grip',['#470d08','#7b1818','#c07872','#792021','#47090e','#260707','#721819'],0,1)
+ const defs=linear+radial('button',[light,hi,mid,low,edge,mid],.32,.22,.84)+
+  radial('shadow',['#160702ad','#14080162','#11060100'],.5,.5,.5)+
+  radial('gloss',['#ffffffef','#ffffff66','#ffffff00'],.5,.5,.5)+
+  radial('inner',['#1c070100','#20060000','#23050006','#16060269'],.5,.5,.55)+
+  radial('hole',['#09090b','#1a100a','#352119',low],.32,.63,.78)+
+  radial('red',neo?['#fffbc7','#ffa479','#f45348','#b82523','#ff9b99','#ad221c']:
+   maple?['#ffaca8','#ac4040','#82232a','#5f0c11','#330807','#742120']:
+   ['#ffaaa3','#e9352c','#b50b0a','#8a0506','#3b0704','#9e4933'],.32,.22,.82)+
+  radial('ball',['#fff','#f5f7f5','#b9bebd','#5e6562'],.36,.23,.84)+
+  radial('dial',['#149168','#004028','#0a2d21','#0d201f'],.5,.49,.63)
+ const grain=(name,rot,stain,tint)=>`<pattern id="${name}" width="420" height="420" x="-210" y="-210" patternUnits="userSpaceOnUse" patternTransform="rotate(${rot})">
+ <image href="oak.jpg" width="420" height="420"/><rect width="420" height="420" fill="${stain}" opacity="${tint}"/>
+ ${snow?'':'<image href="'+woodLines(maple)+'" width="420" height="420" opacity=".68"/>'}</pattern>`
+ const stain=maple?'#f3d39e':'#33100c'
+ const texture=neo?`<pattern id="carbon" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+ <rect width="8" height="8" fill="#202528"/><path d="M0 1H4M4 5H8" stroke="#464947" stroke-width="2"/><path d="M0 4H4M4 8H8" stroke="#151819" stroke-width="2"/></pattern>`:
+ (premium?'':grain('timber',0,stain,maple?.56:.44)+grain('board',90,snow?'#3e0d08':stain,snow?.78:maple?.45:.6))+`
+ <pattern id="turf" width="28" height="22" patternUnits="userSpaceOnUse">
+ <rect width="28" height="22" fill="#214423"/>${repeat(115,i=>{
+  const xx=(i*13.67)%28,yy=(i*i*.671)%22
+  return outline('M'+xx+' '+yy+'l'+Math.sin(i)*1.6+' -2.7',['#6d924077','#bfce8655','#102815b0','#55834299'][i%4],.84)
+ })}</pattern>`
+ const screw=ring(5.6,'edge',edge,.7)+ring(4.6,'button')+(neo?outline('M-3 3L3 -3',edge,1.7):disc(-1.4,-1.8,1.45,light))
+ const snowflake=spoke(6,()=>outline('M0 0V-10M-3 -7L0 -4L3 -7M-2 -10L0 -8L2 -10',enamel,1.05))
+ const scroll=outline('M0 0C9 -4 10 6 19 3S27 -2 32 0Q34 5 30 3M12 2Q20 1 23 -6Q16 -5 12 2',enamel,1.25)
+ const ornament=(px,py,z=1)=>use('flake',px,py,z)+use('scroll',px+9*z,py,z)+
+  group('translate('+(px-9*z)+' '+py+') scale('+(-z)+' '+z+')','<use href="#scroll"/>')
+ const clubs=['M-19 -23L17 22Q30 24 26 17Q20 16 17 21','M19 -23L-17 22Q-30 24 -26 17Q-20 16 -17 21'].map(d=>
+  outline(d,neo?'#6bffc1':'#714524',2.7)+outline(d,light,1)).join('')
+ const crest=clubs+(snow?use('flake',0,-22,.75)+use('flake',0,23,.78)+use('flake',-13,0,.6)+use('flake',13,0,.6)+
+  repeat(5,i=>outline('M-29 '+(10-i*4)+'q-5 -2 -4 -6M29 '+(10-i*4)+'q5 -2 4 -6','#996331',1.55)):
+  outline('M-24 -23Q0 -11 24 -23L21 4Q19 19 0 26Q-19 19 -21 4Z',enamel,1.35)+disc(0,-9,3,enamel)+disc(0,8,2.7,enamel))
+ if(premium)return golfSphere({grad,radial,path,rect,disc,oval,group,repeat,use,ring,outline,studs,defs,texture,screw,clubs})
+ const led=(d,w=3)=>outline(d,'#52ff9773',w+8)+outline(d,'#58ffbbac',w+4)+outline(d,'#aeffda',w)
+ const metal=neo?'silver':'brass'
+ const {boreX,boreY}=fittings[model]
+ const panel=snow?'ivory':neo?'silver':'timber'
+ const stave=rect(0,0,80,150,0,metal,edge,1.4)+rect(2,2,76,146,1,'none',light,.9)+
+  rect(7,8,66,134,3,panel,edge,1.5)+rect(8,9,64,132,2,'wall')+
+  rect(10,10,60,130,1,'none',snow?mid:light,.7)+
+  (snow?repeat(4,i=>use('flake',i%2?63:17,i<2?18:132,.68)):neo?led('M5 42V106M75 42V106',2):'')+
+  studs(9,10,.65)+studs(71,10,.65)+studs(9,140,.65)+studs(71,140,.65)
+ const bore=ring(25,metal,edge,1.2)+ring(23,'edge',hi,1.1)+ring(21.6,'hole',edge,1.4)
+ const rim=bevel(196,metal,edge,1.55)+bevel(193.7,'none',light,1)+bevel(184,'edge',edge,1.2)
+ const bolts=spoke(8,()=>studs(-65,-158,.97))
+ let face
+ if(snow){
+  face=bevel(186,'ivory',edge,1.8)+bevel(183,'none',light,1.4)+bevel(154,'plate',low,1.7)+bevel(148,'ivory',edge,1)+
+   bevel(140,'none','#9d7f5477',.9)+spoke(8,()=>ornament(0,-157,1.06)+studs(-61,-158,.64)+
+   use('flake',-50,-124,.95)+use('flake',-35,-127,.48)+outline('M-24 -129H16','#c0a674',.7))
+ }else if(neo){
+  const gear=ring(98,'gilt','#6a4c1c',2)+spoke(24,()=>path('M-8 -95L-6 -106H6L8 -95','gilt'))+ring(92,'none','#fff2a1',1.6)+ring(83,'dial',edge,1)
+  face=bevel(183,'carbon',edge,1)+bevel(158,'silver',edge,1.5)+bevel(151,'dial',enamel,2)+
+   spoke(8,()=>led('M-39 -169H39',4)+led('M-57 -135H57',2)+studs(-65,-157,1.21))+
+   ring(123,'none','#8fffc382',1.45)+ring(117,'none','#80ffcb66',.75)+
+   spoke(12,()=>repeat(7,j=>group('rotate('+(j*1.4-5)+')',outline('M0 -119V-113',enamel,.95))))+
+   gear+ring(76,'none','#71f6a954',10)+spoke(6,()=>led('M-26 -71Q0 -80 26 -71',2.8))+
+   group('translate(0 -109) scale(.87)',crest)+ring(69,'none','#90ffca',1)+bevel(151,'glass')
+ }else if(maple){
+  face=bevel(188,'timber',edge,1.5)+spoke(8,i=>group('rotate(90)',group('rotate(-90)',path('M0 0L71.4 -172H-71.4Z','timber'))+
+   path('M0 0L-172 -71.4V71.4Z',i%2?'#ffeab32c':'#6a37112b')))+bevel(186,'none','#6f3918',1.5)+
+   bevel(184,'none','#fff3c999',1)+bolts
+ }else{
+  face=bevel(185,'board',edge,1.7)+bevel(181,'none','#ffda9290',1)+bevel(166,'none','#250c0599',3)+
+   bevel(157,'timber','#391608',7)+bevel(155,'none','#f6c28069',1.2)+bevel(154,'inner')+
+   bevel(184,'shade')+bolts
  }
- else tumble(svg,deg)
+ const centre=ring(68,'edge',edge,1.6)+ring(64,neo?'gilt':snow?'ivory':'board',light,1)+ring(57,'none',edge,1.25)
+ const foot=px=>rect(px,433,51,11,5,'rail',edge,1)+oval(px+26,442,22,3,'shadow')
+ const rail=(x,y,w,h)=>rect(x,y,w,h,2,'rolled',edge,.92)
+ const top='M81 402L121 355H526L589 402Z'
+ const strip=neo?'carbon':snow||maple?'board':'turf'
+ const turf=neo?'carbon':'turf'
+ const deck=oval(332,442,309,14,'shadow')+foot(103)+foot(510)+
+  rect(80,396,508,40,6,maple?'board':'rail',edge,1.15)+
+  rect(113,405,438,24,1,strip,edge,.86)+rail(80,429,508,7)+
+  path(top,metal,edge,1.55)+path('M96 396L132 358H521L571 396Z',turf,low,1)+
+  rail(80,397,509,8)+oval(334,384,203,15,'shadow')+
+  (neo?led('M178 433H485',3):snow?ornament(335,417,1.23)+use('flake',131,417,.68)+use('flake',537,417,.68):
+   maple?'':studs(97,418,.82)+studs(571,418,.82))
+ const turfBall=oval(502,378,38,5,'shadow')+path('M491 334H509Q502 343 502 350V378H498V350Q497 342 491 334','rail',low,.8)+
+  disc(500,327,13.3,'ball','#9c9c8f',.65)+repeat(4,i=>repeat(5,j=>disc(492+j*4+i%2,322+i*3.7,1,'#84887947')))+
+  group('translate(472 377) rotate(-11)',path('M-5 -30H5L2 -25V0H-2V-25Z','silver','#666',.65))+
+  oval(549,388,6,2.3,'button',edge,.7)
+ const frost=(px,py,z)=>group('translate('+px+' '+py+') scale('+z+')',path('M0 0Q18 -4 18 -9Q29 -8 37 -13Q62 -14 74 -7Q83 -5 97 -2L101 1Z','#fbfff6cf')+repeat(39,i=>disc(i*2.57,-Math.sin(i*.081)*9-Math.sin(i*8)*4,1.35,'#ffffffb5')))
+ const grass=snow?frost(445,370,.85)+frost(465,395,1):neo?'':turfBall
+ const leg='M303 232L289 379H391L377 232Z'
+ const inset='M321 270Q322 263 329 265Q340 267 351 265Q358 263 359 270L368 357Q368 362 363 362Q340 360 317 362Q312 362 312 357Z'
+ const mount='M277 386L282 370H398L403 386Z'
+ const strut=path(leg,neo?'carbon':snow?'ivory':'rail',edge,2.6)+
+  outline('M292 378L306 241M388 378L374 241',hi,2)+
+  path(inset,snow?'ivory':neo?'carbon':'timber',edge,6.5)+
+  path(inset,'inner','plate',3.8)+outline('M317 351H363',low,2)+
+  (snow?ornament(340,376,1.1)+path('M293 385Q305 382 309 346L304 383Z','ivory',low,1):
+   path(mount,'plate',edge,1)+studs(297,378,.92)+studs(383,378,.92))+
+  rail(270,386,140,6)+oval(340,221,69,65,'shadow')
+ const trayEdge='M45 388L79 347H218L248 388Z'
+ const trayInside='M55 383L84 352H213L239 383Z'
+ const felt=snow?'turf':neo?'silver':'casting'
+ const tray=oval(148,410,114,16,'shadow')+rect(45,383,203,26,4,'rail',edge,1.35)+
+  path(trayEdge,metal,edge,1.4)+path(trayInside,'rolled',light,.8)+
+  path('M56 382L84 352H213L238 382L205 368H92Z','rail',low,.8)+
+  path('M92 368H205L238 382H56Z',felt,low,.65)+
+  path('M56 382L84 352H213L238 382L205 368H92Z',neo?'#08141e80':'#58290975')+
+  (snow?path('M56 382L84 352H213L238 382Z','turf')+frost(74,366,.48)+frost(154,381,.69):'')+
+  outline('M46 386H247',light,2)
+ const lip=rect(45,386,203,23,4,'rail',edge,1.4)+rail(45,405,203,4)+
+  (snow?use('scroll',72,397,.86)+group('translate(216 397) scale(-.86 .86)','<use href="#scroll"/>'):'')+
+  (maple||neo?'':studs(60,397,.8)+studs(232,397,.8))
+ const cutout='M30 -22L139 -15Q151 -14 166 -21V21Q151 14 139 15L30 22Z M51 -10L141 -6C149 -6 149 6 141 6L51 10C39 10 39 -10 51 -10Z'
+ const stem=snow?group('translate(340 205) rotate(-29)',
+  oval(107,17,112,19,'shadow')+rect(32,-5,137,10,4,'rolled',edge,.9)+
+  rect(34,-10,45,20,6,'rolled',low,1)+rect(133,-8,13,16,1,'silver',edge,1)+
+  path('M146 -7Q177 -13 186 -6L192 6Q180 2 146 7Z','casting',edge,1)):
+  group('translate(340 205) rotate(-27.5)',oval(100,14,100,23,'shadow')+
+   `<path d="${cutout}" fill-rule="evenodd" fill="url(#casting)" stroke="${edge}" stroke-width="1.5"/>`+
+   outline('M35 -20L144 -13M48 11L143 7',light,1.55)+
+   disc(174,0,25,'plate',edge,1.15)+disc(174,0,22,'brass',light,.8))+
+   rect(491,105,42,33,15,'rolled',edge,1.35)+oval(502,121,10,16,'rail',low,1)
+ const knob=snow?group('translate(543 125) rotate(14)',
+  path('M-43 -9Q-25 -10 -9 -15C12 -23 37 -25 37 0S15 24 -8 15Q-31 10 -43 10Z','grip','#381012',1.5)+
+  outline('M-35 -6C-11 -5 18 -25 27 -11','#fff4f180',1.6)+
+  oval(30,0,7,10,'button',edge,1)+oval(-42,0,3,10,'rail',edge,1)):
+  disc(543,125,36.5,neo?'#ff9d9d':'plate',edge,1.1)+
+  disc(541,123,34.5,'red',neo?'#fff0e8':'#580802',1)+
+  group('rotate(-43 527 105)',oval(527,105,11,6,'gloss'))+
+  path('M517 101Q533 79 558 98Q535 88 517 101','#ffded5aa')+
+  (neo?disc(543,125,32,'glass','#ffc5ac',1.5)+disc(545,125,15,'gloss'):'')
+ const hub=snow?ring(51,'edge',edge,1.4)+ring(47,'brass',light,1)+ring(43,'plate',low,1.6)+
+  ring(40,'none',light,.9)+group('scale(1.18)',crest):
+  ring(50,neo?'#d2a340':'plate',edge,1.6)+ring(47,'none',light,1)+
+  spoke(4,()=>studs(0,-40,.98))+ring(34,'edge',edge,1.45)+ring(29,'plate',light,1)+
+  ring(22,'brass',edge,1)+ring(15,'plate',hi,.9)+ring(11,'button',edge,.8)
+ return `<svg class="machine" viewBox="-59 -45 770 580.461538" data-outlet="${model}" data-x="${x}" data-y="${y}" aria-label="${models[model]}のガラポン抽選機" xmlns="http://www.w3.org/2000/svg">
+ <defs>${defs}${texture}<g id="stud">${screw}</g>
+ ${snow?'<g id="flake">'+snowflake+'</g><g id="scroll">'+scroll+'</g>':''}
+ <g id="stave">${stave}</g>${releaseMask(x,y,angle,rx,ry)}</defs>
+ ${deck}${grass}
+ <g class="side"><g class="port" transform="translate(${boreX} ${boreY})">${bore}</g></g>
+ <g transform="translate(340 205) scale(${walnut.sx} 1)">
+ <g class="rotor" stroke-linejoin="round">${rim}${face}${centre}</g>
+ ${oval(12,32,90,94,'shadow')}${oval(0,105,72,93,'shadow')}
+ </g>
+ ${strut}${tray}${marbleLayer}${lip}
+ <g class="arm">${stem}<g class="gripFinish">${knob}</g>
+ <circle cx="543" cy="125" r="58" fill="transparent" class="handle"/></g>
+ <g transform="translate(340 205)">${hub}</g>
+ <g class="arrow" fill="#fff1bc"><path d="M574 172Q601 226 568 284" stroke="#fff1bc" stroke-width="4" stroke-dasharray="9 11" fill="none"/><path d="M553 300L560 261 590 280Z"/></g>
+ </svg>`
+}
+
+// Cache the transparent grain once. Replaying the curves for every skewed
+// panel on every frame is particularly expensive in WebKit.
+const veneers=[]
+function woodLines(maple){
+ const key=Number(maple)
+ if(veneers[key])return veneers[key]
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=840
+ const ctx=canvas.getContext('2d')
+ ctx.scale(2,2);ctx.translate(210,210)
+ const paint=(d,c,w)=>{
+  ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke(new Path2D(d))
+ }
+ for(let i=0;i<99;i++){
+  const x=Math.round(i*3.38-164),wave=Math.round(4+Math.sin(i*.087)*8)
+  paint('M'+x+' -205q'+wave+' 52 0 103t'+wave+' 95t-2 87t2 122',i%3===0?'#ffdda32a':'#26080028',.5+i%5*.33)
+ }
+ for(let i=0;i<28;i++){
+  const x=maple?43:9,y=-163+i*6+Math.round(Math.sin(i*5)*5)
+  const w=92-i*2
+  paint('M'+(x-w)+' 209C'+(x-w-14)+' 108 '+(x-24)+' '+y+' '+x+' '+y+
+   ' S'+(x+w+8)+' 92 '+(x+w)+' 210',i%3?'#380f0528':'#ffce9729',i%4===0?4:1.6)
+ }
+ return veneers[key]=canvas.toDataURL()
+}
+
+// Project staggered rows from the surface of a sphere. At the silhouette
+// the radial radius of each recess approaches zero. Bake the relief only,
+// leaving the lighting, hatch, bore, stand and handle independent.
+const reliefCache=new Map()
+function golfRelief(radius,rows){
+ if(reliefCache.has(radius))return reliefCache.get(radius)
+ const canvas=document.createElement('canvas')
+ const size=radius*5
+ canvas.width=canvas.height=size
+ const ctx=canvas.getContext('2d')
+ ctx.translate(size/2,size/2)
+ ctx.scale(2.5,2.5)
+ ctx.beginPath();ctx.arc(0,0,radius,0,2*Math.PI);ctx.clip()
+ const pitch=Math.PI/rows
+ const r=radius*Math.sin(pitch*.56)
+ const red=radius<100
+ for(let i=0;i<=rows;i++){
+  const lat=i*pitch,cos=Math.cos(lat),sin=Math.sin(lat)
+  const n=Math.max(1,Math.round(1.76*rows*sin))
+  for(let j=0;j<n;j++){
+   const lon=(j+(i%2)*.5)*2*Math.PI/n
+   const z=sin*Math.cos(lon)
+   if(z<.015)continue
+   const x=radius*sin*Math.sin(lon),y=radius*cos
+   const a=Math.atan2(y,x)
+   ctx.save()
+   ctx.rotate(-.17)
+   ctx.translate(x,y)
+   ctx.rotate(a)
+   ctx.scale(z,1)
+   ctx.rotate(.17-a)
+   const g=red?ctx.createRadialGradient(r*.37,r*.45,r*.06,0,0,r):
+    ctx.createLinearGradient(-r*.62,-r*.78,r*.62,r*.78)
+   g.addColorStop(0,red?'#ffbc8c59':'#5e586420')
+   if(!red)g.addColorStop(.2,'#49465635')
+   g.addColorStop(.44,red?'#f47a510f':'#5b56621e')
+   g.addColorStop(.79,red?'#6f070854':'#ffffff32')
+   g.addColorStop(1,red?'#34242300':'#ffffff74')
+   ctx.fillStyle=g
+   ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill()
+   ctx.restore()
+  }
+ }
+ const url=canvas.toDataURL()
+ reliefCache.set(radius,url)
+ return url
+}
+
+function golfSphere({grad,radial,path,rect,disc,oval,group,repeat,use,ring,outline,studs,defs,texture,screw,clubs}){
+ const {x,y,angle,rx,ry}=outlets.premium
+ const ink='#533318',bright='#fff4bd',rim='#ceae66'
+ const relief=(r,n)=>'<image x="'+(-r)+'" y="'+(-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" href="'+golfRelief(r,n)+'"/>'
+ const finish=radial('porcelain',['#fff','#fff','#f8f8fa','#ebebef','#d6d8de','#adb1ba','#858893','#656569','#aaa9ae'],.32,.29,.79)+
+  radial('sun',['#ffffffd4','#ffffff55','#fff0','#50494404','#3b312d2b','#543d2536'],.33,.27,.73)+
+  radial('ruby',['#ffbf9d','#ee563c','#c91e17','#831014','#50060a','#cd6463'],.35,.28,.83)+
+  grad('pine',['#546c3e','#234b2b','#133923','#102e1a','#2a4c2d'],.8,.78)+
+  grad('antique',['#81502b','#c99854','#fae6a4','#ffeeb9','#c79556','#725030','#d1a464'],.12,.96)+
+  grad('hollow',['#190c06','#45210c','#895527','#f3c57d'],0,1)+
+  grad('plinth',['#754023','#341c11','#8e5130','#4c2512','#2c180e'],0,1)+
+  grad('grassLight',['#0b2412ba','#55942f22','#96ca4069','#2036059c'],.05,1)
+ const plate='M-162 -33Q-152 -108 -107 -138Q-88 -144 -46 -132Q-94 -91 -104 -21Z'
+ const hatch=path('M-162 -29Q-149 -105 -107 -134L-39 -124Q-82 -80 -99 -15Z','#351e1054')+
+  path('M-164 -32Q-149 -105 -107 -141Q-81 -147 -42 -132Q-37 -130 -42 -125Q-81 -84 -101 -17Q-101 -14 -107 -15L-161 -26Z','antique',ink,1.6)+
+  path(plate,'antique','#8f612d',1.2)+outline('M-156 -33L-108 -24Q-90 -87 -50 -131',bright,1.1)+
+  group('translate(-80 -136) rotate(7)',path('M-25 0L-33 14H-23L-14 0M10 0L1 15H13L21 0','antique',ink,1.3)+
+   repeat(3,i=>rect(-27+i*16,-5,16,10,3,'rolled',ink,.8)))+
+  studs(-149,-34,.5)+studs(-107,-22,.55)+studs(-52,-126,.53)+studs(-85,-82,.49)+
+  oval(-146,-51,10,8,'edge',ink,1)+oval(-150,-53,7,9,'button',ink,1)+oval(-152,-56,2.4,3,bright)
+ const bore=group('rotate('+angle+')',
+  oval(1,-1,45,24,'shadow')+oval(0,0,43,22.7,'antique',ink,1.25)+
+  oval(0,0,41,21,'none',bright,.8)+oval(0,0,rx+1,ry+1,'hollow',ink,1.4)+
+  path('M-34 0A34 16 0 0 1 34 0Q0 11 -34 0Z','hole')+studs(-38,0,.4)+studs(38,0,.4))
+ const rotor=relief(178,21)+group('translate(-7 -3)',hatch)+'<g class="port" transform="translate('+(x-312)+' '+(y-188)+')">'+bore+'</g>'
+ const turf='M47 363L76 344H493L583 402H84Z'
+ const button=(px,py,r)=>oval(px-1,py+r*.85,19,5,'shadow')+disc(px,py,r,'button',ink,.65)+disc(px,py,r,'#76573242')+
+  group('translate('+px+' '+py+') scale('+(r/36)+')',relief(36,15))
+ const deck=oval(319,441,299,13,'shadow')+
+  rect(77,438,60,10,5,'plinth',ink,1)+rect(531,438,58,10,5,'plinth',ink,1)+
+  path('M47 371L82 415H582L590 442H76L41 404Z','plinth',ink,1.8)+
+  rect(84,410,498,28,2,'rail',ink,1)+rect(83,434,501,7,1,'rolled',ink,1)+
+  path('M115 412H550L541 422L551 432H114L121 421Z','pine',ink,1.3)+
+  rect(281,416,110,13,6,'brass',ink,1.1)+studs(287,422,.45)+studs(384,422,.45)+
+  path('M191 422L131 417V427ZM480 422L535 417V427Z','brass',ink,1.1)+studs(101,422,1.4)+studs(565,422,1.4)+
+  path('M42 368L85 401V436L42 401Z','plinth',ink,1.35)+
+  path('M42 367L76 342H494L586 405V412H81L42 378Z','plinth',ink,1)+
+  path(turf,'turf',ink,1.4)+path(turf,'grassLight')+oval(303,370,205,32,'shadow')+
+  button(481,346,10)+button(527,383,12)+
+  path('M206 370L239 316L250 319L232 369Z','antique',ink,1.8)
+ const stand='M302 235Q289 341 247 386L292 388Q302 334 339 334Q378 334 385 388H433Q392 333 379 235Z'
+ const opening='M328 272Q340 269 352 272L365 313Q366 321 357 320Q340 317 323 320Q315 320 316 313Z'
+ const side=path('M306 257L318 260L309 293L305 292L309 266L305 264ZM302 304L284 370L268 370Q273 380 286 377L305 304Z','antique',ink,.8)+
+  outline('M308 265L298 299',bright,1)+studs(310,329,.73)
+ const bearing=group('translate(340 205)',ring(74,'edge',ink,1.8)+ring(71,'brass',bright,1)+
+  ring(65,'pine',ink,1.7)+ring(62,'none','#97a45d',1)+
+  repeat(8,i=>group('rotate('+i*45+')',studs(0,-57,.86))))
+ const support=oval(355,231,111,104,'shadow')+oval(340,386,129,15,'shadow')+bearing+
+  '<path d="'+stand+' '+opening+'" fill-rule="evenodd" stroke="'+ink+'" stroke-width="9" fill="url(#pine)"/>'+
+  path(stand,'none','antique',5)+
+  path(opening,'#2a170e31',ink,9)+path(opening,'none','antique',5)+
+  side+group('translate(680 0) scale(-1 1)',side)+
+  rect(243,385,55,9,3,'rolled',ink,1)+rect(380,385,56,9,3,'rolled',ink,1)+
+  group('translate(340 205)',ring(50,'edge',ink,2)+ring(47,'antique',bright,1.1)+
+   ring(42,'none','#744524',1.4)+group('scale(1.23)',clubs)+studs(0,-27,1.5)+
+   repeat(6,i=>outline('M-32 '+(8-i*4)+'l6 5M32 '+(8-i*4)+'l-6 5','#79502d',1.9)))
+ const trough='M49 378L80 344H197L231 378Z'
+ const tray=oval(143,395,117,13,'shadow')+path('M45 376L77 341H200L235 376V391H45Z','rail',ink,1.6)+
+  path(trough,'pine',bright,1.6)+path('M55 377L85 355H191L225 377Z','turf')+
+  path('M55 377L85 355H191L225 377Z','grassLight')+
+  rect(45,377,190,16,4,'rail',ink,1.15)+outline('M48 379H231',bright,2)
+ const stem=group('translate(340 205) rotate(-34)',
+  oval(85,16,102,22,'shadow')+rect(0,-6,157,12,5,'rolled',ink,1)+
+  rect(114,-7,16,14,2,'hollow',ink,1)+rect(119,-6,3,12,1,'rolled')+
+  path('M130 -6H158Q173 -6 193 17L185 34Q164 6 155 6H130Z','antique',ink,1.5)+
+  outline('M132 -3H158Q169 -2 180 9',bright,1.3))+
+  path('M481 109Q505 101 526 119L516 152Q493 143 477 124Z','brass',ink,1.4)+
+  repeat(6,i=>outline('M487 '+(111+i*2.1)+'l25 '+(2+i*3),'#814a20',1))
+ const grip=group('translate(543 125)',ring(36,'ruby','#6d0d0b',1.4)+relief(36,15)+oval(-12,-15,15,11,'gloss'))
+ return `<svg class="machine" data-outlet="premium" data-x="${x}" data-y="${y}" viewBox="-59 -45 770 580.461538" aria-label="ゴルフプレミアムのガラポン抽選機" xmlns="http://www.w3.org/2000/svg">
+ <defs>${defs}${texture}${finish}<g id="stud">${screw}</g>${releaseMask(x,y,angle,rx,ry)}</defs>
+ ${deck}${disc(312,188,178,'porcelain','#c7bfb4',1.1)}
+ <g class="side"></g>
+ <g transform="translate(312 188)"><g class="rotor">${rotor}</g>${ring(178,'sun')}</g>
+ ${support}${tray}${marbleLayer}
+ <g class="arm">${stem}<g class="gripFinish">${grip}</g><circle cx="543" cy="125" r="58" fill="transparent" class="handle"/></g>
+ <g transform="translate(340 205)">${ring(16,'edge',ink,1.2)}${ring(13,'brass',rim,1)}${ring(8,'button',ink,1)}</g>
+ <g class="arrow" fill="#fff1bc"><path d="M574 172Q601 226 568 284" stroke="#fff1bc" stroke-width="4" stroke-dasharray="9 11" fill="none"/><path d="M553 300L560 261 590 280Z"/></g>
+ </svg>`
 }
 </script><script>'use strict'
 const $=s=>document.querySelector(s),game=$('#game'),result=$('#result')
@@ -1822,9 +2012,13 @@ function migrateDelay(c){
  if(c.delay===undefined)c.delay=defaults.delay
  if(Number.isInteger(c.delay)&&c.delay>=0&&c.delay<=120)c.delay=Math.min(60,Math.max(1,c.delay))
 }
+function migrateModel(c){
+ if(c.model!==defaults.model&&!owns(models,c.model))c.model=defaults.model
+}
 function upgrade(old={}){
  const c={...copy(defaults),titleColor:old.fg||defaults.fg,...old}
  migrateDelay(c)
+ migrateModel(c)
  delete c.pin;delete c.test;delete c.icon
  c.prizes=c.prizes.map((p,i)=>({...newPrize(),...p,id:'old'+i,stock:p.limit||Math.max(1,Math.round(p.rate))}))
  c.prizes.push({...newPrize('ハズレ','#555555'),balls:0,miss:true,enabled:false})
@@ -1900,11 +2094,11 @@ async function initStorage(){
   })
   state=await readStore('meta','state')
  }
- // Retire only the old visibility preference. write() also refreshes the
- // localStorage copy without rebuilding the event, stock or pending draw.
- if(owns(state.general,'icon')){
+ // Migrate every event in one transaction, retaining stock, media and any pending draw.
+ if(owns(state.general,'icon')||state.events.some(e=>!owns(models,e.c.model))){
   await write(s=>{
    delete s.general.icon
+   for(const e of s.events)migrateModel(e.c)
    return s
   })
  }
@@ -2273,7 +2467,7 @@ function fit(root){
    title.style.fontSize=Math.min(size,root.clientHeight*.104,root.clientWidth*.39/Math.min(10,cells),root.clientWidth*1.17/cells)+'px'
   }else if(title.offsetHeight>size*1.5)title.style.fontSize=Math.min(size,root.clientWidth*1.7/title.textContent.length,root.clientHeight*.069)+'px'
  }
- const preview=root.querySelector('.device>.machine[data-outlet="walnut"]')
+ const preview=root.querySelector('.device>.machine[data-outlet]')
  if(preview?.layout&&!preview.parts?.disk)fitCabinet(preview,getComputedStyle(preview))
 }
 const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
@@ -2313,7 +2507,7 @@ function render(root,c,imgs){
  if(c.notice)root.querySelector('.notice').onclick=()=>{if(!busy)alert(c.notice)}
  const handle=root.querySelector('.handle')
  const machineView=handle.ownerSVGElement
- const cabinet=machineView.dataset.outlet==='walnut'
+ const cabinet=!!machineView.dataset.outlet
  root.classList.toggle('walnutStage',cabinet)
  if(cabinet){
   // Apply the saved position and size just once, in the shared viewBox.
@@ -2360,8 +2554,7 @@ function motionStep(svg,dt){
 function bindCrank(handle){
  const svg=handle.ownerSVGElement,arrow=svg.querySelector('.arrow')
  if(crank.progress>0)arrow.style.visibility='hidden'
- const loose=!!svg.parts.inside
- let pointer=null,matrix,previous,lastTime,frame=0,lastMove=0,painted=crank.angle,travel=0,paintTime=0
+ let pointer=null,matrix,previous,lastTime,frame=0,painted=crank.angle,travel=0,paintTime=0
  function paint(now=performance.now()){
   if(paintTime)motionStep(svg,now-paintTime)
   paintTime=now
@@ -2370,8 +2563,7 @@ function bindCrank(handle){
   if(crank.angle!==painted){
    rotate(game,crank.angle)
    painted=crank.angle
-  }else if(loose)tumble(svg,painted)
-  if(loose&&lastMove&&!document.hidden&&now-lastMove<(svg.economy?420:750))frame=requestAnimationFrame(paint)
+  }
  }
  function resize(){
   // A change of orientation is not a crank movement.
@@ -2416,7 +2608,6 @@ function bindCrank(handle){
   }
   sample(e,inverse)
   if(pointer!==null&&travel){
-   lastMove=performance.now()
    if(!frame)frame=requestAnimationFrame(paint)
    const dt=e.timeStamp-lastTime
    if(dt>=5){
@@ -2480,7 +2671,7 @@ function marbleMotion(svg,color){
  ball.innerHTML='<defs><radialGradient id="'+paint+'" cx=".32" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="'+color+'"/><stop offset=".77" stop-color="'+color+'"/><stop offset="1" stop-color="#462611"/></radialGradient></defs>'+
   '<circle r="15" fill="url(#'+paint+')"/><circle r="15" fill="#180901" class="shadeBall"/>'
  const shade=ball.querySelector('.shadeBall')
- shadow.setAttribute('fill','url(#'+prefix+(svg.dataset.model==='wood'?'shadow':'floor')+')')
+ shadow.setAttribute('fill','url(#'+prefix+'shadow)')
  shadow.setAttribute('cy',ground+15)
  // Match tangent velocity on both sides of the lip. Time is in seconds
  // at normal drop speed. Solve the first impact, then dissipate energy.
@@ -2554,7 +2745,6 @@ async function draw(from=0,forced=null,manual=false){
   lastFrame=now
   const s=d?Math.min(1,t/d):1
   if(lastDropFrame===null)rotate(game,from+(end-from)*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)))
-  else if(svg.bodies&&dropTime<(svg.economy?.48:.8))tumble(svg,end)
   if(t>=d){
    if(lastDropFrame===null){lastDropFrame=now;stopClip('spin');play('fall')}
    // A delayed first frame must not skip straight from the bore to the result.
@@ -2635,10 +2825,6 @@ async function celebrate(p,resumed=false){
    game.querySelector('.arrow').style.visibility=''
    game.querySelector('.marble').setAttribute('visibility','hidden')
    game.querySelector('.contact').setAttribute('opacity','0')
-   // A reset by an exact number of revolutions must not impart
-   // a backwards impulse to the balls inside a transparent machine.
-   const svg=game.querySelector('.machine')
-   if(svg.bodies)svg.last=0
    rotate(game,0);queueFit(game)
   }
   if(directLogin)showPin()
@@ -2870,6 +3056,7 @@ async function restore(data){
    if(!e){e=fresh();e.id=id;next.events.push(e)}
    e.c=item.c
    migrateDelay(e.c)
+   migrateModel(e.c)
    prepareInventory(e)
    if(checkConfig(e.c)||!item.images||Array.isArray(item.images))invalid()
    for(const [k,v] of Object.entries(item.images)){

@@ -30,6 +30,7 @@ async function restore(data){
    if(!e){e=fresh();e.id=id;next.events.push(e)}
    e.c=item.c
    migrateDelay(e.c)
+   migrateModel(e.c)
    prepareInventory(e)
    if(checkConfig(e.c)||!item.images||Array.isArray(item.images))invalid()
    for(const [k,v] of Object.entries(item.images)){

@@ -118,12 +118,6 @@ function seasonalBand(t,band,metal){
  return ring(131,band,20)+ring(137,'#fff5cb33',1.1)+ring(124,'#08050066',1.8)+ring(142,'url(#metal)',2)+ring(139,metal,.8)+ring(122,metal,1.2)+ring(118,'url(#reverse)',2)+
   loop(count,i=>'<g transform="rotate('+360*i/count+')">'+(patterns[t.id]||diamond)+'</g>')+leaf+crest
 }
-function seasonalMachine(svg,t){
- if(t.id==='standard')return svg
- return svg.replace('<g class="port">',seasonalBand(t,t.lacquer,t.trim)+'<g class="port">')
-  .replace('<circle class="handle"',themeArt.place(t.mark,535,125,1.1)+'<circle class="handle"')
-  .replace('</svg>','<path d="M71 409H219" stroke="'+t.lacquer+'" stroke-width="5" stroke-linecap="round"/></svg>')
-}
 function winAtmosphere(t,light){
  const burst=t.flow==='fireworks'?loop(5,i=>'<b class="firework" style="left:'+ [17,83,55,7,91][i]+'%;top:'+ [26,39,13,65,73][i]+'%;animation-delay:-'+i*1.4+'s;color:'+['#ffc966','#ff72bd','#83fff8','#ff6b45','#fff1a2'][i]+'"></b>'):''
  const pieces=loop(light?7:15,i=>{

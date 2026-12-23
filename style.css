@@ -804,13 +804,13 @@ summary:after{margin-left:auto}
  #admin #gradeList .prizeEdit:has(.quantityPanel){background:var(--sheet)}
 }
 #modelPicker summary b{color:var(--action);font-weight:600}
-.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px}
+.models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
 #modelPicker .models button{padding:4px 4px 9px;color:var(--ink);border:2px solid transparent;border-radius:14px;font-size:clamp(12px,2vw,16px);background:var(--sheet)}
 #modelPicker .models [aria-pressed=true]{color:var(--action);border-color:currentColor;font-weight:700}
 #modelPicker .models span{display:block;background:linear-gradient(148deg,#2c554b,#05251f);border-radius:9px;aspect-ratio:1.44;margin-bottom:6px}
 .models .machine{height:100%;width:97%;margin:0}
 .models svg,.models svg *{pointer-events:none!important}
-@media(max-width:580px){.models{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}}
+@media(max-width:580px){.models{gap:7px;padding:8px}}
 #admin #calendar.split[open]{display:grid;grid-template-columns:43% 1fr;grid-template-rows:24px auto auto 1fr;column-gap:12px;align-items:center;width:min(740px,96vw - env(safe-area-inset-left) - env(safe-area-inset-right));padding:10px 16px}
 .split .calTop{grid-area:1/1/3/2;padding:0 3px}
 .split .calNav{grid-area:3/1;margin:12px 0}

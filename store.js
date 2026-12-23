@@ -28,9 +28,13 @@ function migrateDelay(c){
  if(c.delay===undefined)c.delay=defaults.delay
  if(Number.isInteger(c.delay)&&c.delay>=0&&c.delay<=120)c.delay=Math.min(60,Math.max(1,c.delay))
 }
+function migrateModel(c){
+ if(c.model!==defaults.model&&!owns(models,c.model))c.model=defaults.model
+}
 function upgrade(old={}){
  const c={...copy(defaults),titleColor:old.fg||defaults.fg,...old}
  migrateDelay(c)
+ migrateModel(c)
  delete c.pin;delete c.test;delete c.icon
  c.prizes=c.prizes.map((p,i)=>({...newPrize(),...p,id:'old'+i,stock:p.limit||Math.max(1,Math.round(p.rate))}))
  c.prizes.push({...newPrize('ハズレ','#555555'),balls:0,miss:true,enabled:false})
@@ -106,11 +110,11 @@ async function initStorage(){
   })
   state=await readStore('meta','state')
  }
- // Retire only the old visibility preference. write() also refreshes the
- // localStorage copy without rebuilding the event, stock or pending draw.
- if(owns(state.general,'icon')){
+ // Migrate every event in one transaction, retaining stock, media and any pending draw.
+ if(owns(state.general,'icon')||state.events.some(e=>!owns(models,e.c.model))){
   await write(s=>{
    delete s.general.icon
+   for(const e of s.events)migrateModel(e.c)
    return s
   })
  }
