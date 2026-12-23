@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s),game=$('#game'),result=$('#result')
 const owns=(obj,name)=>Object.prototype.hasOwnProperty.call(obj,name)
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const colors=['#ffc31a','#c8d0db','#ff2718','#2282ff','#ffffff']
+const ballFinishes={normal:'通常カラー',metal:'メタリック',dimple:'ゴルフボール'}
 const defaults={
  title:'ガラポン抽選会',subtitle:'ハズレなし！ 練習球プレゼント',size:100,showTitle:true,showCover:true,
  bg:'#004434',fg:'#fffdf2',btn:'#f4c154',label:'抽選スタート',
@@ -13,7 +14,7 @@ const defaults={
 const key='golf-lottery-v1:'+location.pathname.replace(/(?:index|settings|inventory|grades|lottery|start)\.html$/,'')
 const copy=window.structuredClone||(value=>JSON.parse(JSON.stringify(value))), uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('')
 const general={pin:'1234',mode:'system',text:100,awake:false,animate:true,transition:true,guide:true,confirmations:true,lock:5,test:false}
-const designKeys=['showTitle','size','showCover','cover','background','bg','fg','btn','theme','titleColor','weight','radius','height','shape','list','defaultCover','model','scale','dx','dy','metal','handle']
+const designKeys=['showTitle','size','showCover','cover','background','bg','fg','btn','theme','titleColor','weight','radius','height','shape','list','defaultCover','model','ballFinish','scale','dx','dy','metal','handle']
 Object.assign(defaults,{
  start:'',end:'',host:'',store:true,notice:'',theme:'#ffe19b',titleColor:'#fffdf2',weight:'800',radius:0,height:45,shape:'pill',list:true,defaultCover:true,
  model:'wood',scale:100,dx:0,dy:0,metal:'#19d8ff',handle:true,drag:true,tap:true,speed:100,direction:'cw',
@@ -32,7 +33,7 @@ function migrateModel(c){
  if(c.model!==defaults.model&&!owns(models,c.model))c.model=defaults.model
 }
 function upgrade(old={}){
- const c={...copy(defaults),titleColor:old.fg||defaults.fg,...old}
+ const c={...copy(defaults),ballFinish:'normal',titleColor:old.fg||defaults.fg,...old}
  migrateDelay(c)
  migrateModel(c)
  delete c.pin;delete c.test;delete c.icon

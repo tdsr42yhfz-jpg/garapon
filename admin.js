@@ -249,10 +249,74 @@ function bindModels(){
   for(const button of grid.children)rotate(button,0)
  }
 }
+const ballPresets=[
+ ['金',colors[0]],['銀',colors[1]],['白',colors[4]],['赤',colors[2]],['青',colors[3]],['黄','#ffdf00'],
+ ['緑','#15b36a'],['紫','#914ee0'],['ピンク','#ff6baf'],['オレンジ','#ff821b'],['黒','#24252d'],['水色','#48c9fb']
+]
+function ballPicker(c){
+ const finish=ballSurface(c),grades=c.prizes.filter(showGrade)
+ if(!grades.length)return block('玉のデザイン',note('先に等級を追加してください。'))
+ const first=grades.find(p=>p.enabled)||grades[0]
+ const tile=(id,label,selected,style,color)=>'<button type="button" data-action="'+id+'" aria-pressed="'+selected+'">'+
+  ballHTML(color,style)+'<span>'+E(label)+'</span></button>'
+ return '<details class="fold" id="ballPicker" data-grade="'+first.id+'"><summary>玉のデザイン　<b>'+ballFinishes[finish]+'</b></summary>'+
+  '<div class="foldBody"><div class="finishCards" role="group" aria-label="玉のデザイン">'+
+  Object.entries(ballFinishes).map(([key,label])=>tile('finish:'+key,label,finish===key,key,first.color)).join('')+'</div>'+
+  '<h4>等級ごとの色</h4><div class="ballGrades" role="group" aria-label="色を変更する等級">'+
+  grades.map(p=>tile('ballGrade:'+p.id,p.name||'等級名未入力',first===p,finish,p.color)).join('')+'</div>'+
+  '<div class="ballControls"><div class="ballEditor">'+ballHTML(first.color,finish)+
+  '<div><strong>'+E(first.name)+'</strong><div class="ballInputs">'+
+  '<input type="color" id="ballColor" value="'+first.color+'" aria-label="玉の色を選択">'+
+  '<label>HEX<input type="text" id="ballHex" aria-describedby="hexHint" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+first.color.toUpperCase()+'"></label></div></div></div>'+
+  '<div role="group" aria-label="色見本" class="ballPalette">'+ballPresets.map(([name,color],i)=>
+   '<button type="button" data-action="swatch:'+i+'" aria-pressed="'+(first.color.toLowerCase()===color)+'"><i style="background:'+color+'"></i>'+name+'</button>').join('')+'</div></div>'+
+  '<p hidden id="hexHint" role="alert">HEXは半角の0〜9とA〜Fで6桁入力してください。</p>'+
+  action('previewStock','抽選画面でプレビュー','ballDemo')+'</div></details>'
+}
+function syncBallPicker(p,typing=false){
+ const picker=$('#ballPicker'),finish=ballSurface(ev.c)
+ picker.dataset.grade=p.id
+ picker.querySelector('summary b').textContent=ballFinishes[finish]
+ picker.querySelector('.ballEditor strong').textContent=p.name
+ for(const button of picker.querySelectorAll('[aria-pressed]')){
+  const [cmd,key]=button.dataset.action.split(':')
+  const on=cmd==='finish'?key===finish:cmd==='swatch'?ballPresets[key][1]===p.color.toLowerCase():key===p.id
+  button.setAttribute('aria-pressed',String(on))
+ }
+ for(const ball of picker.querySelectorAll('.ball')){
+  if(!ball.closest('.finishCards'))ball.dataset.finish=finish
+  if(!ball.closest('.ballGrades')||ball.parentElement.getAttribute('aria-pressed')==='true')ball.style.setProperty('--ball',p.color)
+ }
+ $('#ballHex').removeAttribute('aria-invalid')
+ $('#hexHint').hidden=true
+ if(!typing)$('#ballHex').value=p.color.toUpperCase()
+ if($('#ballColor').value!==p.color.toLowerCase())$('#ballColor').value=p.color
+ probability()
+}
+function editBallColor(input){
+ if(loading)return
+ const hex=input.id==='ballHex',value=input.value.trim().replace(/^#/,'')
+ if(!/^[0-9a-f]{6}$/i.test(value)){
+  input.setAttribute('aria-invalid','true')
+  $('#hexHint').hidden=false
+  probability();return
+ }
+ const p=ev.c.prizes.find(p=>p.id===$('#ballPicker').dataset.grade)
+ const color='#'+value.toLowerCase()
+ if(color!==p.color){p.color=color;dirty=true}
+ syncBallPicker(p,hex)
+}
+function ballChoice(cmd,key){
+ const c=ev.c,p=c.prizes.find(row=>row.id===(cmd==='ballGrade'?key:$('#ballPicker').dataset.grade))
+ if(cmd==='finish'&&ballSurface(c)!==key){c.ballFinish=key;dirty=true}
+ if(cmd==='swatch'&&p.color!==ballPresets[key][1]){p.color=ballPresets[key][1];dirty=true}
+ syncBallPicker(p)
+}
+
 function eventPage(){
  const c=ev.c
  return block('イベント',txt('title','イベント名')+txt('host','店舗名',64))+themePicker(c)+
- '<details class="fold" id="modelPicker"><summary>ガラポン本体　<b>'+models[c.model]+'</b></summary><div class="foldBody"><div class="models"></div>'+action('previewStock','本体をプレビュー')+'</div></details>'+coverEditor(c)+
+ '<details class="fold" id="modelPicker"><summary>ガラポン本体　<b>'+models[c.model]+'</b></summary><div class="foldBody"><div class="models"></div>'+action('previewStock','本体をプレビュー')+'</div></details>'+ballPicker(c)+coverEditor(c)+
  fold('背景画像',mediaRow('background','背景画像'))+
  fold('イベントの切り替え','<label class="row"><span>イベント</span><select id="eventChoice">'+draft.events.map((e,i)=>'<option value="'+e.id+'" '+(ev===e?'selected':'')+'>'+E(e.c.title)+'（'+(i+1)+'）</option>').join('')+'</select></label>'+action('add','＋ 新しいイベント')+action('duplicate','このイベントを複製')+note('新規・複製したイベントは初期個数から始まります。切り替えは保存後に反映します。'))+
  fold('開催期間・案内',dateRangeHTML('eventDates')+txt('subtitle','サブタイトル',48)+toggle('store','店舗名・ロゴを表示')+mediaRow('logo','店舗ロゴ')+txt('label','抽選ボタン',12)+field('notice','注意事項','textarea'))
@@ -343,6 +407,7 @@ async function quickStats(){
  if(node.isConnected)node.textContent='抽選 '+rows.length.toLocaleString()+' 回　配布 '+sumBalls(rows).toLocaleString()+' 球'
 }
 function checkConfig(c){
+ if(c.ballFinish!==undefined&&(typeof c.ballFinish!=='string'||!owns(ballFinishes,c.ballFinish)))return '玉のデザインを確認してください。'
  const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
  const str=(s,n)=>typeof s==='string'&&s.length<=n
  const color=s=>typeof s==='string'&&/^#[\da-f]{6}$/i.test(s)
@@ -540,7 +605,7 @@ function probability(){
   saveState.classList.add('red')
   saveState.innerHTML='<b>初期画面に戻るまでの待機時間</b><small>1〜60秒の整数で入力してください。</small>'
  }
- $('#save').disabled=loading||bad||!validDelay(c.delay)||draft.events.some(e=>e!==ev&&totalRate(e.c)!==10000)
+ $('#save').disabled=loading||bad||!!panel.querySelector('#ballHex[aria-invalid=true]')||!validDelay(c.delay)||draft.events.some(e=>e!==ev&&totalRate(e.c)!==10000)
  $('#cancel').textContent=tab!==0&&dirty?'キャンセル':'閉じる'
 }
 function showTab(i){
@@ -588,6 +653,7 @@ async function task(fn){
  try{await fn()}catch(e){alert(e.message||'処理できませんでした。')}finally{setBusy(false)}
 }
 panel.oninput=e=>{
+ if(e.target.id==='ballColor'||e.target.id==='ballHex')return editBallColor(e.target)
  const el=e.target,k=el.dataset.field,kind=quantityType(el)
  if(kind){
   if(!loading&&el.value!=='')setQuantity(el.closest('.prizeEdit'),kind,el.valueAsNumber,el)
@@ -673,6 +739,7 @@ async function switchEvent(id){
  draft.active=id;ev=active(draft);edit=assets[id];dirty=true;showTab(1)
 }
 panel.onchange=e=>{
+ if(e.target.id==='ballColor')return editBallColor(e.target)
  const el=e.target,k=el.dataset.upload,file=el.files?.[0]
  if(el.id==='fpsSwitch'){fpsMonitor.enabled=el.checked;return}
  if(el.id==='seasonAuto')return applySeason(ev.c.designTheme||'standard',el.checked)
@@ -761,6 +828,7 @@ $('#resetWins').onclick=$('#restock').onclick=panel.onclick=$("#stockMessage").o
  const button=e.target.closest('[data-action]')
  if(!button||loading)return
  const [cmd,arg,numText]=button.dataset.action.split(':'),i=Number(arg),c=ev.c,ps=c.prizes
+ if(cmd==='finish'||cmd==='ballGrade'||cmd==='swatch')return ballChoice(cmd,arg)
  if(cmd==='odds')return openOdds(button,arg)
  if(cmd==='model'&&owns(models,arg)){
   if(c.model===arg)return

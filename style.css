@@ -862,3 +862,62 @@ body:has(#fpsMeter:not([hidden])) .test{top:calc(env(safe-area-inset-top) + 38px
 @media(orientation:landscape) and (min-height:561px){
  .walnutStage .prizes{margin-top:0}
 }
+
+/* The prize row, live sample and result share one colour-independent light map. */
+.ball[data-finish=metal]{--surface:url("ball-metal.png")}
+.ball[data-finish=dimple]{--surface:url("ball-dimple.png")}
+.ball[data-finish]:not([data-finish=normal]),#result .ball[data-finish]:not([data-finish=normal]){
+ background:var(--surface) center/100% 100% no-repeat,var(--ball);
+ box-shadow:inset 0 0 0 1px #ffffff26,0 3px 5px #0006,0 8px 10px -7px #0008}
+.prizePhoto{display:inline-grid;place-items:center;position:relative;flex:none}
+.stage .prizePhoto .ball,#result .awardMedal .prizePhoto .ball{position:absolute;bottom:0;right:0;width:42%;border:1px solid #fffd}
+#result .prizePhoto{width:78%;height:78%}
+#result .awardMedal .prizePhoto img{width:100%;height:100%;min-height:0}
+#result .awardMedal .prizePhoto .ball{width:35%}
+#ballPicker .foldBody{padding:14px 0}
+#ballPicker summary b{color:var(--action)}
+#ballPicker h4{margin:20px 0 10px;font-size:1em}
+#ballPicker .ball{display:block;flex:none;width:clamp(36px,5vw,50px)}
+#ballPicker .finishCards,#ballPicker .ballGrades,#ballPicker .ballPalette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#ballPicker .ballGrades{grid-template-columns:repeat(auto-fit,minmax(min(16%,90px),1fr));gap:6px}
+#ballPicker button[aria-pressed]{position:relative;display:flex;align-items:center;justify-content:center;
+ flex-direction:column;gap:7px;padding:9px 2px;color:var(--ink);border:2px solid transparent;
+ border-radius:13px;font-size:clamp(12px,1.92vw,16px);font-weight:600;min-width:0;background:var(--sheet)}
+#ballPicker button[aria-pressed=true]{border-color:var(--action);color:var(--action);background:var(--chip)}
+#ballPicker button[aria-pressed] span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ballPicker .finishCards .ball{width:clamp(48px,8.6vw,82px)}
+#ballPicker .finishCards button{padding-block:14px 10px}
+#ballPicker .finishCards [aria-pressed=true]:after{content:"✓";position:absolute;top:5px;right:5px;
+ width:20px;height:20px;line-height:20px;border-radius:50%;background:var(--action);color:var(--paper);font-size:14px}
+#ballPicker .ballControls{display:grid;grid-template-columns:minmax(254px,1fr) 1.4fr;align-items:center;gap:16px;
+ margin:14px 0 0;padding-top:14px;border-top:var(--border)}
+#ballPicker .ballEditor{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,22px)}
+#ballPicker .ballEditor .ball{width:clamp(64px,10vw,104px)}
+.ballEditor strong{display:block;margin-bottom:6px;overflow-wrap:anywhere}
+.ballInputs,.ballInputs label{display:flex;align-items:center;gap:8px}
+.ballInputs label{font-size:12px;font-weight:650;color:var(--low)}
+#ballColor,#ballHex{color:var(--ink);border:var(--border);border-radius:10px;background:var(--sheet);height:44px;margin:0}
+#ballColor{width:48px;padding:3px;cursor:pointer}
+#ballColor::-webkit-color-swatch-wrapper{padding:0}
+#ballColor::-webkit-color-swatch{border:var(--border);border-radius:7px}
+#ballHex{font:600 16px ui-monospace,monospace;width:91px;text-align:center;padding:3px}
+#ballHex[aria-invalid=true]{border-color:var(--alert)}
+#hexHint{color:var(--alert);font-size:14px;margin:8px 0}
+#ballPicker .ballPalette{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#ballPicker .ballPalette button{font-size:12px;line-height:1.3;gap:4px;padding:4px 0;background:transparent}
+#ballPicker .ballPalette i{display:block;width:27px;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px #8885}
+#ballPicker .ballPalette [aria-pressed=true]{background:var(--chip)}
+#ballPicker .ballDemo{margin-top:14px;text-align:center;font-weight:650;color:var(--action);background:var(--chip);border-radius:12px;min-height:46px}
+@media(max-width:760px){
+ #ballPicker .ballControls{grid-template-columns:1fr;gap:10px}
+ #ballPicker .ballEditor .ball{width:clamp(64px,18vw,88px)}
+ #ballPicker .ballGrades .ball{width:clamp(28px,8.4vw,42px)}
+ #ballPicker .finishCards{gap:5px}
+}
+@media(max-width:390px){
+ #ballPicker{padding:0 8px}
+ #ballPicker .ballPalette{gap:1px}
+ #ballPicker .finishCards button{font-size:11px}
+ #ballPicker .finishCards [aria-pressed=true]:after{width:16px;height:16px;line-height:16px;font-size:11px;right:2px;top:2px}
+ .ballInputs,.ballInputs label{gap:4px}
+}

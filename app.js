@@ -1,3 +1,17 @@
+// The same pre-baked light map overlays the grade colour in HTML and SVG.
+// Earlier events have no finish key, and keep their original gradients.
+function ballSurface(c){
+ return owns(ballFinishes,c.ballFinish)?c.ballFinish:'normal'
+}
+function ballHTML(color,finish){
+ return '<span aria-hidden="true" class="ball" data-finish="'+finish+'" style="--ball:'+color+'"></span>'
+}
+function prizeVisual(c,p,src,award=false){
+ const finish=ballSurface(c),ball=ballHTML(p.color,finish)
+ if(!src)return ball
+ const img='<img '+(award?'':'class="prizeImg" ')+'alt="" src="'+src+'">'
+ return finish==='normal'?img:'<span class="prizePhoto">'+img+ball+'</span>'
+}
 function photo(type,src,c){
  const {x,y,z}=c[type]
  return src?'<div class="photo '+type+'"><img alt="" src="'+src+'" style="left:'+x+'%;top:'+y+'%;transform:translate(-'+x+'%,-'+y+'%) scale('+z/100+');transform-origin:'+x+'% '+y+'%"></div>':''
@@ -58,7 +72,13 @@ function fit(root){
  if(preview?.layout&&!preview.parts?.disk)fitCabinet(preview,getComputedStyle(preview))
 }
 const brand=`<div class="brand">GOLF<svg viewBox="0 0 64 60" fill="currentColor"><path id="club" d="M8 6Q7 2 12 3L25 21 23 23 48 51Q60 45 61 51Q59 60 48 56L20 23 19 24Z"/><use href="#club" transform="translate(64) scale(-1 1)"/><circle cx="32" cy="13" r="6"/><path d="M29 21H35L32 27Z"/></svg>LOTTERY</div>`
+// With the prize list hidden, warm the chosen texture before a manual drop.
+const hiddenListBall=new Image()
 function render(root,c,imgs){
+ if(root===game&&!c.list&&ballSurface(c)!=='normal'){
+  const url='ball-'+ballSurface(c)+'.png'
+  if(hiddenListBall.getAttribute('src')!==url)hiddenListBall.src=url
+ }
  const t=themeFor(c),seasonal=t.id!=='standard'
  root.dataset.season=t.id
  if(root===game)$('.tools').style.cssText=themePaint(t)
@@ -88,7 +108,7 @@ function render(root,c,imgs){
  '<div class="veil"></div><div class="heading'+(host?' withShop':'')+'">'+org+(c.showTitle?'<h1>'+escapeText(c.title)+'</h1>':'')+
  '<div class="subtitle">'+escapeText(c.subtitle)+'</div></div><div class="device" style="transform:translate('+c.dx+'%,'+c.dy+'%) scale('+c.scale/100+')">'+machine(c)+'</div>'+
  (c.list?'<div class="prizes '+(prizes.length>5?'many':'')+'">'+prizes.map(p=>
- '<div class="prize">'+(imgs[p.id]?'<img class="prizeImg" src="'+imgs[p.id]+'" alt="">':'<span class="ball" style="--ball:'+p.color+'"></span>')+'<div><small>'+escapeText(p.name)+'</small>'+(p.miss?'―':p.item?escapeText(p.item):'<strong>'+p.balls+'</strong>球')+'</div></div>').join('')+'</div>':'')+
+ '<div class="prize">'+prizeVisual(c,p,imgs[p.id])+'<div><small>'+escapeText(p.name)+'</small>'+(p.miss?'―':p.item?escapeText(p.item):'<strong>'+p.balls+'</strong>球')+'</div></div>').join('')+'</div>':'')+
  '<button class="start"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.8M20 5v6h-6"/></svg><span></span></button>'+
  '<div class="hint">'+(c.notice?'<button class="notice">注意事項</button>':'')+(c.guide?(c.drag&&c.handle?'<svg viewBox="0 0 24 24"><path d="M9 13V5a1.6 1.6 0 0 1 3.2 0v6-2q2-2 3 1 2-2 3 1 3-1 3 2l-1 6-2 3H10l-7-8q-.5-3 3-1l3 2ZM5 8a6 6 0 1 1 11-2"/></svg>ハンドルを右に3回回して'+(c.tap?'も抽選できます':'ください'):'ボタンをタップして抽選'):'')+'</div>'+(c.test?'<div class="test">テスト中</div>':'')
  if(c.notice)root.querySelector('.notice').onclick=()=>{if(!busy)alert(c.notice)}
@@ -250,13 +270,17 @@ function bindCrank(handle){
 }
 // Roll along the bore normal, then leave the drum tangentially. All positions
 // use the machine's SVG coordinates, including the shadow on the felt.
-function marbleMotion(svg,color){
+function marbleMotion(svg,color,finish=ballSurface(config)){
  const ball=svg.querySelector('.marble'),shadow=svg.querySelector('.contact')
  const {x,y,angle,depth,ground,friction,bounce}=outlets[svg.dataset.outlet||svg.dataset.model]
  const dx=-Math.sin(angle*Math.PI/180),dy=Math.cos(angle*Math.PI/180)
  const prefix=svg.dataset.prefix,paint=prefix+'marble'
- ball.innerHTML='<defs><radialGradient id="'+paint+'" cx=".32" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="'+color+'"/><stop offset=".77" stop-color="'+color+'"/><stop offset="1" stop-color="#462611"/></radialGradient></defs>'+
-  '<circle r="15" fill="url(#'+paint+')"/><circle r="15" fill="#180901" class="shadeBall"/>'
+ ball.dataset.finish=finish
+ const surface=finish==='normal'?'<defs><radialGradient id="'+paint+'" cx=".32" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".36" stop-color="'+color+'"/><stop offset=".77" stop-color="'+color+'"/><stop offset="1" stop-color="#462611"/></radialGradient></defs>'+
+  '<circle r="15" fill="url(#'+paint+')"/>':
+  '<defs><clipPath id="'+paint+'"><circle r="15"/></clipPath></defs><circle r="15" fill="'+color+'"/>'+
+  '<image href="ball-'+finish+'.png" x="-15" y="-15" width="30" height="30" clip-path="url(#'+paint+')"/>'
+ ball.innerHTML=surface+'<circle r="15" fill="#180901" class="shadeBall"/>'
  const shade=ball.querySelector('.shadeBall')
  shadow.setAttribute('fill','url(#'+prefix+'shadow)')
  shadow.setAttribute('cy',ground+15)
@@ -374,7 +398,7 @@ async function celebrate(p,resumed=false){
  const motion=effects&&c.animate&&!resumed&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  const light=!!game.querySelector('.machine')?.economy
  const confetti=motion&&c.confetti&&!p.miss?loop(light?(top?26:12):(top?62:20),i=>'<i aria-hidden="true" style="left:'+Math.random()*100+'%;background:'+(top?['#ffdc82','#fff3cf','#f1b53e'][i%3]:i%2?p.color:'#ffde85')+';animation-duration:'+(1.5+Math.random()*1.65)+'s;animation-delay:-'+Math.random()*.6+'s"></i>'):''
- const prize=pictures[p.id]?'<img alt="" src="'+pictures[p.id]+'">':'<span class="ball" style="--ball:'+p.color+'"></span>'
+ const prize=prizeVisual(c,p,pictures[p.id],true)
  result.innerHTML=(seasonal?seasonalResult(t,motion,light):'')+confetti+
   '<article><div class="congrats">'+(c.test?'【テスト】':'')+(p.miss?'':escapeText(c.message))+'</div>'+
   '<div class="awardMedal">'+prize+'</div><h2>'+escapeText(p.name)+'</h2>'+
